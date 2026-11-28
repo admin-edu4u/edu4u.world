@@ -1,12 +1,14 @@
 import { MapPin } from "@phosphor-icons/react/dist/ssr";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { UniversityGallery } from "@/components/UniversityGallery";
 import { createPublicClient } from "@/lib/supabase/server";
 import { CDN } from "@/lib/cdn";
 import { getLocale } from "@/lib/i18n/locale";
 import { pickLocalizedFields } from "@/lib/i18n/cms";
 import { CMS_I18N_FIELDS } from "@/lib/admin/cmsFields";
-import { formatMoney } from "@/lib/money";
+import { catalogueFeeSummary, catalogueMetadata, readIntakeCalendar } from "@/lib/programmeCatalogue";
+import { COURSE_LEVELS } from "@/lib/admin/constants";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 
 type Params = { code: string };
@@ -43,6 +45,14 @@ export default async function UniversityPage({ params }: { params: Promise<Param
 
   uni = pickLocalizedFields(uni, CMS_I18N_FIELDS.university, locale);
 
+  const catalogue = catalogueMetadata(uni.i18n);
+  const website = catalogue?.link("website");
+  const { data: intakeRows } = catalogue ? await supabase.from("university_intakes")
+    .select("ui_id,ui_month").eq("ui_uni_id", uni.u_id).eq("ui_level_id", 0).eq("ui_status", 1)
+    .order("ui_id") : { data: null };
+  const calendars = (intakeRows || []).map((row) => ({ id: row.ui_id, calendar: readIntakeCalendar(row.ui_month) }))
+    .sort((a, b) => (b.calendar?.year || 0) - (a.calendar?.year || 0));
+
   // Related courses
   const { data: rawCourses } = await supabase
     .from("courses")
@@ -50,7 +60,7 @@ export default async function UniversityPage({ params }: { params: Promise<Param
     .eq("c_uni", uni.u_id)
     .eq("c_status", 1)
     .order("c_name")
-    .limit(20);
+    .order("c_id");
 
   const courses = (rawCourses ?? []).map((r) =>
     pickLocalizedFields(r, CMS_I18N_FIELDS.course, locale)
@@ -62,8 +72,7 @@ export default async function UniversityPage({ params }: { params: Promise<Param
     .select("s_id,s_url_code,s_title,s_level_id,i18n")
     .eq("s_uni_id", uni.u_id)
     .eq("s_status", 1)
-    .order("s_title")
-    .limit(20);
+    .order("s_title");
 
   const scholarships = (rawScholarships ?? []).map((r) =>
     pickLocalizedFields(r, CMS_I18N_FIELDS.scholarship, locale)
@@ -83,61 +92,32 @@ export default async function UniversityPage({ params }: { params: Promise<Param
     }
   }
 
-  const levelMap: Record<number, string> = {
-    1: "Foundation / Pre-U",
-    2: "Diploma",
-    3: "Advanced Diploma",
-    4: "Degree",
-    5: "Masters",
-    6: "PhD",
-    7: "Professional",
-  };
-
   return (
-    <div className="pb-20">
+    <div className="edu-detail edu-university-detail pb-20">
       <style>{`
         .uni-img-slider { width: 100%; height: 420px; object-fit: cover; display: block; }
         .uni-slider-wrap { position: relative; }
         .btn-navi { background: #FFF; border-radius: 100px; border: 1px solid #E4E4E4; }
         .separator-right { border-right: 1px solid #E4E4E4; height: 40px; }
         .course-card { border: 1px solid #E4E4E4; border-radius: 12px; padding: 16px; }
-        .course-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
         .tab-pill { border: 1px solid #1A124E; border-radius: 100px; padding: 8px 24px; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none; }
         .tab-pill.active { background: #1A124E; color: white; }
         .tab-pill:not(.active) { background: white; color: #1A124E; }
       `}</style>
 
-      {/* Full-bleed hero image behind the fixed header */}
       {images.length > 0 && (
-        <div className="mb-20">
-          <img
-            src={`${CDN}/images/university/images/${images[0]}`}
-            className="uni-img-slider"
-            alt={uni.u_name}
-          />
-          {images.length > 1 && (
-            <div className="mw-1200 mx-auto px-5 px-lg-0">
-              <div className="d-flex gap-2 mt-3 overflow-auto">
-                {images.slice(1).map((img: string, i: number) => (
-                  <img
-                    key={i}
-                    src={`${CDN}/images/university/images/${img}`}
-                    alt={`${uni.u_name} ${i + 2}`}
-                    style={{ width: 120, height: 80, objectFit: "cover", borderRadius: 8, flexShrink: 0 }}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <UniversityGallery
+          images={images.map((image) => `${CDN}/images/university/images/${image}`)}
+          name={uni.u_name}
+        />
       )}
 
       {!images.length && <div className="pt-80" />}
 
       <div className="mw-1200 mx-auto px-5 px-lg-0">
         {/* Header */}
-        <div className="row">
-          <div className="col-12 col-lg-3 mb-5 mb-lg-0">
+        <div className="row university-overview">
+          <div className="col-12 col-lg-3 mb-5 mb-lg-0 university-overview-logo">
             {uni.u_logo && (
               <img
                 src={`${CDN}/images/university/logo/${uni.u_logo}`}
@@ -146,14 +126,14 @@ export default async function UniversityPage({ params }: { params: Promise<Param
               />
             )}
           </div>
-          <div className="col-12 col-lg-9 mt-lg-10">
+          <div className="col-12 col-lg-9 university-overview-content">
             <div className="col-12 d-flex justify-content-between align-items-start flex-wrap gap-3">
-              <span className="uni-name-1">{uni.u_name}</span>
+              <h1 className="uni-name-1">{uni.u_name}</h1>
               <Link href={`/visit-campus`} className="visit-campus">
                 {t("visitTheCampus")}
               </Link>
             </div>
-            <div className="col-12 d-flex mt-5 flex-wrap gap-3">
+            {!catalogue && <div className="col-12 d-flex mt-5 flex-wrap gap-3">
               {uni.u_has_rank === 1 && uni.u_ranking && (
                 <>
                   <div>
@@ -177,7 +157,7 @@ export default async function UniversityPage({ params }: { params: Promise<Param
                 <span className="d-block uni-name">{uni.u_year}</span>
                 <span className="d-block uni-location">{t("foundedYear")}</span>
               </div>
-            </div>
+            </div>}
 
             {uni.u_addr && (
               <div className="mt-5 d-flex align-items-start gap-2">
@@ -187,41 +167,55 @@ export default async function UniversityPage({ params }: { params: Promise<Param
             )}
 
             {uni.u_desc && (
-              <div className="mt-7">
-                <span className="d-block uni-name">{uni.u_desc}</span>
-              </div>
+              <section className="university-about mt-7" aria-labelledby="university-about-heading">
+                <h2 id="university-about-heading" className="criteria mb-3">About {uni.u_name}</h2>
+                <div className="uni-location university-about-copy">{uni.u_desc}</div>
+              </section>
             )}
           </div>
         </div>
 
+        {website && <p className="mt-5"><a href={website}>Official institution website</a></p>}
+        {catalogue && <p className="mt-3"><Link href={`/university/${encodeURIComponent(code)}/fees`}>View published fee schedules</Link></p>}
+        {calendars.length > 0 && <section id="intake-calendars" className="mt-10">
+          <h2 className="criteria mb-5">Intake calendars</h2>
+          <p>Check programme dates with the institution. These calendars include previous years.</p>
+          {calendars.map(({ id, calendar }) => calendar && <details key={id} className="mb-3">
+            <summary>{calendar.year} · {calendar.title}</summary>
+            <p style={{ whiteSpace: "pre-wrap" }}>{calendar.text}</p>
+          </details>)}
+        </section>}
         {/* Courses section */}
         <div className="mt-15">
-          <span className="criteria d-block mb-8">{t("courses")}</span>
+          <h2 className="criteria d-block mb-8">{t("courses")}</h2>
           {courses.length > 0 ? (
             <div className="row g-5">
-              {courses.map((course) => (
+              {courses.map((course) => {
+                const programme = catalogueMetadata(course.i18n);
+                const quote = catalogueFeeSummary(programme, course.c_amount);
+                const duration = programme?.text("duration") || (course.c_duration > 0 ? `${course.c_duration} ${t("monthsWord")}` : "");
+                return (
                 <div className="col-12 col-md-6 col-lg-4" key={course.c_id}>
                   <Link href={`/course-details/${course.c_url_code || course.c_id}`} className="text-decoration-none">
                     <div className="course-card h-100">
                       <span className="d-block uni-name-1" style={{ fontSize: 15 }}>{course.c_name}</span>
                       <span className="d-block uni-location mt-2">
-                        {levelMap[course.c_level] || `Level ${course.c_level}`}
+                        {programme?.text("level") || COURSE_LEVELS[course.c_level] || `Level ${course.c_level}`}
                       </span>
-                      {course.c_duration > 0 && (
-                        <span className="d-block uni-location">{t("durationLabel")}: {course.c_duration} {course.c_duration === 1 ? t("yearSingular") : t("years")}</span>
-                      )}
+                      {duration && <span className="d-block uni-location">{t("durationLabel")}: {duration}</span>}
+                      {(programme?.text("variant") || programme?.text("campus")) && <span className="d-block uni-location">{programme.text("variant") || programme.text("campus")}</span>}
                       {course.c_award && (
                         <span className="d-block uni-location">{t("award")}: {course.c_award}</span>
                       )}
-                      {course.c_amount > 0 && (
+                      {quote.value !== "—" && (
                         <span className="d-block mt-3" style={{ color: "#1A124E", fontWeight: 600 }}>
-                          {formatMoney(course.c_amount)}
+                          {quote.value} {quote.year ? `(${quote.year})` : ""}{programme && <small className="d-block">{quote.label}</small>}
                         </span>
                       )}
                     </div>
                   </Link>
                 </div>
-              ))}
+              ); })}
             </div>
           ) : (
             <div className="text-center py-10">
@@ -231,8 +225,8 @@ export default async function UniversityPage({ params }: { params: Promise<Param
         </div>
 
         {/* Scholarships section */}
-        <div className="mt-15 mb-10">
-          <span className="criteria d-block mb-8">{t("scholarships")}</span>
+        <div id="institution-awards" className="mt-15 mb-10">
+          <h2 className="criteria d-block mb-8">{t("scholarships")}</h2>
           {scholarships.length > 0 ? (
             <div className="row g-5">
               {scholarships.map((sch) => (

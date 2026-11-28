@@ -5,8 +5,6 @@ import { createPublicClient } from "@/lib/supabase/server";
 import { CDN } from "@/lib/cdn";
 import { BlogDetailsSidebar, BlogDetailsPathwayCTA } from "@/components/BlogDetailsSidebar";
 import { getLocale } from "@/lib/i18n/locale";
-import { pickLocalizedFields } from "@/lib/i18n/cms";
-import { CMS_I18N_FIELDS } from "@/lib/admin/cmsFields";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 
 type Params = { url: string };
@@ -36,53 +34,48 @@ export default async function BlogDetailsPage({ params }: { params: Promise<Para
     notFound();
   }
 
-  const blog = pickLocalizedFields(rawBlog, CMS_I18N_FIELDS.blog, locale);
+  const blog = rawBlog;
 
   const pageUrl = `https://edu4u.world/blog-details/${url}`;
 
   return (
-    <div className="pb-20">
-      <style>{`
-        @media (max-width: 767px) { .blog-share { display: none; } }
-        .share-post-text { font-size: 16px; }
-        .blog-details-img { max-width: 100%; height: auto; }
-      `}</style>
+    <main className="blog-details-page">
 
-      <div className="blog-header">
-        <div className="mw-1200 mx-auto">
-          <div className="d-flex align-items-center">
-            <Link href="/blog">
-              <ArrowLeft weight="light" size={24} color="black" className="me-10" />
-            </Link>
-            <span className="blog-header-title">{t("edu4uBlog")}</span>
-          </div>
+      <div className="blog-details-header">
+        <div className="blog-details-shell">
+          <Link href="/blog" className="blog-details-back">
+            <ArrowLeft weight="light" size={22} />
+            <span>{t("edu4uBlog")}</span>
+          </Link>
+          <span className="blog-details-kicker">Edu4u Journal</span>
         </div>
       </div>
 
-      <div className="mw-1200 mx-auto pt-10">
-        <div className="col-12 row">
-          <div className="col-lg-9 col-12">
-            <span className="blog-carousel-header d-block">{blog.b_title}</span>
-            <span className="blog-recommend-date d-block pt-3">
+      <div className="blog-details-shell blog-details-layout">
+        <article className="blog-details-article">
+          <header className="blog-details-article-header">
+            <span className="blog-details-eyebrow">Student story</span>
+            <h1>{blog.b_title}</h1>
+            <time dateTime={blog.updated_at ?? blog.created_at}>
               {formatDate(blog.updated_at ?? blog.created_at)}
-            </span>
-            <img
-              src={`${CDN}/images/blogs/${blog.b_img}`}
-              className="blog-details-img br-8 mt-5"
-              alt={blog.b_title}
-            />
-            <div className="mt-10">
-              <span className="blog-details-desc">
-                <div dangerouslySetInnerHTML={{ __html: blog.b_content }} />
-              </span>
-            </div>
-          </div>
+            </time>
+          </header>
+          <img
+            src={`${CDN}/images/blogs/${blog.b_img}`}
+            className="blog-details-img"
+            alt={blog.b_title}
+          />
+          <div className="blog-details-content" dangerouslySetInnerHTML={{ __html: blog.b_content }} />
+        </article>
 
+        <aside className="blog-details-aside">
           <BlogDetailsSidebar pageUrl={pageUrl} />
-        </div>
+        </aside>
       </div>
 
-      <BlogDetailsPathwayCTA imgSrc={`${CDN}/images/assets/girl_light_bulb.png`} />
-    </div>
+      <div className="blog-details-cta-wrap">
+        <BlogDetailsPathwayCTA imgSrc="/images/assets/girl_light_bulb.png" />
+      </div>
+    </main>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { MagnifyingGlass, MapPin } from "@phosphor-icons/react/dist/ssr";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import { useT } from "@/components/LocaleProvider";
 
@@ -20,6 +20,7 @@ interface CourseItem {
   uni_name: string; uni_logo: string;
   duration: string; intake: string;
   ttl_fees: string; deals: string; scholarship: string; ttl_amt: string;
+  campus?: string; fee_basis?: string; fee_year?: number | null; fee_label?: string;
 }
 
 interface ScholarshipItem {
@@ -47,8 +48,8 @@ function SearchIcon() {
   return <MagnifyingGlass weight="light" size={24} color="#999999" />;
 }
 
-function LocationIcon() {
-  return <MapPin weight="light" size={24} color="#999999" />;
+function LocationIcon({ size = 24 }: { size?: number }) {
+  return <MapPin weight="light" size={size} color="#999999" />;
 }// -- Sub-components --
 
 function AccordionSection({
@@ -81,6 +82,22 @@ function AccordionSection({
   );
 }
 
+// Imported records can share a display label while retaining distinct IDs.
+// Select every matching ID so deduplicating the UI does not exclude results.
+function groupFilterOptions(options: { value: string; label: string }[]) {
+  const groups = new Map<string, { label: string; values: string[] }>();
+  for (const option of options) {
+    const label = option.label.trim().replace(/\s+/g, " ");
+    if (!label) continue;
+    const key = label.normalize("NFKC").toLowerCase();
+    const group = groups.get(key);
+    if (group) {
+      if (!group.values.includes(option.value)) group.values.push(option.value);
+    } else groups.set(key, { label, values: [option.value] });
+  }
+  return [...groups.values()];
+}
+
 function CheckboxGroup({
   name, options, checked, onChange,
 }: {
@@ -90,20 +107,20 @@ function CheckboxGroup({
   onChange: (vals: string[]) => void;
 }) {  return (
     <>
-      {options.map((opt, i) => (
-        <div className="form-check form-check-custom form-check-sm mb-5" key={opt.value}>
+      {groupFilterOptions(options).map((opt, i) => (
+        <div className="form-check form-check-custom form-check-sm mb-5" key={opt.values[0]}>
           <input
             className="form-check-input"
             type="checkbox"
             name={name}
-            value={opt.value}
+            value={opt.values[0]}
             id={`${name}_${i}`}
-            checked={checked.includes(opt.value)}
+            checked={opt.values.some((value) => checked.includes(value))}
             onChange={(e) => {
               if (e.target.checked) {
-                onChange([...checked, opt.value]);
+                onChange([...new Set([...checked, ...opt.values])]);
               } else {
-                onChange(checked.filter((v) => v !== opt.value));
+                onChange(checked.filter((v) => !opt.values.includes(v)));
               }
             }}
           />
@@ -131,7 +148,16 @@ function MobileFilterBar({
   resetLabel: string;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const open = sections.find((s) => s.id === openId) || null;
+  useEffect(() => {
+    if (!openId) return;
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; dialog?.close(); };
+  }, [openId]);
   return (
     <div className="explore-mobile-filters">
       <div className="explore-mobile-pills">
@@ -145,27 +171,34 @@ function MobileFilterBar({
           >
             {s.title}
             {s.checked.length > 0 && (
-              <span className="explore-pill-count">{s.checked.length}</span>
+              <span className="explore-pill-count">{groupFilterOptions(s.options).filter((group) => group.values.some((value) => s.checked.includes(value))).length}</span>
             )}
           </button>
         ))}
-        <button
+        {sections.some((section) => section.checked.length > 0) && <button
           type="button"
           className="explore-mobile-pill explore-pill-reset"
           onClick={onReset}
         >
           {resetLabel}
-        </button>
+        </button>}
       </div>
       {open && (
-        <div className="explore-mobile-panel">
+        <dialog ref={dialogRef} className="explore-filter-sheet" aria-label={open.title} onClose={() => setOpenId(null)} onClick={(e) => { if (e.target === e.currentTarget) setOpenId(null); }}>
+          <div className="explore-filter-sheet-inner">
+          <div className="edu-filter-handle" aria-hidden="true" />
+          <header><h2>{open.title}</h2><button type="button" aria-label="Close filters" onClick={() => setOpenId(null)}>×</button></header>
+          <div className="explore-filter-sheet-options">
           <CheckboxGroup
             name={`m_${open.id}`}
             options={open.options}
             checked={open.checked}
             onChange={open.onChange}
           />
-        </div>
+          </div>
+          <button type="button" className="explore-filter-sheet-done" onClick={() => setOpenId(null)}>Done</button>
+          </div>
+        </dialog>
       )}
     </div>
   );
@@ -175,30 +208,26 @@ function UniCard({ item }: { item: UniItem }) {
   const t = useT();
   return (
     <div className="col-6 mt-5">
-      <a href={`/university/${item.url}`} className="text-decoration-none">
-        <div className="col-12 explore-uni-outter">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="uni-img" src={item.img} alt={item.name} />
-          <span className="d-block uni-name pt-5">{item.name}</span>
-          <div className="mt-2">
-            <LocationIcon />
-            {item.has_branch && item.ttl_branch > 0 ? (
-              <span className="uni-location">{item.state} +{item.ttl_branch} more</span>
-            ) : (
-              <span className="uni-location">{item.state}</span>
-            )}
+      <a href={`/university/${item.url}`} className="text-decoration-none uni-card-link">
+        <div className="col-12 explore-uni-outter uni-card">
+          <div className="uni-card-logo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {item.img && <img width={160} height={80} loading="lazy" className="uni-img" src={item.img} alt={item.name} />}
           </div>
-          <div className="d-flex justify-content-center mt-7">
-            <div className="col-12 bg-grey br-8 row" style={{ padding: 16 }}>
-              <div className="col-6">
-                <span className="uni-location d-block">{t("courses")}</span>
-                <span className="uni-total d-block">{item.ttl_course}</span>
-              </div>
-              <div className="col-6">
-                <span className="uni-location d-block">{t("scholarship")}</span>
-                <span className="uni-total d-block">{item.ttl_scholarship}</span>
-              </div>
-            </div>
+          <span className="d-block uni-name uni-card-name">{item.name}</span>
+          <span className="uni-location d-block uni-card-location">
+            <LocationIcon size={13} />
+            {item.has_branch && item.ttl_branch > 0
+              ? `${item.state} +${item.ttl_branch} more`
+              : item.state}
+          </span>
+          <div className="uni-card-stats">
+            <span className="uni-card-stat">
+              <b>{item.ttl_course}</b> {t("courses")}
+            </span>
+            <span className="uni-card-stat">
+              <b>{item.ttl_scholarship}</b> {t("scholarship")}
+            </span>
           </div>
         </div>
       </a>
@@ -208,8 +237,6 @@ function UniCard({ item }: { item: UniItem }) {
 
 function CourseCard({ item }: { item: CourseItem }) {
   const t = useT();
-  const truncated =
-    item.name.length > 75 ? item.name.substring(0, 75) + "..." : item.name;
   return (
     <div className="col-6 col-md-6 mt-5">
       <a href={`/course-details/${item.url_code}`} className="text-decoration-none">
@@ -217,14 +244,14 @@ function CourseCard({ item }: { item: CourseItem }) {
           <div className="d-flex justify-content-between">
             <div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="course-uni-img" src={item.uni_logo} alt={item.uni_name} />
+              {item.uni_logo && <img width={64} height={64} loading="lazy" className="course-uni-img" src={item.uni_logo} alt={item.uni_name} />}
             </div>
           </div>
           <div>
-            <span className="d-block uni-name mt-5 mb-3" style={{ height: 48 }}>
-              {truncated}
+            <span className="d-block uni-name mt-5 mb-3">
+              {item.name}
             </span>
-            <span className="uni-location d-block">{item.uni_name}</span>
+            <span className="uni-location d-block">{item.uni_name}{item.campus ? ` · ${item.campus}` : ""}</span>
             <div className="separator my-5"></div>
             <div className="col-12 row">
               <div className="col-3">
@@ -238,16 +265,16 @@ function CourseCard({ item }: { item: CourseItem }) {
             </div>
             <div className="separator my-5"></div>
             <div className="d-flex justify-content-between">
-              <span className="uni-location">{t("totalFees")}</span>
-              <span className="uni-total">{item.ttl_fees}</span>
+              <span className="uni-location">{item.fee_label || t("totalFees")}</span>
+              <span className="uni-total" title={item.fee_basis}>{item.ttl_fees}{item.fee_year ? ` (${item.fee_year})` : ""}</span>
             </div>
             <div className="d-flex justify-content-between">
-              <span className="uni-location">{t("deals")}</span>
+              <span className="uni-location">{item.fee_basis ? "Conditional net payable" : t("deals")}</span>
               <span className="uni-total">{item.deals}</span>
             </div>
             <div className="d-flex justify-content-between">
               <span className="uni-location">{t("scholarship")}</span>
-              <span className="uni-total">{item.scholarship}</span>
+              <span className="uni-total" title="Active scholarships at this university. Eligibility varies by course and scholarship.">{item.scholarship}</span>
             </div>
             <div className="separator my-5"></div>
             <span className="uni-total d-block text-end">
@@ -267,30 +294,32 @@ function ScholarshipCard({ item }: { item: ScholarshipItem }) {
       <a href={`/scholarship/${item.url_code}`} className="text-decoration-none">
         <div className="col-12 explore-course-outter">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="course-uni-img" src={item.uni_logo} alt={item.uni_name} />
-          <div>
-            <span className="d-block uni-name pt-5">{item.name}</span>
-            <span className="uni-location d-block">{item.uni_name}</span>
-            <div className="separator my-5"></div>
-            <span className="uni-location d-block">{t("applicableFor")}</span>
-            <span className="uni-total d-block pt-2" id="applicable">
-              {item.has_all_cat ? t("exploreAllFields") : item.applicable}
-            </span>
-            <div className="separator my-5"></div>
-            <div className="d-flex justify-content-between">
-              <span className="uni-location">{t("interviewRequired")}</span>
-              <span className="uni-total">{item.has_interview}</span>
+          {item.uni_logo && <img width={64} height={64} loading="lazy" className="course-uni-img" src={item.uni_logo} alt={item.uni_name} />}
+          <div className="scholarship-card-content">
+            <div className="scholarship-card-heading">
+              <span className="d-block uni-name pt-5">{item.name}</span>
+              <span className="uni-location d-block">{item.uni_name}</span>
             </div>
-            <div className="d-flex justify-content-between">
-              <span className="uni-location">{t("approval")}</span>
-              <span className="uni-total">{t("instantApproval")}</span>
+            <div className="separator my-5"></div>
+            <div className="scholarship-card-applicable">
+              <span className="uni-location d-block">{t("applicableFor")}</span>
+              <span className="uni-total d-block pt-2" data-applicable="true" title={item.has_all_cat ? t("exploreAllFields") : item.applicable}>
+                {item.has_all_cat ? t("exploreAllFields") : item.applicable}
+              </span>
             </div>
-            <div className="d-flex justify-content-between">
-              <div>
-                <span className="uni-location">{t("requirements")}</span>
+            <div className="separator my-5"></div>
+            <div className="scholarship-card-facts">
+              <div className="d-flex justify-content-between">
+                <span className="uni-location">{t("interviewRequired")}</span>
+                <span className="uni-total">{item.has_interview}</span>
               </div>
-              <div className="text-end">
-                <span className="uni-total">{item.requirement}</span>
+              <div className="d-flex justify-content-between">
+                <span className="uni-location">{t("approval")}</span>
+                <span className="uni-total">{t("instantApproval")}</span>
+              </div>
+              <div className="d-flex justify-content-between">
+                <div><span className="uni-location">{t("requirements")}</span></div>
+                <div className="text-end"><span className="uni-total">{item.requirement}</span></div>
               </div>
             </div>
             <div className="separator my-5"></div>
@@ -299,9 +328,9 @@ function ScholarshipCard({ item }: { item: ScholarshipItem }) {
                 {t("feesWaiver")}<span className="ttl-amt"> {item.max_discount}</span>
               </span>
             )}
-            <button className="w-100 mt-10 apply-scholarship-btn">
+            <span className="w-100 mt-10 apply-scholarship-btn">
               {t("pathway360")} - {t("applicable")}
-            </button>
+            </span>
           </div>
         </div>
       </a>
@@ -311,7 +340,7 @@ function ScholarshipCard({ item }: { item: ScholarshipItem }) {
 
 function EmptyState({ msg }: { msg: string }) {
   return (
-    <div className="col-12 mt-5" style={{ color: "#999", textAlign: "center" }}>
+    <div role="status" className="col-12 mt-5" style={{ color: "#999", textAlign: "center" }}>
       {msg}
     </div>
   );
@@ -337,12 +366,12 @@ export default function ExploreClient({
   const levelOptions = useMemo(
     () => [
       { value: "1", label: t("exploreLevelFoundation") },
-      { value: "2", label: t("exploreLevelDiploma") },
-      { value: "3", label: t("exploreLevelDegree") },
-      { value: "4", label: t("exploreLevelMasters") },
-      { value: "5", label: t("exploreLevelPhd") },
+      { value: type === "course" ? "3" : "2", label: t("exploreLevelDiploma") },
+      { value: type === "course" ? "4" : "3", label: t("exploreLevelDegree") },
+      { value: type === "course" ? "5" : "4", label: t("exploreLevelMasters") },
+      { value: type === "course" ? "6" : "5", label: t("exploreLevelPhd") },
     ],
-    [t],
+    [t, type],
   );
   const scholarshipRanges = useMemo(
     () => [
@@ -538,6 +567,7 @@ export default function ExploreClient({
 
   return (
     <>
+      <h1 className="explore-page-title">{t(type === "university" ? "uni" : type === "course" ? "courses" : "scholarships")}</h1>
       <div className="tab-content mb-20" id="pills-tabContent">
 
         {/* ---- University section ---- */}
@@ -545,8 +575,8 @@ export default function ExploreClient({
         <div
           className="tab-pane fade show active text-white"
           id="pills-orders"
-          role="tabpanel"
-          aria-labelledby="pills-orders-tab"
+          role="region"
+          aria-label={t("uni")}
         >
           <div className="col-12 d-flex flex-column flex-lg-row justify-content-between align-items-stretch gap-4 gap-lg-0">
             {/* Filter sidebar */}
@@ -637,7 +667,7 @@ export default function ExploreClient({
                         <SearchIcon />
                       </span>
                       <input
-                        type="text"
+                        type="search"
                         name="search_uni"
                         className="form-control explore-search-uni"
                         placeholder={t("searchUni")}
@@ -661,7 +691,7 @@ export default function ExploreClient({
                     />
                   </div>
                 </div>
-                <div id="uni_list">
+                <div id="uni_list" aria-busy={uniLoading}>
                   {uniLoading || uniList === null ? (
                     <div className="col-12 row m-0">
                       <EmptyState msg={t("loading")} />
@@ -690,8 +720,8 @@ export default function ExploreClient({
         <div
           className="tab-pane fade show active text-white"
           id="pills-courses"
-          role="tabpanel"
-          aria-labelledby="pills-subscriptions-tab"
+          role="region"
+          aria-label={t("courses")}
         >
           <div className="col-12 d-flex flex-column flex-lg-row justify-content-between align-items-stretch gap-4 gap-lg-0">
             {/* Filter sidebar */}
@@ -817,7 +847,7 @@ export default function ExploreClient({
                         <SearchIcon />
                       </span>
                       <input
-                        type="text"
+                        type="search"
                         name="course_search"
                         className="form-control explore-search-uni"
                         placeholder={t("searchCourses")}
@@ -841,7 +871,7 @@ export default function ExploreClient({
                     />
                   </div>
                 </div>
-                <div id="course_list">
+                <div id="course_list" aria-busy={courseLoading}>
                   {courseLoading || courseList === null ? (
                     <div className="col-12 row justify-content-between m-0">
                       <EmptyState msg={t("loading")} />
@@ -870,8 +900,8 @@ export default function ExploreClient({
         <div
           className="tab-pane fade show active text-white"
           id="pills-scholarship"
-          role="tabpanel"
-          aria-labelledby="pills-subscriptions-tab"
+          role="region"
+          aria-label={t("scholarships")}
         >
           <div className="col-12 d-flex flex-column flex-lg-row justify-content-between align-items-stretch gap-4 gap-lg-0">
             {/* Filter sidebar */}
@@ -952,7 +982,7 @@ export default function ExploreClient({
                         <SearchIcon />
                       </span>
                       <input
-                        type="text"
+                        type="search"
                         name="search_scholarship"
                         className="form-control explore-search-uni"
                         placeholder={t("searchScholarship")}
@@ -978,7 +1008,7 @@ export default function ExploreClient({
                     />
                   </div>
                 </div>
-                <div id="scholarship_list">
+                <div id="scholarship_list" aria-busy={schLoading}>
                   {schLoading || schList === null ? (
                     <div className="col-12 row justify-content-between m-0">
                       <EmptyState msg={t("loading")} />

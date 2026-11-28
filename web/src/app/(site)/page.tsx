@@ -4,14 +4,9 @@ import { createPublicClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HeroBanner } from "@/components/HeroBanner";
 import { HomeEffects } from "@/components/HomeEffects";
-import { HomePopups } from "@/components/HomePopups";
-import { STATUS } from "@/lib/admin/status";
-import { mediaUrl } from "@/lib/admin/media";
 import { getHeroBannerSlides } from "@/lib/heroBannerSlides";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/locale";
-import { pickLocalizedFields } from "@/lib/i18n/cms";
-import { CMS_I18N_FIELDS } from "@/lib/admin/cmsFields";
 import { getSiteSettings } from "@/lib/siteSettings";
 
 const CDN = "https://edu4u.world";
@@ -30,6 +25,51 @@ const MARQUEE_KEYS = [
   { img: `${CDN}/images/assets/cat-11.png`, key: "homeMarquee11" },
   { img: `${CDN}/images/assets/cat-12.png`, key: "homeMarquee12" },
   { img: `${CDN}/images/assets/cat-13.png`, key: "homeMarquee13" },
+] as const;
+
+const PARTNER_LOGOS = [
+  "AIMST-removebg-preview.png",
+  "APU-removebg-preview (2).png",
+  "apu-removebg-preview.png",
+  "BAC.png",
+  "beacon-removebg-preview.png",
+  "BHMS-removebg-preview.png",
+  "Clazroom_New-College-Logo-Code-scaled.png",
+  "curtin-removebg-preview.png",
+  "Dasein-removebg-preview.png",
+  "FCUC-Logo.png",
+  "greenwich-removebg-preview.png",
+  "Help Uni.png",
+  "Heriot-Watt-removebg-preview.png",
+  "IMU_University_Malaysia.png",
+  "INTI-logo-Featured-image-removebg-preview.png",
+  "La_Trobe_logo_-removebg-preview.png",
+  "Le-Corden-Bleu-Malaysia-01-1.png",
+  "Logo-HELP-University-200.png",
+  "MAHSA-removebg-preview.png",
+  "Manipal_Melaka-removebg-preview.png",
+  "MIA-removebg-preview.png",
+  "mmu-removebg-preview.png",
+  "newcastle-removebg-preview.png",
+  "nilai-removebg-preview.png",
+  "nottingham-removebg-preview.png",
+  "Peninsular-College-Logo-removebg-preview.png",
+  "PS吧.png",
+  "Raflles-removebg-preview.png",
+  "Reading-Malaysia-removebg-preview.png",
+  "Rosewood.jpg",
+  "segi-subang-01.png",
+  "SEGI-UNI-removebg-preview.png",
+  "Southampton-Malaysia-removebg-preview.png",
+  "Sunway-removebg-preview.png",
+  "Swinburne-Logo-removebg-preview.png",
+  "Taylor-removebg-preview.png",
+  "the_one-removebg-preview.png",
+  "UOC.png",
+  "uow_new_logo-01-removebg-preview.png",
+  "xiamen-removebg-preview.png",
+  "xi_an-removebg-preview.png",
+  "ytl-removebg-preview.png",
 ] as const;
 
 const TESTIMONIALS = [
@@ -105,7 +145,6 @@ const TESTIMONIALS = [
   },
 ];
 
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 function blogExcerpt(html: string | null | undefined) {
   if (!html) return "";
@@ -125,36 +164,30 @@ async function HomeContent() {
   const t = (key: string) => translate(dict, key);
 
   const supabase = createPublicClient();
-  const [{ data: blogs }, { data: popups }, settings] = await Promise.all([
+  const [{ data: blogs }, settings] = await Promise.all([
     supabase
       .from("blogs")
       .select("b_id,b_url_code,b_title,b_img,b_content,i18n")
+        .eq("b_status", 1)
       .order("created_at", { ascending: false })
       .limit(3),
-    supabase
-      .from("pop_up")
-      .select("pu_id,pu_img,pu_url,pu_sort")
-      .eq("pu_status", STATUS.ACTIVE)
-      .order("pu_sort", { ascending: true })
-      .order("pu_id", { ascending: true }),
     getSiteSettings(),
   ]);
 
-  const popupItems = (popups || [])
-    .filter((p) => p.pu_img && p.pu_url)
-    .map((p) => ({
-      id: Number(p.pu_id),
-      img: mediaUrl("home", p.pu_img),
-      url: String(p.pu_url),
-    }));
   const heroSlides = await getHeroBannerSlides();
 
   return (
     <>
       <HomeEffects images={[`${CDN}/images/assets/home-1.png`]} />
-      <HomePopups items={popupItems} />
       {/* ===== Hero banner carousel (below the fixed header) ===== */}
-      <HeroBanner slides={heroSlides} />
+      <section className="home-hero" aria-label="Explore your study options">
+      <HeroBanner slides={heroSlides.map((slide, index) => index === 0
+        ? { ...slide, right_image: "/images/hero/ubie-lets-start.webp" }
+        : index === 1
+          ? { ...slide, right_image: "/images/hero/edu4u-presenter-v2.webp" }
+          : index === 2
+            ? { ...slide, right_image: "/images/hero/edu4u-bright-idea-v2.webp" }
+            : slide)} />
 
       {/* Category marquee bar */}
       <div className="home-marquee-wrap">
@@ -166,7 +199,7 @@ async function HomeContent() {
               return (
                 <div className="d-flex ms-10" key={item.key}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.img} alt={label} width={24} height={25} />
+                  <img loading="lazy" decoding="async" src={item.img} alt={label} width={24} height={25} />
                   <span className="home-cat-text ms-3">{label}</span>
                 </div>
               );
@@ -175,81 +208,60 @@ async function HomeContent() {
         </div>
         <div className="home-marquee-fade home-marquee-fade--right" aria-hidden />
       </div>
-
-      {/* ===== Stats section ===== */}
-      <div className="mw-1024 mx-auto">
-        <div className="d-flex justify-content-between mt-20 align-items-stretch">
-          <div className="stat-col">
-            <span className="home-data-1 d-block text-center">100+</span>
-            <span className="home-desc-1">{t("homeUniPartners")}</span>
-          </div>
-          <div className="stat-col">
-            <span className="home-data-1 d-block text-center">1,260+</span>
-            <span className="home-desc-1">{t("homeCourseAvail")}</span>
-          </div>
-          <div className="stat-col">
-            <span className="home-data-1 d-block text-center">500,000+</span>
-            <span className="home-desc-1">{t("homeHappyStudent")}</span>
-          </div>
-        </div>
-      </div>
+      </section>
 
       {/* ===== "3 minutes" / AI Ubie CTA section ===== */}
-      <div className="bg-grey mt-20">
+      <div className="mt-20">
         <div className="mw-1024 mx-auto">
           <div className="d-none d-lg-flex pt-20 pb-20 align-items-center">
             <div className="col-7">
               <span className="d-block home-title-3">
-                {t("home3Minutes")}
+                {locale === "en" ? <>Discover your top 3 courses<br />in just 3 minutes</> : t("home3Minutes")}
               </span>
               <span className="d-block home-title-4 pt-7 pb-7">
-                {t("homeSubTitle2")}
+                {locale === "en" ? <>Tell AI Ubie about your interests and strengths.<br />Get course recommendations tailored to you.<br />Explore the universities that offer them.</> : t("homeSubTitle2")}
               </span>
-              <span
+              <button type="button"
                 className="home-btn-get-started hovertype1 cursor"
                 id="pathway"
-                role="button"
-                tabIndex={0}
               >
-                {t("homeGetStarted")}
-              </span>
+                {locale === "en" ? "Find my courses" : t("homeGetStarted")}
+              </button>
             </div>
             <div className="col-5 ms-10 d-flex justify-content-end">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/assets/home-describe-demo.svg"
-                alt="What would your friends describe you as?"
+              <img loading="lazy" decoding="async"
+                src="/images/assets/ubie-course-matching.webp"
+                alt="AI Ubie helping you find courses that match your personality"
                 width={404}
-                height={259}
+                height={269}
                 style={{ maxWidth: "100%", height: "auto" }}
               />
             </div>
           </div>
           <div className="d-lg-none pt-10 pb-10 px-5">
             <span className="d-block home-title-3 text-center">
-              {t("home3Minutes")}
+              {locale === "en" ? <>Discover your top 3 courses<br />in just 3 minutes</> : t("home3Minutes")}
             </span>
             <span className="d-block home-title-4 pt-7 pb-7 text-center">
-              {t("homeSubTitle2")}
+              {locale === "en" ? "Tell AI Ubie about your interests and strengths. Get course recommendations tailored to you. Explore the universities that offer them." : t("homeSubTitle2")}
             </span>
             <div className="d-flex justify-content-center mb-8">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/assets/home-describe-demo.svg"
-                alt="What would your friends describe you as?"
+              <img loading="lazy" decoding="async"
+                src="/images/assets/ubie-course-matching.webp"
+                alt="AI Ubie helping you find courses that match your personality"
                 width={404}
-                height={259}
+                height={269}
                 style={{ maxWidth: "100%", height: "auto" }}
               />
             </div>
-            <span
+            <button type="button"
               className="col-11 mx-auto home-btn-get-started hovertype1 cursor"
               id="pathway"
-              role="button"
-              tabIndex={0}
             >
-              {t("homeGetStarted")}
-            </span>
+              {locale === "en" ? "Find my courses" : t("homeGetStarted")}
+            </button>
           </div>
         </div>
       </div>
@@ -281,7 +293,7 @@ async function HomeContent() {
               </div>
               <div className="col-lg-5 col-12 d-flex justify-content-lg-end justify-content-center order-1 order-lg-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <img loading="lazy" decoding="async"
                   src={`${CDN}/images/assets/girl_light_bulb.png`}
                   alt="Careers"
                   width={240}
@@ -295,33 +307,31 @@ async function HomeContent() {
       ) : null}
 
       {/* ===== Pathway360 / personality section ===== */}
-      <div className="bg-grey mt-20">
+      <div className="home-personality-section bg-grey mt-20">
         <div className="mw-1024 mx-auto">
           <div className="col-12 m-0 row py-20 pt-lg-140 pb-lg-140 align-items-center">
             <div className="col-lg-5 col-12 d-flex align-items-center justify-content-center justify-content-lg-start">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${CDN}/images/assets/ubie_lightbulb.png`}
+              <img loading="lazy" decoding="async"
+                src="/images/assets/ubie-career-compass.webp"
                 alt="Pathway360"
                 width={240}
-                height={221}
+                height={159}
               />
             </div>
-            <div className="col-lg-7 col-12 mt-lg-0 mt-20 d-flex flex-column justify-content-center">
+            <div className="col-lg-7 col-12 mt-lg-0 mt-8 d-flex flex-column justify-content-center">
               <span className="d-block text-center text-lg-start home-title-3">
-                {t("homeTitle4")}
+                {locale === "en" ? <>Know your strengths.<br />Find your direction.</> : t("homeTitle4")}
               </span>
               <span className="d-block text-center text-lg-start home-title-4 pt-7 pb-7">
-                {t("homeSubTitle4")}
+                {locale === "en" ? <>Discover what makes you, you.<br className="d-none d-lg-block" /> Explore careers that suit your strengths.<br className="d-none d-lg-block" /> Choose your next step with confidence.</> : t("homeSubTitle4")}
               </span>
-              <span
+              <button type="button"
                 className="home-btn-get-started hovertype1 cursor align-self-center align-self-lg-start"
                 id="pathway"
-                role="button"
-                tabIndex={0}
               >
                 {t("startPathway360")}
-              </span>
+              </button>
             </div>
           </div>
         </div>
@@ -333,37 +343,33 @@ async function HomeContent() {
           <div className="d-flex flex-column align-items-center">
             <div className="d-flex justify-content-center mb-8 mb-lg-10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${CDN}/images/assets/girl_group_together.png`}
+              <img loading="lazy" decoding="async"
+                src="/images/assets/avatar-recommendations.webp"
                 alt="AI Ubie avatars"
                 width={466}
-                height={207}
+                height={240}
                 style={{ width: 466, maxWidth: "100%" }}
               />
             </div>
             <span className="d-block home-title-3 text-center ms-10 me-10 ms-lg-10 me-lg-0">
-              {t("homeTitle5")}
+              {locale === "en" ? <><span className="avatar-heading-mobile">Your avatar.<br />Your study matches.</span><span className="avatar-heading-wide">Your avatar.<br />Your study guide.</span></> : t("homeTitle5")}
             </span>
             <span className="d-block home-title-4 text-center pt-7 pb-7 ms-10 me-10 ms-lg-10 me-lg-0">
               {t("homeSubTitle5")}
             </span>
-            <div className="text-center mt-7">
-              <span
+            <div className="home-section-actions text-center mt-7">
+              <button type="button"
                 className="home-btn-get-started-2 btn-desktop-only hovertype2 cursor"
                 id="pathway"
-                role="button"
-                tabIndex={0}
               >
                 {t("homeGetStarted")}
-              </span>
-              <span
+              </button>
+              <button type="button"
                 className="col-11 mx-auto home-btn-get-started-2 btn-mobile-only hovertype2 cursor"
                 id="pathway"
-                role="button"
-                tabIndex={0}
               >
                 {t("homeGetStarted")}
-              </span>
+              </button>
             </div>
           </div>
         </div>
@@ -373,23 +379,28 @@ async function HomeContent() {
       <div className="bg-blue mt-10 mt-lg-20">
         <div className="mw-1024 mx-auto pt-lg-140 pt-20 pb-lg-140 pb-20">
           <span className="home-title-1 d-block text-center">
-            {t("homeTitle6")}
+            {locale === "en" ? <>Malaysia’s Trustable<br />online enrolment platform</> : t("homeTitle6")}
           </span>
+          <p className="enrolment-intro text-center">{t("homeEnrolmentIntro")}</p>
+          <div className="enrolment-partner-logos" aria-label="University partners">
+            {PARTNER_LOGOS.map((logo) => (
+              <div className="enrolment-partner-logo" key={logo}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img loading="lazy" decoding="async" src={`/images/partner-logos/${logo}`} alt="University partner" />
+              </div>
+            ))}
+          </div>
           <div className="enrolment-cards row g-4 justify-content-center mt-10 mt-lg-20 mx-0">
             {/* Universities */}
-            <div className="col-11 col-lg-6">
+            <div className="col-12 col-lg-6">
               <div className="enrolment-card">
                 <div className="enrolment-card-media d-flex justify-content-center align-items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${CDN}/images/assets/uni-1-1.png`} className="me-8" style={{ height: 36 }} alt="Heriot-Watt University" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${CDN}/images/assets/uni-2-2.png`} className="me-8" style={{ height: 36 }} alt="HELP University" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${CDN}/images/assets/uni-3-2.png`} style={{ height: 36 }} alt="UCSI University" />
+                  <img loading="lazy" decoding="async" src="/images/assets/university-student.webp" alt="Student exploring university opportunities" width={1280} height={1280} />
                 </div>
                 <div className="enrolment-card-body text-center px-5">
                   <span className="d-block text-white connect-uni">
-                    {t("homeSubTitle6")}
+                    {locale === "en" ? <>Connect with<br />universities directly</> : t("homeSubTitle6")}
                   </span>
                   <span className="d-block pt-5 connect-uni-sub">
                     {t("homeDesc6")}
@@ -404,21 +415,21 @@ async function HomeContent() {
             </div>
 
             {/* Scholarships */}
-            <div className="col-11 col-lg-6">
+            <div className="col-12 col-lg-6">
               <div className="enrolment-card">
                 <div className="enrolment-card-media d-flex justify-content-center align-items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <img loading="lazy" decoding="async"
                     className="mass-comm-girl-img"
-                    src={`${CDN}/images/assets/girl_mass_com_1.png`}
+                    src="/images/assets/scholarship-award.webp"
                     alt="Scholarships"
-                    width={324}
-                    height={401}
+                    width={1280}
+                    height={1280}
                   />
                 </div>
                 <div className="enrolment-card-body text-center px-5">
                   <span className="d-block text-white connect-uni">
-                    {t("homeSubTitle7")}
+                    {locale === "en" ? <>Find scholarships<br />that fit you</> : t("homeSubTitle7")}
                   </span>
                   <span className="d-block pt-5 connect-uni-sub">
                     {t("homeDesc7")}
@@ -439,50 +450,42 @@ async function HomeContent() {
       </div>
 
       {/* ===== How it works / 3 steps ===== */}
-      <div className="how-it-works mt-10 mt-lg-20 ps-2 pe-2">
+      <section className="how-it-works study-journey" aria-labelledby="study-journey-title">
         <div className="mw-1024 mx-auto">
-          <span className="d-block home-title-3 text-center pt-10 px-lg-20">
+          <h2 className="study-journey-title" id="study-journey-title">
             {t("homeTitle8")}
-          </span>
-          <div className="how-it-works-steps d-flex flex-column flex-lg-row align-items-center justify-content-between mt-10 mt-lg-20">
-            <div className="steps text-center">
-              <span className="home-guide-title d-block">{t("homeSubTitle8")}</span>
-              <span className="home-guide-desc d-block pt-5">
-                {t("homeDesc8")}
-              </span>
-            </div>
-            <div className="steps-arrow d-flex justify-content-center my-8 my-lg-0">
-              <ArrowRight />
-            </div>
-            <div className="steps text-center">
-              <span className="home-guide-title d-block">{t("homeSubTitle9")}</span>
-              <span className="home-guide-desc d-block pt-5">
-                {t("homeDesc9")}
-              </span>
-            </div>
-            <div className="steps-arrow d-flex justify-content-center my-8 my-lg-0">
-              <ArrowRight />
-            </div>
-            <div className="steps text-center">
-              <span className="home-guide-title d-block">{t("homeSubTitle10")}</span>
-              <span className="home-guide-desc d-block pt-5">
-                {t("homeDesc10")}
-              </span>
-            </div>
-          </div>
+          </h2>
+          <ol className="study-journey-steps">
+            {[
+              { title: "homeSubTitle8", description: "homeDesc8" },
+              { title: "homeSubTitle9", description: "homeDesc9" },
+              { title: "homeSubTitle10", description: "homeDesc10" },
+            ].map((step, index) => (
+              <li className="study-journey-step" key={step.title}>
+                <span className="study-journey-number" aria-hidden="true">0{index + 1}</span>
+                <div className="study-journey-copy">
+                  <h3>{t(step.title)}</h3>
+                  <p>{t(step.description)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
-      </div>
+      </section>
 
       {/* ===== Dialog image full-width ===== */}
-      <div className="mt-20 d-flex justify-content-center">
+      <div className="home-dialog-image mt-20 d-flex justify-content-center">
+        <picture>
+          <source media="(max-width: 575.98px)" srcSet="/images/assets/student-comparison-mobile.webp" width={1024} height={1536} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`${CDN}/images/assets/home-dialog-img-1.jpg`}
+        <img loading="lazy" decoding="async"
+          src="/images/assets/student-comparison.webp"
           className="w-100"
           alt="Edu4u app preview"
-          width={8320}
-          height={4080}
+          width={1793}
+          height={877}
         />
+        </picture>
       </div>
 
       {/* ===== Blog section ===== */}
@@ -492,7 +495,7 @@ async function HomeContent() {
           <div className="latest-blogs-grid">
             {(blogs && blogs.length > 0
               ? blogs.map((raw) => {
-                  const post = pickLocalizedFields(raw, CMS_I18N_FIELDS.blog, locale);
+                  const post = raw;
                   return {
                   key: String(post.b_id),
                   href: `/blog-details/${post.b_url_code}`,
@@ -534,9 +537,9 @@ async function HomeContent() {
                 className="latest-blog-card cursor text-decoration-none"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={post.img} alt={post.title} />
-                <span className="blog-title d-block pt-2">{post.title}</span>
-                <span className="home-guide-desc d-block text-start pt-2">{post.excerpt}</span>
+                <img loading="lazy" decoding="async" src={post.img} alt={post.title} />
+                <span className="blog-title">{post.title}</span>
+                <span className="home-guide-desc text-start">{post.excerpt}</span>
               </Link>
             ))}
           </div>
@@ -557,7 +560,7 @@ async function HomeContent() {
                 <div className="d-flex align-items-center">
                   <div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <img loading="lazy" decoding="async"
                       className="review-avatar"
                       src={review.img}
                       alt={review.name}
@@ -580,68 +583,25 @@ async function HomeContent() {
       {/* ===== Start your education pathway CTA ===== */}
       <div className="pathway-cta mw-1024 mx-auto pt-lg-140">
         <div className="position-relative pathway-cta-inner">
-          <div className="d-flex justify-content-center pathway-cta-arch">
-            <svg
-              className="d-none d-lg-block"
-              width="778"
-              height="294"
-              viewBox="0 0 778 294"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden
-            >
-              <path
-                d="M777.5 293.1C758.805 227.654 723.69 167.382 674.69 118.398C598.92 42.653 496.155 0.0996094 389 0.0996094C281.845 0.0996094 179.08 42.653 103.31 118.398C54.3097 167.382 19.1954 227.654 0.5 293.1H777.5Z"
-                fill="#707EF9"
-                fillOpacity="0.1"
-              />
-              <path
-                d="M736.5 293.1C719.778 234.578 688.369 180.684 644.54 136.882C576.766 69.1508 484.846 31.0996 389 31.0996C293.154 31.0996 201.234 69.1508 133.46 136.882C89.6309 180.684 58.2224 234.578 41.5 293.1H736.5Z"
-                fill="#707EF9"
-                fillOpacity="0.1"
-              />
-            </svg>
-            <svg
-              className="d-lg-none w-100"
-              width="375"
-              height="368"
-              viewBox="0 0 375 368"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden
-            >
-              <path
-                d="M674.891 368C651.41 285.802 607.307 210.103 545.764 148.579C450.599 53.4459 321.529 0 186.945 0C52.3622 0 -76.7087 53.4459 -171.873 148.579C-233.417 210.103 -277.519 285.802 -301 368H674.891Z"
-                fill="#707EF9"
-                fillOpacity="0.1"
-              />
-              <path
-                d="M623.395 368C602.392 294.499 562.944 226.808 507.896 171.794C422.774 86.7263 307.325 38.9351 186.945 38.9351C66.5646 38.9351 -48.8849 86.7263 -134.006 171.794C-189.055 226.808 -228.503 294.499 -249.506 368H623.395Z"
-                fill="#707EF9"
-                fillOpacity="0.1"
-              />
-            </svg>
-          </div>
           <div className="pathway-absolute">
             <span className="start-pathway d-block ms-10 me-10 ms-lg-0 me-lg-0">
               {t("startEducationPathway")}
             </span>
             <div className="text-center mt-lg-10 mt-5 mb-5 mb-lg-0 px-5 px-lg-0">
-              <span
+              <button
+                type="button"
                 className="home-btn-get-started-2 hovertype2 cursor"
                 id="pathway"
-                role="button"
-                tabIndex={0}
               >
                 {t("homeGetStarted")}
-              </span>
+              </button>
             </div>
             <div className="d-flex justify-content-center pathway-cta-character">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${CDN}/images/logo/Edu4ugirlhs.png`}
+              <img loading="lazy" decoding="async"
+                src="/images/assets/pathway-doctor-v2.webp"
                 className="mt-20"
-                style={{ width: 133, height: 141 }}
+                style={{ width: 466, maxWidth: "100%", height: "auto" }}
                 alt=""
               />
             </div>
@@ -657,7 +617,7 @@ export default function HomePage() {
     <>
       {/* White hero banner: header keeps dark chrome in both states */}
       <SiteHeader />
-      <main>
+      <main className="home-page">
         <Suspense
           fallback={
             <div className="mw-1024 mx-auto py-20 text-center text-muted">Loading Edu4u…</div>

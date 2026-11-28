@@ -16,7 +16,7 @@ export function BlogDetailsSidebar({ pageUrl }: Props) {
   }
 
   return (
-    <div className="blog-share col-3">
+    <div className="blog-share">
       <div className="blog-share-div text-center">
         <UserCircle
           weight="fill"
