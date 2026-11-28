@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createPublicClient } from "@/lib/supabase/server";
 import { CDN } from "@/lib/cdn";
 import { getLocale } from "@/lib/i18n/locale";
-import { getLocalized, parseCmsI18n } from "@/lib/i18n/cms";
+import { getLocalized, parseCmsI18n, type CmsI18n } from "@/lib/i18n/cms";
 import { formatMoney } from "@/lib/money";
 import { catalogueFeeSummary, catalogueMetadata } from "@/lib/programmeCatalogue";
 
@@ -20,7 +20,7 @@ type CourseRow = {
   c_main_cat: number | null;
   c_sub_cat: number | null;
   c_level: number | null;
-  i18n: unknown;
+  i18n?: CmsI18n | null;
 };
 
 function formatDuration(months: number): string {
