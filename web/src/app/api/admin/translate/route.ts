@@ -56,6 +56,7 @@ async function translateChunk(text: string, from: AppLocale, to: AppLocale): Pro
   });
   const res = await fetch(`https://api.mymemory.translated.net/get?${params.toString()}`, {
     cache: "no-store",
+    signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) {
     const detail = await res.text();
@@ -100,11 +101,15 @@ async function translateFrom(
   for (const locale of targets) out[locale] = [];
 
   for (const text of texts) {
+    const failures: string[] = [];
     const results = await Promise.all(
       targets.map(async (locale) => {
         try {
           return await translateOne(text, from, locale);
-        } catch {
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : "Unknown provider error";
+          console.error("Translation provider failed", { from, to: locale, detail });
+          failures.push(`${locale === "ch" ? "Chinese" : "Malay"}: ${detail}`);
           return "";
         }
       }),
@@ -113,7 +118,7 @@ async function translateFrom(
       out[locale]!.push(results[index] || "");
     });
     if (results.every((value) => !value)) {
-      throw new Error("Translation service unavailable. Try again in a moment.");
+      throw new Error(`Translation failed. ${failures.join("; ")}`);
     }
   }
 
@@ -166,7 +171,8 @@ export async function POST(request: Request) {
     const result: Partial<Record<AppLocale, string>> = {};
     for (const locale of APP_LOCALES) {
       if (locale === from) continue;
-      result[locale] = translated[locale]?.[0] || "";
+      const value = translated[locale]?.[0];
+      if (value) result[locale] = value;
     }
     return NextResponse.json(result);
   } catch (err) {

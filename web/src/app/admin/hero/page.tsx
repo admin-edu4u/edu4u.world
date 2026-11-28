@@ -14,18 +14,19 @@ import { SubmitButton } from "@/components/admin/DeleteButton";
 export default async function AdminHeroBannersPage() {
   await requireAdmin();
   const supabase = createServiceClient();
-  const { data: rows } = await supabase
-    .from("hero_banners")
-    .select("*")
-    .order("sort", { ascending: true });
+  const [{ data: rows }, { data: homeRow }] = await Promise.all([
+    supabase.from("hero_banners").select("*").order("sort", { ascending: true }),
+    supabase.from("home").select("h_img").eq("h_id", 1).maybeSingle(),
+  ]);
 
   return (
     <>
       <AdminPageHeader title="Hero banners" />
       <p className="text-muted mb-16">
-        Each slide has its own title, description, CTA button (text + link), a
-        square right-side image, and an optional full-bleed background image.
-        Unchecked slides are hidden from the homepage.
+        Controls the homepage hero banner only. Each slide has its own title,
+        description, CTA button (text + link), a square right-side image, and an
+        optional full-bleed background image. Unchecked slides are hidden from
+        the homepage.
       </p>
 
       <AdminForm action={updateHeroBannerAction} encType="multipart/form-data">
@@ -37,6 +38,19 @@ export default async function AdminHeroBannersPage() {
         </AdminFormSection>
         <AdminFormSection title="Slide 3" description="Third banner in the carousel.">
           <HeroBannerFields index={3} row={rows?.[2]} />
+        </AdminFormSection>
+        <AdminFormSection
+          title="Hero background"
+          description="Shared background images for the hero banner (previously managed on the separate Background page)."
+        >
+          <AdminImageField
+            name="images"
+            label="Background images"
+            folder="home"
+            filename={homeRow?.h_img}
+            multiple
+            span={12}
+          />
         </AdminFormSection>
         <AdminFormActions backHref="/admin/dashboard">
           <SubmitButton />

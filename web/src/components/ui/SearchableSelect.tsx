@@ -20,6 +20,8 @@ export type SearchableOption = {
 };
 
 type Props = {
+  id?: string;
+  "aria-label"?: string;
   name: string;
   options: SearchableOption[];
   defaultValue?: string | string[] | number | null;
@@ -78,6 +80,8 @@ export function SearchableSelect({
   defaultValue,
   value,
   onChange,
+  id,
+  "aria-label": ariaLabel,
   placeholder = "Search...",
   required = false,
   disabled = false,
@@ -337,6 +341,8 @@ export function SearchableSelect({
 
       <input
         ref={inputRef}
+        id={id}
+        aria-label={ariaLabel}
         type="text"
         className={`searchable-select-input ${inputClassName}`}
         value={displayValue}

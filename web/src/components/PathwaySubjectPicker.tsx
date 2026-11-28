@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import { useT } from "@/components/LocaleProvider";
 
@@ -8,6 +8,7 @@ export type PathwaySubjectSelection = {
   id: number;
   name: string;
   gradeId: number | null;
+  grade?: string;
 };
 
 type SubjectPickerGrade = { sg_id: number; sg_grade: string };
@@ -53,60 +54,68 @@ export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: P
   const preMergedForLevel = useRef<number | null>(null);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
-  valueRef.current = value;
-  onChangeRef.current = onChange;
+  useLayoutEffect(() => {
+    valueRef.current = value;
+    onChangeRef.current = onChange;
+  }, [value, onChange]);
 
-  const applyCatalog = useCallback((data: CatalogResponse, mergePreselected: boolean) => {
+  const applyCatalog = useCallback((data: CatalogResponse) => {
     setGroups(data.list || []);
     setPreSelected(data.preSelected || []);
     setGrades(data.grade || []);
 
-    if (mergePreselected && levelId && data.preSelected?.length) {
-      if (preMergedForLevel.current !== levelId) {
-        preMergedForLevel.current = levelId;
-        onChangeRef.current(mergeSelections(valueRef.current, data.preSelected));
-      }
+    if (!levelId || preMergedForLevel.current === levelId) return;
+    preMergedForLevel.current = levelId;
+    const current = valueRef.current;
+    const gradeLabels = new Map(data.grade?.map((option) => [option.sg_id, String(option.sg_grade)]));
+    const withLabels = current.map((subject) => {
+      const grade = subject.gradeId == null ? undefined : gradeLabels.get(subject.gradeId) ?? subject.grade;
+      return grade === subject.grade ? subject : { ...subject, grade };
+    });
+    const next = mergeSelections(withLabels, [...current, ...(data.preSelected ?? [])]);
+    if (next.length !== current.length || next.some((subject, index) => subject !== current[index])) {
+      onChangeRef.current(next);
     }
   }, [levelId]);
 
   const fetchCatalog = useCallback(
-    async (mergePreselected: boolean) => {
+    async (signal?: AbortSignal) => {
       if (!levelId) return;
       setLoading(true);
       try {
-        const res = await fetch(`/api/subjects/by-level?level=${levelId}`);
+        const res = await fetch(`/api/subjects/by-level?level=${levelId}`, { signal });
         const data = (await res.json()) as CatalogResponse;
+        if (signal?.aborted) return;
         if (!data.status) {
           setGroups([]);
           setPreSelected([]);
           setGrades([]);
           return;
         }
-        applyCatalog(data, mergePreselected);
+        applyCatalog(data);
+      } catch {
+        // The picker can retry a failed request when opened again.
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) setLoading(false);
       }
     },
     [applyCatalog, levelId],
   );
 
   useEffect(() => {
-    if (!levelId) {
-      preMergedForLevel.current = null;
-      setGroups([]);
-      setPreSelected([]);
-      setGrades([]);
-      return;
-    }
-    void fetchCatalog(true);
+    const request = new AbortController();
+    queueMicrotask(() => {
+      if (!request.signal.aborted) void fetchCatalog(request.signal);
+    });
+    return () => request.abort();
   }, [levelId, fetchCatalog]);
 
   function openModal() {
     if (!levelId) return;
     setDraftIds(new Set(value.map((v) => v.id)));
     setOpen(true);
-    if (groups.length === 0 && preSelected.length === 0) {
-      void fetchCatalog(false);
+    if (!loading && groups.length === 0 && preSelected.length === 0) {
+      void fetchCatalog();
     }
   }
 
@@ -136,7 +145,8 @@ export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: P
   }
 
   function setGrade(subjectId: number, gradeId: number) {
-    onChange(value.map((s) => (s.id === subjectId ? { ...s, gradeId } : s)));
+    const grade = grades.find((option) => option.sg_id === gradeId)?.sg_grade;
+    onChange(value.map((s) => (s.id === subjectId ? { ...s, gradeId, grade: grade == null ? undefined : String(grade) } : s)));
   }
 
   const gradeOptions = useMemo(

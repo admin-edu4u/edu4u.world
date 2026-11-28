@@ -3,7 +3,6 @@
 import { Plus } from "@phosphor-icons/react/dist/ssr";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { formatMoney } from "@/lib/money";
 import { useT } from "@/components/LocaleProvider";
 
 type Course = {
@@ -14,10 +13,18 @@ type Course = {
   c_level: number;
   c_duration: number;
   c_award: string | null;
+  fieldOfStudy?: string;
+  awardingInstitution?: string;
   c_amount: number;
   u_name?: string;
   u_country?: string;
   u_state?: string;
+  catalogueLevel?: string;
+  catalogueDuration?: string;
+  campus?: string;
+  feeYear?: number | null;
+  feeBasis?: string;
+  feeDisplay: string;
 };
 
 const levelMap: Record<number, string> = {
@@ -65,14 +72,17 @@ export default function CompareCourseClient({ allCourses }: { allCourses: Course
     () => [
       { label: t("country"), key: (c) => c.u_country || t("malaysia") },
       { label: t("state"), key: (c) => c.u_state || "-" },
-      { label: t("fieldOfStudy"), key: "c_name" },
-      { label: t("level"), key: (c) => levelMap[c.c_level] || `${t("level")} ${c.c_level}` },
+      { label: t("fieldOfStudy"), key: (c) => c.fieldOfStudy || "—" },
+      { label: t("level"), key: (c) => c.catalogueLevel || levelMap[c.c_level] || `${t("level")} ${c.c_level}` },
       {
         label: t("durationLabel"),
-        key: (c) => `${c.c_duration} ${t("monthsWord")}`,
+        key: (c) => c.catalogueDuration || (c.c_duration > 0 ? `${c.c_duration} ${t("monthsWord")}` : "—"),
       },
+      { label: "Campus", key: (c) => c.campus || "—" },
       { label: t("award"), key: (c) => c.c_award || "-" },
-      { label: t("fees"), key: (c) => (c.c_amount > 0 ? formatMoney(c.c_amount) : "-") },
+      { label: "Awarding institution", key: (c) => c.awardingInstitution || c.u_name || "—" },
+      { label: t("fees"), key: "feeDisplay" },
+      { label: "Fee source", key: (c) => [c.feeYear, c.feeBasis].filter(Boolean).join(" · ") || "—" },
     ],
     [t],
   );
@@ -93,6 +103,7 @@ export default function CompareCourseClient({ allCourses }: { allCourses: Course
         .course-col-uni { font-size: 12px; color: #999; text-align: center; line-height: 1.4; }
         .course-remove-btn { position: absolute; top: 12px; right: 12px; background: none; border: none; cursor: pointer; color: #999; font-size: 20px; line-height: 1; padding: 4px; }
         .compare-add-slot { padding: 32px 16px; }
+        .compare-add-slot { border: 0; width: 100%; background: transparent; font: inherit; cursor: pointer; }
         .apply-scholarship-btn { border: 2px solid #1A124E !important; border-radius: 8px; padding: 10px 20px; background: #1A124E; color: white; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-block; }
         .apply-scholarship-btn:hover { background-color: white !important; color: #1A124E !important; }
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -107,8 +118,7 @@ export default function CompareCourseClient({ allCourses }: { allCourses: Course
           .modal-overlay { align-items: flex-end; justify-content: center; padding: 0; }
           .modal-box { width: 100%; max-width: 100%; border-radius: 20px 20px 0 0; max-height: min(92vh, 860px); padding-bottom: env(safe-area-inset-bottom, 0px); }
         }
-        [data-kt-button="true"] { transition: box-shadow 0.3s ease; border-radius: 1rem; }
-        [data-kt-button="true"]:hover { box-shadow: 0 0 10px rgba(0,0,0,0.4); }
+        [data-kt-button="true"] { border-radius: 1rem; }
         .btn-uni-filter { padding: 24px !important; border-radius: 12px !important; border: 1px solid #E4E4E4 !important; background: #FFF !important; }
         .visit-campus-text { font-size: 24px; font-weight: 700; color: #1F1F1F; }
       `}</style>
@@ -139,7 +149,8 @@ export default function CompareCourseClient({ allCourses }: { allCourses: Course
                       )}
                     </div>
                   ) : (
-                    <div
+                    <button
+                      type="button"
                       className="text-center compare-add-slot"
                       onClick={() => openModal(slot)}
                       style={{ cursor: "pointer" }}
@@ -147,7 +158,7 @@ export default function CompareCourseClient({ allCourses }: { allCourses: Course
                     >
                       <Plus weight="light" size={24} color="#999999" />
                       <span className="d-block add-course">{t("addCourse")}</span>
-                    </div>
+                    </button>
                   )}
                 </th>
               ))}
@@ -219,7 +230,7 @@ export default function CompareCourseClient({ allCourses }: { allCourses: Course
               )}
               {filtered.map((c) => (
                 <div key={c.c_id} className="modal-item" onClick={() => pickCourse(c)}>
-                  <span style={{ fontWeight: 600 }}>{c.c_name}</span>
+                  <span style={{ fontWeight: 600 }}>{c.c_name}{c.campus ? ` · ${c.campus}` : ""}</span>
                   {c.u_name && (
                     <span style={{ color: "#999", fontSize: 12, display: "block" }}>{c.u_name}</span>
                   )}

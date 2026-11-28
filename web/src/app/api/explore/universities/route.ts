@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createPublicClient } from "@/lib/supabase/server";
 import { CDN } from "@/lib/cdn";
 import { getLocale } from "@/lib/i18n/locale";
-import { getLocalized } from "@/lib/i18n/cms";
+import { getLocalized, parseCmsI18n } from "@/lib/i18n/cms";
+import { readCataloguePages } from "@/lib/programmeCatalogue";
 
 const COUNTRY_NAMES: Record<number, string> = {
   129: "Malaysia",
@@ -28,7 +29,8 @@ export async function GET(req: NextRequest) {
     // Fetch states for name lookup
     const { data: statesData } = await supabase
       .from("states")
-      .select("state_id,state_name");
+      .select("state_id,state_name")
+        .eq("state_status", 1);
     const statesMap: Record<number, string> = {};
     (statesData || []).forEach((s: { state_id: number; state_name: string }) => {
       statesMap[s.state_id] = s.state_name;
@@ -37,7 +39,7 @@ export async function GET(req: NextRequest) {
     let query = supabase
       .from("universities")
       .select(
-        "u_id,u_url_code,u_name,u_logo,u_country,u_state,u_has_branch,u_ranking,u_has_rank,i18n"
+        "u_id,u_url_code,u_name,u_logo,u_country,u_state,u_has_branch,u_ranking,u_has_rank,ch:i18n->ch,bm:i18n->bm"
       )
       .eq("u_status", 1);
 
@@ -58,16 +60,18 @@ export async function GET(req: NextRequest) {
     const scholarshipCounts: Record<number, number> = {};
 
     if (uniIds.length) {
-      const [{ data: courses }, { data: scholarships }] = await Promise.all([
-        supabase.from("courses").select("c_uni").eq("c_status", 1).in("c_uni", uniIds),
-        supabase.from("scholarships").select("s_uni_id,s_status").in("s_uni_id", uniIds),
+      const [courses, { data: scholarships, error: scholarshipsError }] = await Promise.all([
+        readCataloguePages((start, end) => supabase.from("courses").select("c_uni")
+          .eq("c_status", 1).in("c_uni", uniIds).order("c_id").range(start, end)),
+        supabase.from("scholarships").select("s_uni_id,s_status").eq("s_status", 1).in("s_uni_id", uniIds),
       ]);
-      for (const c of courses || []) {
+      if (scholarshipsError) throw scholarshipsError;
+      for (const c of courses) {
         courseCounts[c.c_uni] = (courseCounts[c.c_uni] || 0) + 1;
       }
       for (const s of scholarships || []) {
-        // Count active (1) and imported soft-deleted (99) so cards aren't all zeros
-        if (s.s_status === 1 || s.s_status === 99) {
+        // Only public scholarships contribute to the count.
+        if (s.s_status === 1) {
           scholarshipCounts[s.s_uni_id] =
             (scholarshipCounts[s.s_uni_id] || 0) + 1;
         }
@@ -85,7 +89,7 @@ export async function GET(req: NextRequest) {
       return {
         id: u.u_id,
         url: u.u_url_code || String(u.u_id),
-        name: getLocalized(u, "u_name", locale) || "",
+        name: getLocalized({ ...u, i18n: parseCmsI18n(u) }, "u_name", locale) || "",
         img: u.u_logo ? `${CDN}/images/university/logo/${u.u_logo}` : "",
         has_branch: u.u_has_branch === 1,
         ttl_branch: 0,

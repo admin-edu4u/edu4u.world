@@ -67,8 +67,13 @@ export async function saveScholarship(formData: FormData) {
     updated_at: new Date().toISOString(),
   };
   if (logo !== undefined) row.s_c_logo = logo;
-  row.i18n = parseI18nForm(formData, CMS_I18N_FIELDS.scholarship);
+  const translations = parseI18nForm(formData, CMS_I18N_FIELDS.scholarship);
+  row.i18n = translations;
   if (idRaw) {
+    const { data: previous, error: readError } = await supabase.from("scholarships").select("i18n")
+      .eq("s_id", Number(idRaw)).single();
+    if (readError) throw new Error(readError.message);
+    row.i18n = { ...previous.i18n, ch: {}, bm: {}, ...translations };
     const { error } = await supabase.from("scholarships").update(row).eq("s_id", Number(idRaw));
     if (error) throw new Error(error.message);
   } else {

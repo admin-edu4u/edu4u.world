@@ -1,0 +1,52 @@
+.edu-site .course-detail .course-ptptn {
+  margin-top: 12px;
+  padding-top: 5px;
+  border-top: 1px solid var(--course-rule);
+  min-width: 0;
+}
+.course-ptptn .course-ptptn-figures { margin: 0; }
+.course-ptptn .course-ptptn-figures > div { grid-template-columns: minmax(0, 1fr) minmax(min-content, auto); }
+.course-ptptn :is(.course-ptptn-unit, .course-ptptn-mode) {
+  display: block;
+  color: var(--course-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.edu-site .course-detail .course-ptptn-note { margin: 0 0 3px; font-size: 13px; line-height: 1.5; color: var(--course-muted); }
+.edu-site .course-ptptn-balance { margin: 12px 0; color: var(--edu-navy); font-size: 13px; }
+.edu-site .course-ptptn-balance strong { display: block; margin: 1px 0 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.course-ptptn-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; }
+.edu-site .course-ptptn-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--edu-navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.edu-site button.course-ptptn-link { border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }
+.edu-site .course-ptptn-entry { margin: 10px 0; }
+.edu-site .course-ptptn-entry strong {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--edu-navy);
+  font-size: 13px;
+  font-weight: 650;
+}
+.edu-site .course-ptptn-inputs { display: grid; gap: 8px; margin: 12px 0; }
+.edu-site .course-ptptn-inputs label { display: grid; gap: 2px; font-size: 13px; color: var(--edu-navy); }
+.edu-site .course-ptptn-inputs select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid #b5b5be;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--edu-navy);
+  font: inherit;
+}
+.edu-site .course-ptptn-checks { padding-inline-start: 18px; color: #555; font-size: 13px; }
+.edu-site .course-ptptn :is(a, button, summary, select):focus-visible { outline: 2px solid var(--edu-navy); outline-offset: 2px; }

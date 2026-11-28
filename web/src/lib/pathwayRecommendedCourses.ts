@@ -3,6 +3,8 @@ import { CDN } from "@/lib/cdn";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/cms";
 import { formatMoney } from "@/lib/money";
+import { ptptnInstitution, type PtptnCourse } from "@/lib/pathwayPtptn";
+import { catalogueMetadata } from "@/lib/programmeCatalogue";
 
 const INTAKE_MONTHS = [
   "",
@@ -44,6 +46,7 @@ export type RecommendedCourseRow = {
   ttl_fees: string;
   amount: number;
   uni_id: number;
+  ptptn: PtptnCourse;
 };
 
 function formatDuration(months: number): string {
@@ -114,7 +117,7 @@ export async function fetchPathwayRecommendedCourses(
 
   const maxFee = budgetMax(filters.budget);
   if (maxFee != null) {
-    query = query.lte("c_amount", maxFee);
+    query = query.gt("c_amount", 0).lte("c_amount", maxFee);
   }
 
   query = query.order("c_amount", { ascending: true });
@@ -137,8 +140,9 @@ export async function fetchPathwayRecommendedCourses(
     const uni = uniMap.get(c.c_uni);
     if (!uni) continue;
 
-    if (filters.uniType === 1 && uni.u_type !== 1) continue;
-    if (filters.uniType === 2 && uni.u_type !== 2) continue;
+    const institution = ptptnInstitution(uni.u_type, catalogueMetadata(uni.i18n)?.key);
+    if (filters.uniType === 1 && institution !== "private") continue;
+    if (filters.uniType === 2 && (institution === "private" || institution === "unknown")) continue;
 
     if (filters.malaysian === 1 && ![1, 2].includes(c.c_is_malaysian)) continue;
     if (filters.malaysian === 2 && ![0, 2].includes(c.c_is_malaysian)) continue;
@@ -164,6 +168,14 @@ export async function fetchPathwayRecommendedCourses(
       ttl_fees: formatMoney(c.c_amount || 0),
       amount: c.c_amount || 0,
       uni_id: c.c_uni,
+      ptptn: {
+        level: c.c_level,
+        title: c.c_name,
+        institution,
+        institutionName: uni.u_name,
+        domestic: uni.u_country > 0 ? uni.u_country === 129 : null,
+        months: c.c_duration || 0,
+      },
     });
   }
 

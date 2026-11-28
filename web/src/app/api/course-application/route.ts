@@ -6,6 +6,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const {
       course_id,
+      university_id,
+      institution_name,
       salutation,
       name,
       dob_date,

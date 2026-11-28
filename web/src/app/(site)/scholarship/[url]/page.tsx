@@ -63,6 +63,7 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
   if (!scholarship) notFound();
   const importedAward = catalogueMetadata(scholarship.i18n);
   const sourceYear = importedAward?.amount("year");
+  const sourceLimitation = importedAward?.text("limitation");
 
   scholarship = pickLocalizedFields(scholarship, CMS_I18N_FIELDS.scholarship, locale);
 
@@ -136,11 +137,11 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
     : scholarship.s_highlights;
   const cleanDetails = importedDetails ? (uni?.u_desc || "") : scholarship.s_details;
   const sections = [
-    { key: "criteria", html: scholarship.s_criteria },
-    { key: "highlights", html: cleanHighlights },
-    { key: "award", html: scholarship.s_award },
-    { key: "howToApply", html: scholarship.s_application },
-    { key: "details", html: cleanDetails },
+    { key: "criteria", html: scholarship.s_criteria, label: "" },
+    { key: "highlights", html: cleanHighlights, label: "" },
+    { key: "award", html: scholarship.s_award, label: "" },
+    { key: "howToApply", html: scholarship.s_application, label: "" },
+    { key: "details", html: cleanDetails, label: importedAward ? "Detailed eligibility, amount and conditions" : "details" },
   ].filter((section) => hasContent(section.html));
   const criteriaGroups = qualificationGroups(scholarship.s_criteria || "");
   const detailedDiscounts = (discounts || []).filter((discount) => hasContent(discount.sd_desc) || (hasContent(String(discount.sd_grade ?? "")) && String(discount.sd_grade).trim() !== "0") || Number(discount.sd_count) > 0);
@@ -155,6 +156,7 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
           {entityName && <p className="scholarship-provider">{entityName}</p>}
           <h1>{scholarship.s_title}</h1>
           {sourceYear && <p className="scholarship-provider">Award source year {sourceYear}</p>}
+          {sourceLimitation && <p className="scholarship-provider scholarship-source-limitation">{sourceLimitation}</p>}
         </div>
       </header>
       <div className="scholarship-layout">
@@ -176,7 +178,7 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
         <div className="scholarship-content">
           <p className="scholarship-content-intro">Explore the eligibility, award information, and application details for this opportunity.</p>
           {sections.map((section) => <section key={section.key} className="scholarship-section" id={`scholarship-${section.key}`}>
-            <h2>{t(section.key)}</h2>
+            <h2>{section.label || t(section.key)}</h2>
             {section.key === "criteria" && criteriaGroups ? <div className="scholarship-qualification-groups">
               {criteriaGroups.map((group) => <div className="scholarship-qualification" key={group.title}>
                 <h3>{group.title}</h3>

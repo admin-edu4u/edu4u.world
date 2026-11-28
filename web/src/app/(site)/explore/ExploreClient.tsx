@@ -21,6 +21,7 @@ interface CourseItem {
   duration: string; intake: string;
   ttl_fees: string; deals: string; scholarship: string; ttl_amt: string;
   campus?: string; fee_basis?: string; fee_year?: number | null; fee_label?: string;
+  fee_items?: { name: string; amount: number }[];
 }
 
 interface ScholarshipItem {
@@ -266,12 +267,14 @@ function CourseCard({ item }: { item: CourseItem }) {
             <div className="separator my-5"></div>
             <div className="d-flex justify-content-between">
               <span className="uni-location">{item.fee_label || t("totalFees")}</span>
-              <span className="uni-total" title={item.fee_basis}>{item.ttl_fees}{item.fee_year ? ` (${item.fee_year})` : ""}</span>
+              <span className="uni-total" title={item.fee_basis}>{item.ttl_fees}</span>
             </div>
-            <div className="d-flex justify-content-between">
-              <span className="uni-location">{item.fee_basis ? "Conditional net payable" : t("deals")}</span>
-              <span className="uni-total">{item.deals}</span>
-            </div>
+            {item.fee_items?.filter((fee) => fee.amount > 0).map((fee) => (
+              <div className="d-flex justify-content-between" key={`${fee.name}-${fee.amount}`}>
+                <span className="uni-location">{fee.name}</span>
+                <span className="uni-total">RM{fee.amount.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              </div>
+            ))}
             <div className="d-flex justify-content-between">
               <span className="uni-location">{t("scholarship")}</span>
               <span className="uni-total" title="Active scholarships at this university. Eligibility varies by course and scholarship.">{item.scholarship}</span>

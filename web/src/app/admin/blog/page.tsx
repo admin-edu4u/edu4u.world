@@ -13,11 +13,10 @@ import {
   formatAdminDateTime,
   formatYesNo,
 } from "@/components/admin/AdminUi";
-import { BlogAdminControls } from "@/components/admin/BlogAdminControls";
+import Link from "next/link";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { pageRange, parsePagination } from "@/lib/admin/pagination";
 import { applyStatusFilter, countStatusTabs, parseStatusTab, statusLabel } from "@/lib/admin/status";
-import { i18nFieldValue } from "@/lib/i18n/cms";
 import {
   activateBlog,
   archiveBlog,
@@ -41,12 +40,10 @@ export default async function AdminBlogPage({
   const supabase = createServiceClient();
   let query = supabase.from("blogs").select("*", { count: "exact" }).order("b_id", { ascending: false });
   query = applyStatusFilter(query, "b_status", tab);
-  const [{ data: blogs, count }, { data: cats }, counts] = await Promise.all([
+  const [{ data: blogs, count }, counts] = await Promise.all([
     query.range(from, to),
-    supabase.from("blog_cats").select("bc_id,bc_name,bc_status,i18n").order("bc_name"),
     countStatusTabs(supabase, "blogs", "b_status"),
   ]);
-  const catMap = new Map((cats || []).map((c) => [c.bc_id, c.bc_name]));
   const total = count ?? 0;
 
   return (
@@ -54,15 +51,7 @@ export default async function AdminBlogPage({
       <AdminPageHeader
         title="Blog"
         actions={
-          <BlogAdminControls
-            categories={(cats || []).map((c) => ({
-              bc_id: Number(c.bc_id),
-              bc_name: String(c.bc_name || ""),
-              bc_status: c.bc_status == null ? null : Number(c.bc_status),
-              nameCh: i18nFieldValue(c, "bc_name", "ch"),
-              nameBm: i18nFieldValue(c, "bc_name", "bm"),
-            }))}
-          />
+          <Link href="/admin/blog/new" className="admin-btn admin-btn-primary">Add blog</Link>
         }
       />
       <AdminStatusTabs basePath="/admin/blog" current={tab} keep={{ perPage }} counts={counts} />
@@ -71,7 +60,7 @@ export default async function AdminBlogPage({
           {!blogs?.length ? (
             <EmptyState message="No blogs in this view." />
           ) : (
-            <AdminTable headers={["Title", "Category", "Status", "Star", "Created", ""]}>
+            <AdminTable headers={["Title", "Status", "Star", "Created", ""]}>
               {blogs.map((b) => {
                 const href = `/admin/blog/${b.b_id}`;
                 return (
@@ -84,7 +73,6 @@ export default async function AdminBlogPage({
                         </div>
                       </div>
                     </td>
-                    <td>{catMap.get(b.b_cat_id) || b.b_cat_id}</td>
                     <td>{statusLabel(b.b_status)}</td>
                     <td>{formatYesNo(b.b_is_star)}</td>
                     <td className="admin-table-date">{formatAdminDateTime(b.created_at)}</td>

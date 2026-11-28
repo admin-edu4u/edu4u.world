@@ -1,0 +1,91 @@
+.programme-fee-facts {
+  color: var(--catalogue-muted, #59536e);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  margin: 0 0 0.75rem;
+}
+
+.programme-fee-lines {
+  display: grid;
+  gap: 0;
+  margin: 0 0 0.75rem;
+}
+
+.programme-fee-lines > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.5rem 0.875rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #e6e3ef;
+}
+
+.programme-fee-lines dt {
+  font-weight: 500;
+}
+
+.programme-fee-lines dd {
+  margin: 0;
+  color: #19123d;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.programme-fee-option {
+  margin: 0.625rem 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #e6e3ef;
+  border-radius: 0.5rem;
+}
+
+.programme-fee-option summary {
+  color: #19123d;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.programme-fee-option[open] summary {
+  margin-bottom: 0.35rem;
+}
+
+.programme-fee-option[open] .programme-fee-option-price {
+  display: none;
+}
+
+.programme-other-fees {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d8d5e2;
+}
+
+.programme-other-fees h3 {
+  margin: 0 0 0.35rem;
+  color: #19123d;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.programme-fee-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.programme-fee-sources a,
+.programme-fee-link {
+  color: #493985;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.programme-fee-summary {
+  display: block;
+  margin: 0.25rem 0 0;
+  color: #59536e;
+  font-size: 0.875rem;
+  font-weight: 500;
+}

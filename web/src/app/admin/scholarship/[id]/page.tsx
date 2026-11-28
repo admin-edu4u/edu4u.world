@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { CatalogueRecordSources } from "@/components/admin/CatalogueRecordSources";
 import { requireAdmin } from "@/lib/admin/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
@@ -37,6 +38,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <AdminPageHeader title="Edit scholarship" />
+      <CatalogueRecordSources i18n={row.i18n} kind="scholarship" />
       <AdminForm action={saveScholarship} encType="multipart/form-data">
             <AdminFormSection title="Basics" description="Core details for this record.">
             <input type="hidden" name="s_id" value={row.s_id} />

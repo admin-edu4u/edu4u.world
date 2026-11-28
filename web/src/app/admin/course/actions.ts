@@ -1,4 +1,5 @@
 "use server";
+import { parseCourseStructure } from "@/lib/courseStructure";
 import { CMS_I18N_FIELDS } from "@/lib/admin/cmsFields";
 import { parseI18nForm } from "@/lib/i18n/cms";
 import { revalidatePath } from "next/cache";
@@ -60,7 +61,24 @@ export async function saveCourse(formData: FormData) {
     c_status: Number(formData.get("c_status") || STATUS.ACTIVE),
     updated_at: new Date().toISOString(),
   };
-  row.i18n = parseI18nForm(formData, CMS_I18N_FIELDS.course);
+  // Preserve namespaced metadata and the structure when saving from an older form.
+  let previousI18n: Record<string, unknown> = {};
+  let previousUrl = "";
+  if (idRaw) {
+    const { data: existing, error } = await supabase.from("courses").select("i18n,c_url_code").eq("c_id", Number(idRaw)).single();
+    if (error) throw new Error(error.message);
+    if (existing.i18n && typeof existing.i18n === "object" && !Array.isArray(existing.i18n)) previousI18n = existing.i18n;
+    previousUrl = existing.c_url_code || "";
+  }
+  const structureInput = formData.get("course_structure");
+  let structureMetadata: Record<string, unknown> = {};
+  if (structureInput !== null) {
+    if (typeof structureInput !== "string" || structureInput.length > 500000) throw new Error("Course structure is too large.");
+    let parsed: unknown;
+    try { parsed = JSON.parse(structureInput); } catch { throw new Error("Invalid course structure data."); }
+    structureMetadata = { course_structure: parseCourseStructure(parsed) };
+  }
+  row.i18n = { ...previousI18n, ch: {}, bm: {}, ...parseI18nForm(formData, CMS_I18N_FIELDS.course), ...structureMetadata };
   if (idRaw) {
     const { error } = await supabase.from("courses").update(row).eq("c_id", Number(idRaw));
     if (error) throw new Error(error.message);
@@ -73,5 +91,8 @@ export async function saveCourse(formData: FormData) {
     if (error) throw new Error(error.message);
   }
   revalidatePath("/admin/course");
+  if (idRaw) revalidatePath(`/admin/course/${idRaw}`);
+  if (previousUrl) revalidatePath(`/course-details/${previousUrl}`);
+  if (idRaw) revalidatePath(`/course-details/${idRaw}`);
   redirect("/admin/course");
 }

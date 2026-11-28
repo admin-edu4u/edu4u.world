@@ -27,6 +27,7 @@ export default async function ConsultCounsellorPage({ params }: Props) {
   const { data: rawUni } = await supabase
     .from("universities")
     .select("u_name, i18n")
+        .eq("u_status", 1)
     .eq("u_id", course.c_uni)
     .single();
   const university = rawUni

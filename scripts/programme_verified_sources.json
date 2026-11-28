@@ -1,0 +1,500 @@
+{
+  "C00108": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 31000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-aberystwyth-university/"
+  },
+  "C00109": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 31000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-cardiff-university/"
+  },
+  "C00110": {
+    "courseYears": 4,
+    "duration": "4 years (2+2 / 1+3)",
+    "intake": "January, April, July and September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 31000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-murdoch-university/"
+  },
+  "C00111": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-northumbria-university/"
+  },
+  "C00112": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-nottingham-trent-university/"
+  },
+  "C00113": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-oxford-brookes-university/"
+  },
+  "C00114": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-queens-university-belfast/"
+  },
+  "C00115": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 31000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-the-university-of-law/"
+  },
+  "C00116": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 31000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-birmingham/"
+  },
+  "C00117": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-east-anglia/"
+  },
+  "C00118": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-essex/"
+  },
+  "C00119": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-exeter/"
+  },
+  "C00120": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-hertfordshire/"
+  },
+  "C00121": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-hull/"
+  },
+  "C00122": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-leicester/"
+  },
+  "C00123": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-liverpool/"
+  },
+  "C00125": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-manchester/"
+  },
+  "C00126": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 30000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-reading/"
+  },
+  "C00127": {
+    "courseYears": 3,
+    "duration": "3 years (2+1 / 1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 31000,
+      "Year 2 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-sheffield/"
+  },
+  "C00128": {
+    "courseYears": 3,
+    "duration": "3 years (1+2)",
+    "intake": "January, April, July & September",
+    "resourcePerYear": 1000,
+    "tuitionByYear": {
+      "Year 1 tuition": 31000
+    },
+    "url": "https://www.bac.edu.my/courses/llb-hons-university-of-southampton/"
+  },
+  "C00148": {
+    "annualTuition": 27300,
+    "url": "https://curtin.edu.my/study/undergraduate/bachelor-communications/"
+  },
+  "C00154": {
+    "annualTuition": 19900,
+    "url": "https://curtin.edu.my/study/diploma/diploma-commerce/"
+  },
+  "C00155": {
+    "annualTuition": 19900,
+    "url": "https://curtin.edu.my/study/diploma/diploma-information-technology/"
+  },
+  "C00158": {
+    "annualTuition": 20800,
+    "url": "https://curtin.edu.my/study/foundation/foundation-arts-commerce/"
+  },
+  "C00230": {
+    "campus": "Subang Bestari",
+    "duration": "3 years",
+    "internship": "Optional one-year work placement",
+    "total": 94800,
+    "url": "https://university.help.edu.my/programme/bachelor-of-information-technology-work-based-learning/"
+  },
+  "C00419": {
+    "duration": "3 months",
+    "url": "https://www.cordonbleu.edu/malaysia/diploma-in-culinary-entrepreneurship/en"
+  },
+  "C00421": {
+    "duration": "3 months",
+    "url": "https://www.cordonbleu.edu/malaysia/diploma-in-plant-based-culinary-arts-pastry/en"
+  },
+  "C00422": {
+    "duration": "3 months",
+    "url": "https://www.cordonbleu.edu/malaysia/diploma-in-plant-based-culinary-arts-cuisine/en"
+  },
+  "C00983": {
+    "duration": "3 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/sunway-business-school/courses/bachelor-honours-finance"
+  },
+  "C00985": {
+    "duration": "4 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-global-futures-and-sustainable-innovation/courses/bachelor-digital-communication"
+  },
+  "C00987": {
+    "duration": "4 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-global-futures-and-sustainable-innovation/courses/bachelor-digital-media-design-honors"
+  },
+  "C00989": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-education/courses/bachelor-early-childhood-education-special-needs-honours"
+  },
+  "C00991": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-global-futures-and-sustainable-innovation/courses/bachelor-of-arts-honors-global"
+  },
+  "C00992": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/bachelor-of-arts-honours-contemporary-music-audio"
+  },
+  "C00993": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/bachelor-of-arts-honours-design-communication"
+  },
+  "C00994": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/bachelor-of-arts-honours-digital-film-production"
+  },
+  "C00995": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/sunway-business-school/courses/bachelor-of-arts-honours-entrepreneurship"
+  },
+  "C00996": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/bachelor-of-arts-honours-advertising-and-branding"
+  },
+  "C00998": {
+    "intake": "May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/bachelor-of-arts-honours-architecture"
+  },
+  "C01000": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-global-futures-and-sustainable-innovation/courses/bachelor-of-arts-honours-digital"
+  },
+  "C01001": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/bachelor-of-arts-honours-digital-media-communication"
+  },
+  "C01002": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/bachelor-of-arts-honours-game-art-design"
+  },
+  "C01003": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/bachelor-of-arts-honours-interior-architecture"
+  },
+  "C01004": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/bachelor-of-arts-honours-theatre-production"
+  },
+  "C01005": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/bachelor-of-arts-honours-music-performance"
+  },
+  "C01006": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-global-futures-and-sustainable-innovation/courses/bachelor-of-arts-psychology-honors"
+  },
+  "C01008": {
+    "duration": "3 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/sunway-business-school/courses/bachelor-of-business-analytics-honours"
+  },
+  "C01010": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-chemical-engineering-honours"
+  },
+  "C01012": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-civil-engineering-honours"
+  },
+  "C01014": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-electronic-and-electrical-engineering"
+  },
+  "C01016": {
+    "duration": "3 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-information-systems-honours-data"
+  },
+  "C01018": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-mechanical-engineering-honours"
+  },
+  "C01020": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-mechatronic-engineering-robotics-honours"
+  },
+  "C01022": {
+    "extraAnnualTuition": 22500,
+    "intake": "October",
+    "internship": "Clinical practicums throughout the programme",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-medical-and-life-sciences/courses/bachelor-of-nursing-honours"
+  },
+  "C01023": {
+    "duration": "4 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-global-futures-and-sustainable-innovation/courses/bachelor-of-science-honors-computer"
+  },
+  "C01025": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-medical-and-life-sciences/courses/bachelor-of-science-honours-biomedicine"
+  },
+  "C01026": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/sunway-business-school/courses/bachelor-of-science-honours-financial-analysis"
+  },
+  "C01027": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/sunway-business-school/courses/bachelor-of-science-honours-financial-economics"
+  },
+  "C01028": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/sunway-business-school/courses/bachelor-of-science-honours-global-supply-chain-management"
+  },
+  "C01029": {
+    "duration": "3 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-science-honours-artificial-intelligence"
+  },
+  "C01031": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/sunway-business-school/courses/bachelor-of-science-honours-business-management"
+  },
+  "C01032": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/sunway-business-school/courses/bachelor-of-science-honours-business-studies"
+  },
+  "C01033": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-science-honours-computer-science"
+  },
+  "C01034": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-hospitality-and-tourism-management/courses/bachelor-of-science-honours-conventions-and-events-management"
+  },
+  "C01035": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-hospitality-and-tourism-management/courses/bachelor-of-science-honours-culinary-management"
+  },
+  "C01036": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-hospitality-and-tourism-management/courses/bachelor-of-science-honours-food-innovation"
+  },
+  "C01038": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-science-honours-information-technology"
+  },
+  "C01039": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/sunway-business-school/courses/bachelor-of-science-honours-international-business"
+  },
+  "C01040": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-hospitality-and-tourism-management/courses/bachelor-of-science-honours-international-hospitality-management"
+  },
+  "C01042": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-medical-and-life-sciences/courses/bachelor-of-science-honours-psychology"
+  },
+  "C01043": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-mathematical-sciences/courses/bachelor-of-science-honours-statistical-data-modelling"
+  },
+  "C01044": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/sunway-business-school/courses/bachelor-of-science-honours-marketing"
+  },
+  "C01047": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-mathematical-sciences/courses/bachelor-of-science-hons-actuarial-studies"
+  },
+  "C01048": {
+    "duration": "3 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-software-engineering-hons"
+  },
+  "C01065": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bsc-hons-information-technology-computer-networking"
+  },
+  "C01066": {
+    "duration": "3 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-medical-and-life-sciences/courses/bsc-hons-medical-biotechnology"
+  },
+  "C01079": {
+    "intake": "February, April, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-education/courses/diploma-early-childhood-education"
+  },
+  "C01080": {
+    "duration": "2 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-hospitality-and-tourism-management/courses/diploma-events-management"
+  },
+  "C01086": {
+    "duration": "2 years",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/school-of-hospitality-and-tourism-management/courses/diploma-hotel-management"
+  },
+  "C01090": {
+    "duration": "2 years, 3 months",
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/diploma-interior-design"
+  },
+  "C01093": {
+    "intake": "May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/diploma-music"
+  },
+  "C01094": {
+    "intake": "June, October",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-medical-and-life-sciences/courses/diploma-nursing"
+  },
+  "C01096": {
+    "duration": "2 years",
+    "intake": "May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/diploma-performing-arts"
+  },
+  "C01098": {
+    "intake": "February, May, September",
+    "url": "https://sunwayuniversity.edu.my/faculty-of-arts-and-social-sciences/courses/diploma-visual-media-design"
+  },
+  "C01287": {
+    "duration": "10 months (January), 11 months (May), 15 months (August)",
+    "intake": "January, May and August",
+    "url": "https://www.ucsicollege.edu.my/australian-matriculation-ausmat"
+  }
+}

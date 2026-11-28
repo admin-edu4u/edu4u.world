@@ -1,0 +1,107 @@
+.partner-ticker {
+  --partner-mark-height: clamp(40px, 5vw, 56px);
+  --partner-mark-width: clamp(124px, 15vw, 180px);
+  --partner-gap: clamp(28px, 4vw, 54px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 2vw, 20px);
+  color: #fff;
+}
+
+.partner-ticker-filters,
+.partner-ticker-toggle {
+  position: absolute;
+}
+
+.partner-ticker-toggle {
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+
+.partner-ticker-window {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.partner-ticker-track {
+  display: flex;
+  width: max-content;
+  direction: ltr;
+  animation: partner-logo-loop 140s linear infinite;
+}
+
+.partner-ticker-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--partner-gap);
+  margin: 0;
+  padding: 0 var(--partner-gap) 0 0;
+  list-style: none;
+}
+
+.partner-ticker-mark {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.partner-ticker-mark img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  filter: url("#partner-dark-ink");
+}
+
+.partner-ticker-mark img[data-ink="light"] { filter: url("#partner-light-ink"); }
+
+.partner-ticker-control {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.partner-ticker-control span {
+  width: 11px;
+  height: 13px;
+  border-inline: 2px solid currentColor;
+}
+
+.partner-ticker-toggle:checked ~ .partner-ticker-control span {
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-inline-start: 11px solid currentColor;
+  border-inline-end: 0;
+}
+
+.partner-ticker-toggle:focus-visible ~ .partner-ticker-control,
+.partner-ticker-window:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.partner-ticker-window:hover .partner-ticker-track,
+.partner-ticker-window:focus-visible .partner-ticker-track,
+.partner-ticker-toggle:checked ~ .partner-ticker-window .partner-ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes partner-logo-loop {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-ticker { grid-template-columns: minmax(0, 1fr); }
+  .partner-ticker-track { animation: none; }
+  .partner-ticker-toggle,
+  .partner-ticker-control,
+  .partner-ticker-row[aria-hidden="true"] { display: none; }
+}

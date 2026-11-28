@@ -1,4 +1,5 @@
 import type { PathwaySubjectSelection } from "@/components/PathwaySubjectPicker";
+import type { PtptnQuizProfile } from "@/lib/pathwayPtptn";
 
 export type PathwayQuizFormState = {
   gender?: number;
@@ -16,6 +17,7 @@ export type PathwayQuizFormState = {
   stream?: number;
   resultType?: number;
   subjects: PathwaySubjectSelection[];
+  cgpa?: string;
   represent?: number;
   representLevel?: number;
   sportName: string;
@@ -67,6 +69,7 @@ function parseSubjects(value: unknown): PathwaySubjectSelection[] {
         id: (item as PathwaySubjectSelection).id,
         name: (item as PathwaySubjectSelection).name,
         gradeId: typeof gradeId === "number" ? gradeId : null,
+        grade: typeof item.grade === "string" ? item.grade : undefined,
       });
     }
   }
@@ -94,6 +97,7 @@ function parseForm(raw: unknown, fallback: PathwayQuizFormState): PathwayQuizFor
     stream: typeof f.stream === "number" ? f.stream : undefined,
     resultType: typeof f.resultType === "number" ? f.resultType : undefined,
     subjects: parseSubjects(f.subjects),
+    cgpa: typeof f.cgpa === "string" ? f.cgpa : undefined,
     represent: typeof f.represent === "number" ? f.represent : undefined,
     representLevel: typeof f.representLevel === "number" ? f.representLevel : undefined,
     sportName: typeof f.sportName === "string" ? f.sportName : fallback.sportName,
@@ -174,6 +178,8 @@ export type PathwayMatchInput = {
   states?: number[];
   country?: number;
   uniType?: number;
+  ptptn?: PtptnQuizProfile;
+  ptptnMemberId?: number;
 };
 
 export type PathwayMatchResultCard = {
@@ -223,10 +229,36 @@ export function loadPathwayMatchInput(): PathwayMatchInput | null {
       states: isNumberArray(data.states) ? data.states : undefined,
       country: typeof data.country === "number" ? data.country : undefined,
       uniType: typeof data.uniType === "number" ? data.uniType : undefined,
+      ptptn: parsePtptnQuizProfile(data.ptptn),
+      ptptnMemberId: typeof data.ptptnMemberId === "number" ? data.ptptnMemberId : undefined,
     };
   } catch {
     return null;
   }
+}
+
+export function linkPathwayGradesToMember(memberId: number): PathwayMatchInput | null {
+  const input = loadPathwayMatchInput();
+  if (!input?.ptptn || (input.ptptnMemberId != null && input.ptptnMemberId !== memberId)) return null;
+  const next = { ...input, ptptnMemberId: memberId };
+  try {
+    window.localStorage.setItem(MATCH_INPUT_KEY, JSON.stringify({ v: 1, ...next, savedAt: Date.now() }));
+  } catch {
+    // The current page can still use the results without local storage.
+  }
+  return next;
+}
+
+function parsePtptnQuizProfile(value: unknown): PtptnQuizProfile | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const profile = value as PtptnQuizProfile;
+  return {
+    age: Number.isInteger(profile.age) && profile.age! >= 0 ? profile.age : undefined,
+    levelId: Number.isInteger(profile.levelId) ? profile.levelId : undefined,
+    resultType: Number.isInteger(profile.resultType) ? profile.resultType : undefined,
+    grades: Array.isArray(profile.grades) ? profile.grades.filter((grade) => typeof grade === "string") : undefined,
+    cgpa: typeof profile.cgpa === "number" && profile.cgpa >= 0 && profile.cgpa <= 4 ? profile.cgpa : undefined,
+  };
 }
 
 export function savePathwayMatchResults(cards: PathwayMatchResultCard[]): void {

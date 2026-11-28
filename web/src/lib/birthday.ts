@@ -40,6 +40,14 @@ function ageOnDate(birth: Date, on: Date): number {
   return age;
 }
 
+export function ageInMalaysia(day: number, month: number, year: number) {
+  if (!isValidCalendarDate(day, month, year)) return undefined;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date());
+  const [currentYear, currentMonth, currentDay] = today.split("-").map(Number);
+  const age = ageOnDate(new Date(year, month - 1, day), new Date(currentYear, currentMonth - 1, currentDay));
+  return Number.isFinite(age) && age >= 0 ? age : undefined;
+}
+
 export type BirthdayValidationMessages = {
   required?: string;
   year?: string;

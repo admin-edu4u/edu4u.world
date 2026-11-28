@@ -18,6 +18,11 @@ type Props = {
 };
 
 const AUTO_MS = 6000;
+const OPTIMIZED_BACKGROUNDS: Record<string, string> = {
+  "home-65f97947ab623.png": "/images/home/home-65f97947ab623.webp",
+  "home-65f97947ab66f.jpeg": "/images/home/home-65f97947ab66f.webp",
+  "home-65f97947ab687.jpg": "/images/home/home-65f97947ab687.webp",
+};
 
 export function HeroBanner({ slides, autoMs = AUTO_MS }: Props) {
   const [active, setActive] = useState(0);
@@ -57,10 +62,12 @@ export function HeroBanner({ slides, autoMs = AUTO_MS }: Props) {
           >
             {slides.map((slide, i) => {
               const bg = slide.background_image
-                ? mediaUrl("hero", slide.background_image)
+                ? OPTIMIZED_BACKGROUNDS[slide.background_image.split("/").pop() || ""] || mediaUrl("hero", slide.background_image)
                 : "";
               const right = slide.right_image
-                ? mediaUrl("hero", slide.right_image)
+                ? slide.right_image.startsWith("/")
+                  ? slide.right_image
+                  : mediaUrl("hero", slide.right_image)
                 : "";
               return (
                 <div
@@ -100,6 +107,9 @@ export function HeroBanner({ slides, autoMs = AUTO_MS }: Props) {
                           alt={slide.title}
                           width={520}
                           height={520}
+                          loading={i === 0 ? "eager" : "lazy"}
+                          fetchPriority={i === 0 ? "high" : "low"}
+                          decoding="async"
                         />
                       </div>
                     ) : null}

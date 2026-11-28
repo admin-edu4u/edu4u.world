@@ -828,7 +828,7 @@ input[type=number] {
   overflow-x: hidden;
   overflow-y: auto;
   padding: 20px;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid #e8e8e8;
   background: #fff;
   box-shadow: 0 1px 2px rgba(26, 18, 78, 0.04);
@@ -1025,7 +1025,7 @@ input[type=number] {
   min-height: 48px;
   max-height: 48px;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 12px !important; /* !important: theme bundle sets ~6px on .input-group */
   background: #f6f6f6;
 }
 
@@ -1088,6 +1088,15 @@ input[type=number] {
   min-width: 0;
 }
 
+/* Desktop: drop search + sort to the sticky filter sidebar's rest position
+   (66px header + 24px gap = 90px) so both align vertically with the
+   Filters card at the top of the page */
+@media (min-width: 992px) {
+  .explore-toolbar {
+    margin-top: 24px;
+  }
+}
+
 .explore-sort-wrap {
   flex: 0 0 28%;
   width: auto;
@@ -1114,24 +1123,25 @@ input[type=number] {
 }
 
 .explore-uni-outter {
-  padding: 8px;
+  padding: 16px;
   border-radius: 12px;
   border: 1px solid #E4E4E4;
 }
 
-.explore-uni-outter:hover {
-  box-shadow: 0px 4px 40px 0px rgba(26, 18, 78, 0.15);
-}
-
 .uni-img {
-  border-radius: 8px;
+  display: block;
+  border-radius: 12px;
   width: 100%;
-  /* Square logo container: 1:1 aspect ratio at any card width */
-  height: auto;
-  aspect-ratio: 1 / 1;
-  /* Logos are letterboxed, never stretched */
+  /* Fixed-height letterbox: logos scale down and center, never crop/stretch */
+  height: 96px;
   object-fit: contain;
   background: #fff;
+}
+
+@media (min-width: 992px) {
+  .uni-img {
+    height: 120px;
+  }
 }
 
 .uni-name {
@@ -1156,6 +1166,99 @@ input[type=number] {
   font-style: normal;
   font-weight: 500;
   line-height: normal;
+}
+
+/* ===== Compact university card =====
+   Smaller card: fixed-height letterboxed logo, clamped 2-line name,
+   one-line location, and a slim stats footer instead of the old grey box. */
+.uni-card-link {
+  display: block;
+  height: 100%;
+}
+
+.uni-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.uni-card-logo {
+  margin-bottom: 10px;
+}
+
+#uni_list .uni-card-name {
+  font-size: 14px;
+  line-height: 1.3;
+  /* Clamp to 2 lines so all cards share the same height
+     (!important: theme's .d-block { display: block !important }) */
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  min-height: 2.6em;
+  margin-bottom: 4px;
+}
+
+.uni-card-location {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 12px;
+}
+
+.uni-card-location svg {
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+
+/* Stats pin to the card bottom; spacing comes from the location margin —
+   no separator line */
+.uni-card-stats {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.uni-card-stat {
+  font-size: 12px;
+  color: #999;
+  white-space: nowrap;
+}
+
+.uni-card-stat b {
+  color: #141414;
+  font-weight: 600;
+  margin-right: 3px;
+}
+
+/* Very narrow phones: tighten the stats footer; wrap to a second line
+   rather than spilling past the card edge */
+@media (max-width: 430px) {
+  .uni-card-stats {
+    gap: 6px;
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .uni-card-stat {
+    font-size: 11px;
+  }
+}
+
+/* 4-column cards at their narrowest (1024–1279px, ~135–170px inner):
+   tighten the stats the same way; wrap as a last resort */
+@media (min-width: 992px) and (max-width: 1279.98px) {
+  .uni-card-stats {
+    gap: 6px;
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .uni-card-stat {
+    font-size: 11px;
+  }
 }
 
 /* Scholarship card "Applicable for" list: cap at 2 rows with ellipsis.
@@ -1199,7 +1302,6 @@ input[type=number] {
 }
 
 .explore-course-outter:hover {
-  box-shadow: 0px 4px 40px 0px rgba(26, 18, 78, 0.15);
   cursor: pointer;
 }
 
@@ -3286,11 +3388,6 @@ tr.no-border th {
     padding: 16px;
   }
 
-  /* Uni card banner: shorter in the narrow 2-up card */
-  .uni-img {
-    height: 140px;
-  }
-
   /* Course price fits the narrow card */
   #course_list .ttl-amt {
     font-size: 14px;
@@ -3314,5 +3411,23 @@ tr.no-border th {
     line-height: 1.3 !important;
     white-space: normal !important;
     text-align: center !important;
+  }
+}
+
+/* ===== University grid: compact cards, more columns as space allows =====
+   Mobile keeps the 2-up layout above; the desktop layout (filter sidebar at
+   col-lg-3) starts at 992px. Fractions work because the Bootstrap row gutters
+   are padding inside each cell. Max 4 columns on desktop. */
+@media (min-width: 768px) {
+  #uni_list > .row > .col-6 {
+    flex: 0 0 33.333%;
+    max-width: 33.333%;
+  }
+}
+
+@media (min-width: 992px) {
+  #uni_list > .row > .col-6 {
+    flex: 0 0 25%;
+    max-width: 25%;
   }
 }

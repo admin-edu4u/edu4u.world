@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { CatalogueRecordSources } from "@/components/admin/CatalogueRecordSources";
 import { requireAdmin } from "@/lib/admin/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { COUNTRY_OPTIONS } from "@/lib/admin/constants";
@@ -32,6 +33,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <AdminPageHeader title="Edit university" />
+      <CatalogueRecordSources i18n={row.i18n} kind="university" />
       <AdminForm action={saveUniversity} encType="multipart/form-data">
             <AdminFormSection title="Basics" description="Name, type, and status. Empty Chinese or Bahasa Melayu falls back to English on the site.">
             <input type="hidden" name="u_id" value={row.u_id} />

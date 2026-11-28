@@ -72,7 +72,6 @@ export default async function K12DetailsPage({ params }: { params: Promise<Param
         .criteria { font-size: 20px; font-weight: 700; color: #1F1F1F; }
         .visit-campus { border: 1px solid #1A124E; border-radius: 100px; padding: 8px 20px; font-size: 14px; font-weight: 500; color: #1A124E; text-decoration: none; }
         .course-card { border: 1px solid #E4E4E4; border-radius: 12px; padding: 16px; }
-        .course-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
       `}</style>
 
       {images.length > 0 && (

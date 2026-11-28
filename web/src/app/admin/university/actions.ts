@@ -55,8 +55,13 @@ export async function saveUniversity(formData: FormData) {
   };
   if (logo !== undefined) row.u_logo = logo;
   if (images !== undefined) row.u_img = images;
-  row.i18n = parseI18nForm(formData, CMS_I18N_FIELDS.university);
+  const translations = parseI18nForm(formData, CMS_I18N_FIELDS.university);
+  row.i18n = translations;
   if (idRaw) {
+    const { data: previous, error: readError } = await supabase.from("universities").select("i18n")
+      .eq("u_id", Number(idRaw)).single();
+    if (readError) throw new Error(readError.message);
+    row.i18n = { ...previous.i18n, ch: {}, bm: {}, ...translations };
     const { error } = await supabase.from("universities").update(row).eq("u_id", Number(idRaw));
     if (error) throw new Error(error.message);
   } else {

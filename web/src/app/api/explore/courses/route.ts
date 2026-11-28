@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createPublicClient } from "@/lib/supabase/server";
 import { CDN } from "@/lib/cdn";
 import { getLocale } from "@/lib/i18n/locale";
-import { getLocalized } from "@/lib/i18n/cms";
+import { getLocalized, parseCmsI18n } from "@/lib/i18n/cms";
 import { formatMoney } from "@/lib/money";
+import { catalogueFeeSummary, catalogueMetadata, readCataloguePages } from "@/lib/programmeCatalogue";
 
 function formatDuration(months: number): string {
   const years = months / 12;
@@ -74,20 +75,15 @@ export async function GET(req: NextRequest) {
     if (level.length) query = query.in("c_level", level.map(Number));
     if (studyField.length) query = query.in("c_main_cat", studyField.map(Number));
 
-    if (sort === "2") {
-      query = query.order("c_amount", { ascending: false });
-    } else {
-      query = query.order("c_amount", { ascending: true });
-    }
-
-    const { data, error } = await query;
-    if (error) {
-      console.error("Courses query error:", error);
-      return NextResponse.json({ status: false, list: [], msg: error.message });
-    }
+    // Sorting is applied after all filters and catalogue records have been
+    // materialised. Database ordering here is not sufficient because the
+    // filtered result is assembled from paged rows and may contain unknown
+    // prices.
+    query = query.order("c_id");
+    const data = await readCataloguePages((start, end) => query.range(start, end));
 
     const uniIds = [
-      ...new Set((data || []).map((c) => c.c_uni).filter(Boolean)),
+      ...new Set(data.map((c) => c.c_uni).filter(Boolean)),
     ];
     const uniMap: Record<
       number,
@@ -96,18 +92,46 @@ export async function GET(req: NextRequest) {
     if (uniIds.length) {
       const { data: unis } = await supabase
         .from("universities")
-        .select("u_id,u_name,u_logo,u_country,u_state,i18n")
+        .select("u_id,u_name,u_logo,u_country,u_state,ch:i18n->ch,bm:i18n->bm")
+        .eq("u_status", 1)
         .in("u_id", uniIds);
       for (const u of unis || []) {
         uniMap[u.u_id] = {
           ...u,
-          u_name: getLocalized(u, "u_name", locale),
+          u_name: getLocalized({ ...u, i18n: parseCmsI18n(u) }, "u_name", locale),
         };
       }
     }
 
-    let list = (data || []).map((c) => {
+    const scholarshipCounts: Record<number, number> = {};
+    const feeItems: Record<number, { name: string; amount: number }[]> = {};
+    const courseIds = (data || []).map((course) => course.c_id);
+    if (courseIds.length) {
+      const { data: courseFees } = await supabase
+        .from("course_fees")
+        .select("cf_c_id,cf_name,cf_amount")
+        .eq("cf_status", 1)
+        .in("cf_c_id", courseIds);
+      for (const fee of courseFees || []) {
+        (feeItems[fee.cf_c_id] ||= []).push({ name: fee.cf_name, amount: Number(fee.cf_amount) || 0 });
+      }
+    }
+    if (uniIds.length) {
+      const { data: scholarships, error: scholarshipError } = await supabase
+        .from("scholarships")
+        .select("s_uni_id")
+        .eq("s_status", 1)
+        .in("s_uni_id", uniIds);
+      if (scholarshipError) throw scholarshipError;
+      for (const scholarship of scholarships || []) {
+        scholarshipCounts[scholarship.s_uni_id] = (scholarshipCounts[scholarship.s_uni_id] || 0) + 1;
+      }
+    }
+
+    let list = (data || []).filter((c) => Boolean(uniMap[c.c_uni])).map((c) => {
       const uni = uniMap[c.c_uni];
+      const programme = catalogueMetadata(c.i18n);
+      const quote = catalogueFeeSummary(programme, c.c_amount);
       return {
         id: c.c_id,
         url_code: c.c_url_code || String(c.c_id),
@@ -118,12 +142,17 @@ export async function GET(req: NextRequest) {
           : "",
         uni_country: uni?.u_country,
         uni_state: uni?.u_state,
-        duration: formatDuration(c.c_duration || 0),
-        intake: formatIntake(c.c_intake || ""),
-        ttl_fees: formatMoney(c.c_amount || 0),
-        deals: "0",
-        scholarship: "?",
-        ttl_amt: formatMoney(c.c_amount || 0),
+        duration: programme?.text("duration") || (c.c_duration > 0 ? formatDuration(c.c_duration) : "—"),
+        intake: programme && !c.c_intake ? "—" : formatIntake(c.c_intake || ""),
+        campus: programme?.text("variant") || programme?.text("campus") || "",
+        fee_basis: quote.basis,
+        fee_year: quote.year,
+        fee_label: programme ? quote.label : undefined,
+        fee_items: [{ name: programme?.text("feeKind") || "Programme fees", amount: Number(c.c_amount) || 0 }, ...(feeItems[c.c_id] || [])],
+        ttl_fees: quote.value,
+        deals: programme ? formatMoney(programme.amount("conditionalNet")) : "0",
+        scholarship: String(scholarshipCounts[c.c_uni] || 0),
+        ttl_amt: quote.value,
         c_amount: c.c_amount || 0,
         c_duration_months: c.c_duration || 0,
         c_intake_raw: c.c_intake || "",
@@ -132,7 +161,7 @@ export async function GET(req: NextRequest) {
 
     if (feeFilters.length > 0) {
       list = list.filter((c) =>
-        feeFilters.some((r) => c.c_amount >= r.min && c.c_amount <= r.max),
+        c.c_amount > 0 && feeFilters.some((r) => c.c_amount >= r.min && c.c_amount <= r.max),
       );
     }
 
@@ -158,6 +187,16 @@ export async function GET(req: NextRequest) {
     if (state.length > 0) {
       list = list.filter((c) => state.includes(String(c.uni_state)));
     }
+
+    // Keep unavailable prices distinct from zero and sort the complete
+    // filtered set numerically before the client paginates/renders it.
+    list.sort((a, b) => {
+      const aUnknown = a.c_amount <= 0;
+      const bUnknown = b.c_amount <= 0;
+      if (aUnknown !== bUnknown) return Number(aUnknown) - Number(bUnknown);
+      if (aUnknown) return a.id - b.id;
+      return sort === "2" ? b.c_amount - a.c_amount : a.c_amount - b.c_amount;
+    });
 
     const clean = list.map(
       ({

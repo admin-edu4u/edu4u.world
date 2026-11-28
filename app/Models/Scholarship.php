@@ -170,7 +170,12 @@ class Scholarship extends Model
           ->leftJoin('universities as a', 'a.u_id', '=', 's_uni_id')
           ->leftJoin('branches as b', 'b.b_uni_id', '=', 'a.u_id')
           ->leftJoin('scholarship_discount as c', 'c.sd_s_id', '=', 's_id')
-          ->selectRaw('max(sd_percentage) as max_percentage, max(sd_amt) as max_amount, scholarships.*, c.*, a.u_name, a.u_logo')
+          // Do not select c.* here: with GROUP BY that exposes an arbitrary
+          // discount row and can make sd_is_amt disagree with the max value.
+          // Aggregate each award type independently instead.
+          ->selectRaw('MAX(CASE WHEN c.sd_is_amt = 0 THEN c.sd_percentage ELSE NULL END) as max_percentage,
+                       MAX(CASE WHEN c.sd_is_amt = 1 THEN c.sd_amt ELSE NULL END) as max_amount,
+                       scholarships.*, a.u_name, a.u_logo')
           ->groupBy('s_id');
 
           if($r->sort != null) {

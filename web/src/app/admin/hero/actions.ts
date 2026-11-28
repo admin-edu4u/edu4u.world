@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
 import { createServiceClient } from "@/lib/supabase/server";
+import { resolveMultiImageUpdate } from "@/lib/admin/actions";
 import { uploadAdminFile } from "@/lib/admin/upload";
 
 type SlideFields = {
@@ -97,6 +98,17 @@ export async function updateHeroBannerAction(formData: FormData) {
         })
         .eq("id", Number(s.id));
     }
+  }
+
+  // Hero background images (shared) — the section moved here from the old
+  // Background page; resolveMultiImageUpdate returns undefined when the
+  // field is absent so saving slides alone still works.
+  const bgImages = await resolveMultiImageUpdate(formData, "images", "home");
+  if (bgImages !== undefined) {
+    const { error } = await supabase
+      .from("home")
+      .upsert({ h_id: 1, h_img: bgImages, updated_at: new Date().toISOString() });
+    if (error) throw new Error(error.message);
   }
 
   revalidatePath("/admin/hero");

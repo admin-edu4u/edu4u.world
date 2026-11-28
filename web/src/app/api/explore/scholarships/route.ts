@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createPublicClient } from "@/lib/supabase/server";
 import { CDN } from "@/lib/cdn";
 import { getLocale } from "@/lib/i18n/locale";
-import { getLocalized } from "@/lib/i18n/cms";
+import { getLocalized, parseCmsI18n } from "@/lib/i18n/cms";
 import { formatMoney } from "@/lib/money";
 
 export async function GET(req: NextRequest) {
@@ -16,8 +16,7 @@ export async function GET(req: NextRequest) {
   const level = searchParams.getAll("level[]");
 
   try {
-    // Prefer active (1). If none exist in the imported dump, fall back to all rows
-    // so the scholarship tab still renders cards during migration.
+    // Only active scholarships are public.
     let query = supabase
       .from("scholarships")
       .select(
@@ -33,32 +32,10 @@ export async function GET(req: NextRequest) {
       query = query.order("s_id", { ascending: false });
     }
 
-    let { data, error } = await query;
+    const { data, error } = await query;
     if (error) {
       console.error("Scholarships query error:", error);
       return NextResponse.json({ status: false, list: [], msg: error.message });
-    }
-
-    if (!data || data.length === 0) {
-      let fallback = supabase
-        .from("scholarships")
-        .select(
-          "s_id,s_url_code,s_title,s_study_field,s_requirement,s_has_interview,s_is_corporate,s_c_name,s_c_logo,s_uni_id,s_level_id,s_status,i18n",
-        )
-        .not("s_status", "is", null);
-      if (search) fallback = fallback.ilike("s_title", `%${search}%`);
-      fallback = fallback.order("s_id", { ascending: sort !== "2" });
-      const res = await fallback;
-      data = res.data;
-      error = res.error;
-      if (error) {
-        console.error("Scholarships fallback error:", error);
-        return NextResponse.json({
-          status: false,
-          list: [],
-          msg: error.message,
-        });
-      }
     }
 
     const uniIds = [
@@ -73,11 +50,12 @@ export async function GET(req: NextRequest) {
     if (uniIds.length) {
       const { data: unis } = await supabase
         .from("universities")
-        .select("u_id,u_name,u_logo,i18n")
+        .select("u_id,u_name,u_logo,ch:i18n->ch,bm:i18n->bm")
+        .eq("u_status", 1)
         .in("u_id", uniIds);
       for (const u of unis || []) {
         uniMap[u.u_id] = {
-          u_name: getLocalized(u, "u_name", locale),
+          u_name: getLocalized({ ...u, i18n: parseCmsI18n(u) }, "u_name", locale),
           u_logo: u.u_logo,
         };
       }
@@ -87,14 +65,15 @@ export async function GET(req: NextRequest) {
     // names so card data never shows raw IDs. Unknown IDs are dropped.
     const { data: subCats } = await supabase
       .from("sub_cats")
-      .select("sc_id,sc_name,i18n");
+      .select("sc_id,sc_name,i18n")
+        .eq("sc_status", 1);
     const fieldMap: Record<number, string> = {};
     for (const c of subCats || []) {
       fieldMap[c.sc_id] = getLocalized(c, "sc_name", locale);
     }
 
-    // Max discount, resolved the same way as the scholarship detail page:
-    // highest active tier percentage, otherwise highest tier amount.
+    // Keep percentage and capped amount separate. A scholarship can have both
+    // (for example, a percentage award with a maximum MYR cap).
     const schIds = [...new Set((data || []).map((s) => s.s_id))];
     const discountMap: Record<number, string> = {};
     if (schIds.length) {
@@ -110,12 +89,14 @@ export async function GET(req: NextRequest) {
         e.amt = Math.max(e.amt, d.sd_amt || 0);
       }
       for (const [id, e] of Object.entries(tiers)) {
-        discountMap[Number(id)] =
-          e.pct > 0 ? `${e.pct}%` : e.amt > 0 ? formatMoney(e.amt) : "";
+        discountMap[Number(id)] = [
+          e.pct > 0 ? `${e.pct}%` : "",
+          e.amt > 0 ? `capped at ${formatMoney(e.amt)}` : "",
+        ].filter(Boolean).join(" or ");
       }
     }
 
-    let list = (data || []).map((s) => {
+    let list = (data || []).filter((s) => s.s_is_corporate || Boolean(uniMap[s.s_uni_id])).map((s) => {
       const uni = uniMap[s.s_uni_id];
       const corpName = getLocalized(s, "s_c_name", locale);
       const uniName =
@@ -143,10 +124,11 @@ export async function GET(req: NextRequest) {
         : "";
 
       const requirementMap: Record<string, string> = {
-        "1": "Merit",
-        "2": "Financial need",
-        "3": "Essay",
-        "4": "Interview",
+        "1": "Financial",
+        "2": "Merit",
+        "3": "Sports",
+        "4": "Talent & Leadership",
+        "5": "Others",
       };
       const req = s.s_requirement
         ? s.s_requirement
@@ -163,7 +145,7 @@ export async function GET(req: NextRequest) {
         name: getLocalized(s, "s_title", locale) || "",
         uni_name: uniName,
         uni_logo: rawLogo,
-        applicable,
+        applicable: applicable || "All fields",
         has_all_cat: false,
         has_interview: s.s_has_interview === 1 ? "Yes" : "No",
         requirement: req,

@@ -20,10 +20,10 @@ export default async function ExploreSectionPage({
 
   const [{ data: studyFields }, { data: states }, { data: schFields }] =
     await Promise.all([
-      supabase.from("categories").select("c_id,c_name,i18n").order("c_name"),
-      supabase.from("states").select("state_id,state_name").order("state_name"),
+      supabase.from("categories").select("c_id,c_name,i18n").eq("c_status", 1).order("c_name"),
+      supabase.from("states").select("state_id,state_name").eq("state_status", 1).order("state_name"),
       // Scholarships store study fields as sub_cats IDs
-      supabase.from("sub_cats").select("sc_id,sc_name,i18n").order("sc_name"),
+      supabase.from("sub_cats").select("sc_id,sc_name,i18n").eq("sc_status", 1).order("sc_name"),
     ]);
 
   const localizedFields = (studyFields ?? []).map((r) =>

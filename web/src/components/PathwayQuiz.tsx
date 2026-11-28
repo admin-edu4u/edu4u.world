@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/LocaleProvider";
@@ -30,7 +30,8 @@ import { PathwayStudyOverview } from "@/components/PathwayStudyOverview";
 import { MalaysianPhoneInput } from "@/components/ui/MalaysianPhoneInput";
 import { SchoolSearchInput } from "@/components/ui/SchoolSearchInput";
 import { malaysianPhoneError, formatMalaysianPhoneInternational } from "@/lib/phone";
-import { birthdayError, sanitizeBirthdayDigits } from "@/lib/birthday";
+import { ageInMalaysia, birthdayError, sanitizeBirthdayDigits } from "@/lib/birthday";
+import { useMemberAuth } from "@/components/MemberAuthProvider";
 import {
   PathwaySubjectPicker,
 } from "@/components/PathwaySubjectPicker";
@@ -112,15 +113,13 @@ const initialForm: FormState = {
 
 export function PathwayQuiz() {
   const t = useT();
+  const memberId = useMemberAuth().member?.userId;
   const router = useRouter();
   const [tab, setTab] = useState(0);
   const [form, setForm] = useState<FormState>(initialForm);
   const [error, setError] = useState("");
-  const [loadingMsg, setLoadingMsg] = useState("");
+  const [loadingStep, setLoadingStep] = useState(0);
   const [bootstrapped, setBootstrapped] = useState(false);
-  const persistReady = useRef(false);
-  const formRef = useRef(form);
-  formRef.current = form;
 
   const phoneMessages = useMemo(
     () => ({
@@ -145,71 +144,89 @@ export function PathwayQuiz() {
   );
 
   useEffect(() => {
-    const saved = loadPathwayQuizProgress(initialForm);
-    if (saved) {
-      setTab(saved.tab);
-      setForm(saved.form);
-    }
-    persistReady.current = true;
-    setBootstrapped(true);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const saved = loadPathwayQuizProgress(initialForm);
+      if (saved) {
+        setTab(saved.tab);
+        setForm(saved.form);
+      }
+      setBootstrapped(true);
+    });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
-    if (!persistReady.current) return;
-    savePathwayQuizProgress(tab, form);
-  }, [tab, form]);
+    if (bootstrapped) savePathwayQuizProgress(tab, form);
+  }, [bootstrapped, tab, form]);
 
   useEffect(() => {
     if (tab !== 9) return;
+    const request = new AbortController();
 
-    const words = PATHWAY_LOADING_MSG_KEYS.map((key) => t(key));
-    setLoadingMsg(words[0]);
-    let count = 0;
+    async function finishQuiz() {
+      const matchInput = {
+        describe: form.describe,
+        interest: form.interest,
+        gender: form.gender,
+        malaysian: form.malaysian,
+        stream: form.stream,
+        studyLevel: form.studyLevel,
+        budget: form.budget,
+        income: form.income,
+        bumi: form.bumi,
+        studyPlan: form.studyPlan,
+        states: form.states,
+        country: form.country,
+        uniType: form.uniType,
+      };
+      savePathwayMatchInput({
+        ...matchInput,
+        ptptnMemberId: memberId,
+        ptptn: {
+          age: ageInMalaysia(Number(form.dobDay), Number(form.dobMonth), Number(form.dobYear)),
+          levelId: form.levelId,
+          resultType: form.resultType,
+          grades: form.subjects.flatMap((subject) => subject.grade ? [subject.grade] : []),
+          cgpa: form.cgpa?.trim() ? Number(form.cgpa) : undefined,
+        },
+      });
+      try {
+        const res = await fetch("/api/pathway360/match", {
+          method: "POST",
+          signal: request.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(matchInput),
+        });
+        const data = (await res.json()) as { status?: boolean; cards?: PathwayMatchResultCard[] };
+        if (!request.signal.aborted && res.ok && data.status && data.cards?.length) {
+          savePathwayMatchResults(data.cards);
+        }
+      } catch {
+        // Characters page will retry match using saved input.
+      }
+      if (request.signal.aborted) return;
+      clearPathwayQuizProgress();
+      router.replace("/characters");
+    }
 
-    const iv = window.setInterval(() => {
-      count += 1;
-      if (count <= 2) {
-        setLoadingMsg(words[count]);
+    let step = 0;
+    const timer = window.setInterval(() => {
+      step += 1;
+      if (step < PATHWAY_LOADING_MSG_KEYS.length) {
+        setLoadingStep(step);
       } else {
-        window.clearInterval(iv);
-        void (async () => {
-          const matchInput = {
-            describe: formRef.current.describe,
-            interest: formRef.current.interest,
-            gender: formRef.current.gender,
-            malaysian: formRef.current.malaysian,
-            stream: formRef.current.stream,
-            studyLevel: formRef.current.studyLevel,
-            budget: formRef.current.budget,
-            income: formRef.current.income,
-            bumi: formRef.current.bumi,
-            studyPlan: formRef.current.studyPlan,
-            states: formRef.current.states,
-            country: formRef.current.country,
-            uniType: formRef.current.uniType,
-          };
-          savePathwayMatchInput(matchInput);
-          try {
-            const res = await fetch("/api/pathway360/match", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(matchInput),
-            });
-            const data = (await res.json()) as { status?: boolean; cards?: unknown[] };
-            if (res.ok && data.status && Array.isArray(data.cards) && data.cards.length > 0) {
-              savePathwayMatchResults(data.cards as PathwayMatchResultCard[]);
-            }
-          } catch {
-            // Characters page will retry match using saved input.
-          }
-          clearPathwayQuizProgress();
-          router.replace("/characters");
-        })();
+        window.clearInterval(timer);
+        void finishQuiz();
       }
     }, 2000);
 
-    return () => window.clearInterval(iv);
-  }, [tab, router, t]);
+    return () => {
+      window.clearInterval(timer);
+      request.abort();
+    };
+  }, [tab, router, form, memberId]);
 
   const showSidebar = tab < 9;
   const isLoading = tab === 9;
@@ -247,6 +264,9 @@ export function PathwayQuiz() {
     }
     if (n === 3) {
       if (!data.resultType) return t("errPathwayResultType");
+      if (data.cgpa?.trim() && (!Number.isFinite(Number(data.cgpa)) || Number(data.cgpa) < 0 || Number(data.cgpa) > 4)) {
+        return t("ptptnCgpaInvalid");
+      }
       if (!usesCgpaResults(data.levelId)) {
         if (data.subjects.length === 0) return t("errPathwaySubjectMin");
         if (data.subjects.some((s) => !s.gradeId)) {
@@ -541,6 +561,7 @@ export function PathwayQuiz() {
                                 levelId: q.id,
                                 levelName: q.key === "others" ? "this qualification" : t(q.key),
                                 subjects: [],
+                                cgpa: undefined,
                               })
                             }
                           >
@@ -559,6 +580,7 @@ export function PathwayQuiz() {
                                 levelId: q.id,
                                 levelName: q.key === "others" ? "this qualification" : t(q.key),
                                 subjects: [],
+                                cgpa: undefined,
                               })
                             }
                           >
@@ -632,19 +654,34 @@ export function PathwayQuiz() {
                     </Choice>
                   </div>
                 </div>
-                <div className="pathway-field">
-                  <label className="pathway-field-label">
-                    {levelLabel} {t("subjectResult")}
-                  </label>
-                  {!usesCgpaResults(form.levelId) && (
+                {!usesCgpaResults(form.levelId) ? (
+                  <div className="pathway-field">
+                    <label className="pathway-field-label">
+                      {levelLabel} {t("subjectResult")}
+                    </label>
                     <PathwaySubjectPicker
+                      key={form.levelId}
                       levelId={form.levelId}
                       levelLabel={levelLabel}
                       value={form.subjects}
                       onChange={(subjects) => setForm({ ...form, subjects })}
                     />
-                  )}
-                </div>
+                  </div>
+                ) : (form.levelId === 5 || form.levelId === 6) ? (
+                  <div className="pathway-field">
+                    <label className="pathway-field-label" htmlFor="pathway-entry-cgpa">{t("ptptnEntryCgpa")}</label>
+                    <input
+                      id="pathway-entry-cgpa"
+                      type="number"
+                      min="0"
+                      max="4"
+                      step="0.01"
+                      className="pathway-input"
+                      value={form.cgpa ?? ""}
+                      onChange={(event) => setForm({ ...form, cgpa: event.target.value })}
+                    />
+                  </div>
+                ) : null}
               </div>
             )}
 
@@ -1005,7 +1042,7 @@ export function PathwayQuiz() {
 
         {isLoading && (
           <div className="pathway-loading">
-            <span className="pathway-loading-text">{loadingMsg}</span>
+            <span className="pathway-loading-text">{t(PATHWAY_LOADING_MSG_KEYS[loadingStep])}</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="https://edu4u.world/images/assets/loding-gif.gif" style={{ width: 60 }} alt="" />
           </div>

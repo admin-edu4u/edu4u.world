@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { MalaysianPhoneInput } from "@/components/ui/MalaysianPhoneInput";
@@ -13,6 +13,7 @@ type Qualification = { q_id: number; q_level: string };
 interface Props {
   courseId: number;
   courseName: string;
+  universityId: number;
   universityName: string;
   qualifications: Qualification[];
 }
@@ -24,7 +25,7 @@ const MONTH_KEYS = [
   "july", "august", "september", "october", "november", "december",
 ] as const;
 
-export default function CourseApplicationForm({ courseId, courseName, universityName, qualifications }: Props) {
+export default function CourseApplicationForm({ courseId, courseName, universityId, universityName, qualifications }: Props) {
   const t = useT();
   const router = useRouter();
   const months = useMemo(() => MONTH_KEYS.map((k) => t(k)), [t]);
@@ -35,12 +36,17 @@ export default function CourseApplicationForm({ courseId, courseName, university
     ],
     [t],
   );
+  const errorRef = useRef<HTMLDivElement>(null);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showDisability, setShowDisability] = useState(false);
   const [sameAddr, setSameAddr] = useState(false);
   const [summary, setSummary] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -65,6 +71,8 @@ export default function CourseApplicationForm({ courseId, courseName, university
 
     const body = {
       course_id: courseId,
+      university_id: universityId,
+      institution_name: universityName,
       salutation: get("salutation"),
       name: get("name"),
       dob_date: get("dob_date"),
@@ -273,8 +281,8 @@ export default function CourseApplicationForm({ courseId, courseName, university
   }
 
   return (
-    <div className="submission-form">
-      <span className="d-block visit-campus-text">{t("courseApplication")}</span>
+    <div className="submission-form edu-application">
+      <h1 className="d-block visit-campus-text">{t("courseApplication")}</h1>
       <span className="d-block uni-name pt-3">{t("courseApplicationIntro")}</span>
 
       <div style={{ maxWidth: 560, margin: "20px auto 0" }} className="course-application-div">
@@ -289,7 +297,7 @@ export default function CourseApplicationForm({ courseId, courseName, university
       </div>
 
       {error && (
-        <div style={{ maxWidth: 560, margin: "12px auto 0", background: "#fff0f0", border: "1px solid #f88", borderRadius: 8, padding: "12px 16px", color: "#c00", fontSize: 14 }}>
+        <div ref={errorRef} role="alert" tabIndex={-1} style={{ maxWidth: 560, margin: "12px auto 0", background: "#fff0f0", border: "1px solid #f88", borderRadius: 8, padding: "12px 16px", color: "#c00", fontSize: 14 }}>
           {error}
         </div>
       )}
@@ -298,7 +306,7 @@ export default function CourseApplicationForm({ courseId, courseName, university
         <div style={{ maxWidth: 420, margin: "0 auto" }}>
 
           <div className="separator-top mt-10 mb-5">
-            <span className="d-block application-title mb-5 ms-3" style={{ paddingTop: 20 }}>1. {t("personalDetails")}</span>
+            <h2 className="d-block application-title mb-5 ms-3" style={{ paddingTop: 20 }}>1. {t("personalDetails")}</h2>
           </div>
           <FormSelect name="salutation" label={t("salutation")} placeholder={t("selectSalutation")} required options={[
             { value: "Mr", label: t("mr") },
@@ -307,16 +315,16 @@ export default function CourseApplicationForm({ courseId, courseName, university
           ]} />
           <FormInput name="name" label={t("fullName")} placeholder={t("enterFullname")} required />
           <div className="mb-5">
-            <label className="form-label">{t("dateOfBirth")}</label>
+            <span className="form-label" id="application-dob">{t("dateOfBirth")}</span>
             <div className="row">
               <div className="col-4">
-                <input type="text" name="dob_date" className="form-control-solid" placeholder={t("dd")} required maxLength={2} style={{ padding: "18px 16px", borderRadius: 8, backgroundColor: "#F6F6F6", border: "1px solid #E4E4E4", fontSize: 14, width: "100%", outline: "none" }} />
+                <input type="text" inputMode="numeric" aria-label={t("day")} autoComplete="bday-day" name="dob_date" className="form-control-solid" placeholder={t("dd")} required maxLength={2} style={{ padding: "18px 16px", borderRadius: 8, backgroundColor: "#F6F6F6", border: "1px solid #E4E4E4", fontSize: 14, width: "100%", outline: "none" }} />
               </div>
               <div className="col-4">
-                <input type="text" name="dob_month" className="form-control-solid" placeholder={t("mm")} required maxLength={2} style={{ padding: "18px 16px", borderRadius: 8, backgroundColor: "#F6F6F6", border: "1px solid #E4E4E4", fontSize: 14, width: "100%", outline: "none" }} />
+                <input type="text" inputMode="numeric" aria-label={t("month")} autoComplete="bday-month" name="dob_month" className="form-control-solid" placeholder={t("mm")} required maxLength={2} style={{ padding: "18px 16px", borderRadius: 8, backgroundColor: "#F6F6F6", border: "1px solid #E4E4E4", fontSize: 14, width: "100%", outline: "none" }} />
               </div>
               <div className="col-4">
-                <input type="text" name="dob_year" className="form-control-solid" placeholder={t("yyyy")} required maxLength={4} style={{ padding: "18px 16px", borderRadius: 8, backgroundColor: "#F6F6F6", border: "1px solid #E4E4E4", fontSize: 14, width: "100%", outline: "none" }} />
+                <input type="text" inputMode="numeric" aria-label={t("year")} autoComplete="bday-year" name="dob_year" className="form-control-solid" placeholder={t("yyyy")} required maxLength={4} style={{ padding: "18px 16px", borderRadius: 8, backgroundColor: "#F6F6F6", border: "1px solid #E4E4E4", fontSize: 14, width: "100%", outline: "none" }} />
               </div>
             </div>
           </div>
@@ -355,7 +363,7 @@ export default function CourseApplicationForm({ courseId, courseName, university
           <FormInput name="email" label={t("emailAddr")} placeholder={t("enterEmailAddr")} required type="email" />
 
           <div className="separator-top mt-10 mb-5" style={{ paddingTop: 20 }}>
-            <span className="d-block application-title mb-5 ms-3">2. {t("emergencyContact")}</span>
+            <h2 className="d-block application-title mb-5 ms-3">2. {t("emergencyContact")}</h2>
           </div>
           <FormInput name="emergency_contact_name" label={t("emergencyContactName")} placeholder={t("enterEmergencyContactName")} required />
           <FormPhone name="emergency_contact_no" label={t("emergencyContactNo")} required />
@@ -368,7 +376,7 @@ export default function CourseApplicationForm({ courseId, courseName, university
           ]} />
 
           <div className="separator-top mt-10 mb-5" style={{ paddingTop: 20 }}>
-            <span className="d-block application-title mb-5 ms-3">3. {t("permanentAddr")}</span>
+            <h2 className="d-block application-title mb-5 ms-3">3. {t("permanentAddr")}</h2>
           </div>
           <FormInput name="p_addr" label={t("addr")} placeholder={t("enterAddr")} required />
           <FormInput name="p_city" label={t("cityTown")} placeholder={t("enterCityTown")} required />
@@ -377,7 +385,7 @@ export default function CourseApplicationForm({ courseId, courseName, university
           <FormInput name="p_postcode" label={t("postCode")} placeholder={t("enterPostCode")} required />
 
           <div className="separator-top mt-10 mb-5" style={{ paddingTop: 20 }}>
-            <span className="d-block application-title mb-5 ms-3">4. {t("mailingAddr")}</span>
+            <h2 className="d-block application-title mb-5 ms-3">4. {t("mailingAddr")}</h2>
           </div>
           <div className="mb-5" style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <input
@@ -403,27 +411,27 @@ export default function CourseApplicationForm({ courseId, courseName, university
           )}
 
           <div className="separator-top mt-10 mb-5" style={{ paddingTop: 20 }}>
-            <span className="d-block application-title mb-5 ms-3">5. {t("lastAcademic")}</span>
+            <h2 className="d-block application-title mb-5 ms-3">5. {t("lastAcademic")}</h2>
           </div>
           <FormSelect name="qualification" label={t("nameQualification")} placeholder={t("selectQualification")} required options={
             qualifications.map((q) => ({ value: String(q.q_id), label: q.q_level }))
           } />
           <div className="mb-5">
-            <label className="form-label">
+            <label className="form-label" htmlFor="application-school-name">
               {t("schoolInstitutionName")}
               <br />
               <span className="personality-counter" style={{ fontWeight: 400, fontSize: 12, color: "#999" }}>
                 ({t("schoolNameExamples")})
               </span>
             </label>
-            <input type="text" name="school_name" className="form-control-solid" placeholder={t("enterSchoolInstitution")} required style={{ padding: "18px 16px", borderRadius: 8, backgroundColor: "#F6F6F6", border: "1px solid #E4E4E4", fontSize: 14, width: "100%", outline: "none" }} />
+            <input type="text" id="application-school-name" name="school_name" className="form-control-solid" placeholder={t("enterSchoolInstitution")} required style={{ padding: "18px 16px", borderRadius: 8, backgroundColor: "#F6F6F6", border: "1px solid #E4E4E4", fontSize: 14, width: "100%", outline: "none" }} />
           </div>
           <FormInput name="year_completion" label={t("yearCompletion")} placeholder={t("enterYearCompletion")} required />
           <FormSelect name="credit_transfer" label={t("applyCreditTransfer")} placeholder={t("selectOption")} required options={yesNoOptions} />
           <FormSelect name="member_uni" label={t("firstInFamilyUniversity")} placeholder={t("selectOption")} required options={yesNoOptions} />
 
           <div className="separator-top mt-10 mb-5" style={{ paddingTop: 20 }}>
-            <span className="d-block application-title mb-5 ms-3">{t("englishLangQualSection")}</span>
+            <h2 className="d-block application-title mb-5 ms-3">{t("englishLangQualSection")}</h2>
           </div>
           <FormSelect name="english_q" label={t("engQualification")} placeholder={t("selectQualification")} required options={[
             { value: "1", label: "MUET" },
@@ -435,7 +443,7 @@ export default function CourseApplicationForm({ courseId, courseName, university
           <FormInput name="english_year" label={t("yearTaken")} placeholder={t("enterYearTaken")} required type="number" />
 
           <div className="separator-top mt-10 mb-5" style={{ paddingTop: 20 }}>
-            <span className="d-block application-title mb-5 ms-3">7. {t("householdIncome")}</span>
+            <h2 className="d-block application-title mb-5 ms-3">7. {t("householdIncome")}</h2>
           </div>
           <FormSelect name="income" label={t("totalIncome")} placeholder={t("selectTotalIncome")} required options={[
             { value: "1", label: t("incomeBelow4000") },
@@ -444,9 +452,9 @@ export default function CourseApplicationForm({ courseId, courseName, university
           ]} />
 
           <div className="separator-top mt-10 mb-5" style={{ paddingTop: 20 }}>
-            <span className="d-block application-title mb-5 ms-3">8. {t("programmePreferrences")}</span>
+            <h2 className="d-block application-title mb-5 ms-3">8. {t("programmePreferrences")}</h2>
           </div>
-          <FormInput name="programme_name" label={t("programmeName")} placeholder={t("enterProgrammeName")} required />
+          <FormInput name="programme_name" label={t("programmeName")} placeholder={t("enterProgrammeName")} required defaultValue={courseName} />
           <FormSelect name="programme_month" label={t("intakeMonth")} placeholder={t("selectIntakeMonth")} required options={
             months.map((m, i) => ({ value: String(i + 1), label: m }))
           } />
@@ -456,7 +464,7 @@ export default function CourseApplicationForm({ courseId, courseName, university
           ]} />
 
           <div className="separator-top mt-10 mb-5" style={{ paddingTop: 20 }}>
-            <span className="d-block application-title mb-5 ms-3">9. {t("disability")}</span>
+            <h2 className="d-block application-title mb-5 ms-3">9. {t("disability")}</h2>
           </div>
           <FormSelect name="disability" label={t("disabilityAnyQuestion")} placeholder={t("selectOption")} required options={yesNoOptions} onChange={(v) => setShowDisability(v === "1")} />
           {showDisability && (
@@ -490,22 +498,27 @@ function FormInput({
   placeholder,
   required,
   type = "text",
+  defaultValue,
 }: {
   name: string;
   label: React.ReactNode;
   placeholder: string;
   required?: boolean;
   type?: string;
+  defaultValue?: string;
 }) {
   return (
     <div className="mb-5">
-      <label className="form-label">{label}</label>
+      <label className="form-label" htmlFor={`application-${name}`}>{label}</label>
       <input
         type={type}
+        autoComplete={name === "name" ? "name" : name === "email" ? "email" : name === "p_addr" ? "street-address" : name === "p_city" ? "address-level2" : name === "p_state" ? "address-level1" : name === "p_country" ? "country-name" : name === "p_postcode" ? "postal-code" : undefined}
         name={name}
+        id={`application-${name}`}
         className="form-control-solid"
         placeholder={placeholder}
         required={required}
+        defaultValue={defaultValue}
         style={phoneInputStyle}
       />
     </div>
@@ -523,9 +536,10 @@ function FormPhone({
 }) {
   return (
     <div className="mb-5">
-      <label className="form-label">{label}</label>
+      <label className="form-label" htmlFor={`application-${name}`}>{label}</label>
       <MalaysianPhoneInput
         name={name}
+        id={`application-${name}`}
         className="form-control-solid"
         required={required}
         style={phoneInputStyle}
@@ -551,9 +565,10 @@ function FormSelect({
 }) {
   return (
     <div className="mb-5">
-      <label className="form-label">{label}</label>
+      <label className="form-label" htmlFor={`application-${name}`}>{label}</label>
       <SearchableSelect
         name={name}
+        id={`application-${name}`}
         required={required}
         placeholder={placeholder}
         options={options}

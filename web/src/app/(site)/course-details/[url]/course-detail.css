@@ -1,0 +1,178 @@
+.course-detail {
+  --course-ink: var(--detail-ink);
+  --course-muted: var(--detail-muted);
+  --course-accent: var(--detail-accent);
+  --course-rule: var(--detail-rule);
+  --course-fee-paper: var(--detail-panel);
+}
+
+.course-cover {
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--course-rule);
+}
+
+.course-cover-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(16px, 5vw, 72px);
+}
+
+.course-quick-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px clamp(22px, 4vw, 52px);
+  margin: 24px 0 0;
+}
+.course-quick-facts > div { min-width: 0; }
+.course-quick-facts dt { color: var(--course-muted); font-size: 13px; font-weight: 400; }
+.course-quick-facts dd { margin: 3px 0 0; font-size: 15px; font-weight: 550; overflow-wrap: anywhere; }
+
+.course-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(335px, 40%);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 28px clamp(26px, 5.5vw, 72px);
+  margin-top: clamp(24px, 3vw, 38px);
+}
+
+.course-sheet, .course-cost-column, .course-more { min-width: 0; }
+.course-cost-column { grid-area: 1 / 2 / span 2; }
+.course-cost-sheet {
+  padding: clamp(18px, 2.6vw, 30px);
+  border-radius: 16px;
+  background: var(--course-fee-paper);
+}
+.course-more { display: grid; gap: 30px; }
+
+.edu-site .course-detail h2 {
+  margin: 0 0 12px;
+  color: var(--course-accent);
+  font-size: clamp(22px, 2.25vw, 28px);
+  font-weight: 650;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+
+.edu-site .course-cost-sheet h2 { font-size: 24px; margin-bottom: 6px; }
+.edu-site .course-detail p { margin: 0 0 10px; font-size: 1em; line-height: 1.6; }
+.edu-site .course-detail .edu-rich-text { max-width: 68ch; line-height: 1.65; overflow-wrap: anywhere; }
+.course-detail .edu-rich-text :is(img, video, iframe) { max-width: 100%; }
+.course-detail .edu-rich-text table { display: block; max-width: 100%; overflow-x: auto; }
+.edu-site .course-detail :is(.edu-rich-text, .course-info-section, .course-award-name) a,
+.edu-site .course-help-link {
+  color: var(--course-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.course-admissions > p { max-width: 56ch; }
+
+.course-fee-breakdown {
+  display: grid;
+  gap: 0;
+  margin: 14px 0 0;
+}
+
+.course-fee-breakdown > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 12px;
+  padding-block: 7px;
+  font-size: 15px;
+}
+
+.course-fee-breakdown dt { font-weight: 500; overflow-wrap: anywhere; }
+.course-fee-breakdown dd {
+  margin: 0;
+  color: var(--course-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.course-fee-breakdown .course-fee-saving dd { color: #186242; }
+.course-fee-breakdown .course-fee-result {
+  margin-top: 6px;
+  padding-block: 12px 7px;
+  border-top: 1px solid var(--course-rule);
+}
+.course-fee-result dt { font-weight: 600; }
+.course-fee-result dd {
+  color: var(--course-accent);
+  font-size: clamp(21px, 2.3vw, 27px);
+  letter-spacing: -.043em;
+  line-height: 1.2;
+}
+
+.edu-site .course-detail :is(.course-fee-scope, .course-fee-extra, .course-award-note) {
+  color: var(--course-muted);
+  font-size: 13px;
+}
+.edu-site .course-detail :is(.course-fee-extra, .course-award-note) { margin: 3px 0 0; }
+.course-award-name { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; }
+
+.course-apply {
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
+}
+.edu-site .course-detail-button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: var(--course-accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.edu-site .course-detail-button-primary:hover { background: var(--edu-navy-hover, #302468); color: #fff; }
+.course-help-link { display: inline-flex; align-items: center; justify-self: center; min-height: 44px; font-size: 14px; }
+
+.course-reference-stack { display: grid; gap: 24px; }
+.course-reference-stack:empty { display: none; }
+.course-info-section { min-width: 0; overflow-wrap: anywhere; }
+.course-reference-stack > .course-info-section {
+  padding-top: 18px;
+  border-top: 1px solid var(--course-rule);
+}
+.edu-site .course-reference-stack h2 { font-size: clamp(19px, 2vw, 22px); }
+.course-info-section > :last-child { margin-bottom: 0; }
+.course-reference-list { padding-inline-start: 20px; margin: 0 0 12px; }
+.course-reference-list li + li { margin-top: 6px; }
+.course-cost-sheet .course-info-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--course-rule);
+}
+.course-cost-sheet .course-info-section h3 {
+  margin: 0 0 8px;
+  color: var(--course-accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+.edu-site .course-cost-sheet .course-info-section p { font-size: 14px; }
+.course-other-awards .course-fee-breakdown { margin-top: 0; }
+
+@media (max-width: 760px) {
+  .course-detail-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .course-cost-column { grid-area: auto; }
+  .course-cover { padding-bottom: 20px; }
+  .course-cover-heading { gap: 12px; }
+  .course-quick-facts { margin-top: 18px; }
+}
+
+@media (max-width: 520px) {
+  .course-cover-heading { display: contents; }
+  .course-cover { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+  .edu-site .course-cover h1 { grid-column: 1 / -1; grid-row: 1; font-size: clamp(24px, 6.7vw, 34px); }
+  .course-university-logo { grid-column: 2; grid-row: 2; align-self: end; width: 62px; }
+  .course-quick-facts { grid-column: 1; grid-row: 2; gap: 8px 16px; }
+  .course-quick-facts dd { font-size: 14px; }
+}

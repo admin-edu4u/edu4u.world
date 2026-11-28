@@ -47,15 +47,27 @@ export function SiteModals() {
   const { member, logout } = useMemberAuth();
   const [mounted, setMounted] = useState(false);
   const [modal, setModal] = useState<ModalKind>(null);
+  const [languageClosing, setLanguageClosing] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [exploreOpen, setExploreOpen] = useState(false);
   const [pathwayName, setPathwayName] = useState("");
   const [signupError, setSignupError] = useState("");
   const [signupLoading, setSignupLoading] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
-  const closeModal = useCallback(() => setModal(null), []);
+  const closeModal = useCallback(() => {
+    if (modal === "language") setLanguageClosing(true);
+    else setModal(null);
+  }, [modal]);
+
+  useEffect(() => {
+    if (!languageClosing) return;
+    const timer = window.setTimeout(() => {
+      setModal((current) => current === "language" ? null : current);
+      setLanguageClosing(false);
+    }, 240);
+    return () => window.clearTimeout(timer);
+  }, [languageClosing]);
 
   useEffect(() => {
     setMounted(true);
@@ -531,7 +543,7 @@ export function SiteModals() {
 
       {/* Language modal / bottom sheet */}
       <div
-        className={`modal fade edu-site-modal${modal === "language" ? " show" : ""}`}
+        className={`modal fade edu-site-modal${modal === "language" ? " show" : ""}${languageClosing ? " is-closing" : ""}`}
         tabIndex={-1}
         id="language_modal"
         role="dialog"
@@ -550,9 +562,9 @@ export function SiteModals() {
             <div className="edu-sheet-handle" aria-hidden />
             <div className="modal-header p-0 border-0">
               <h3 className="modal-title login_title" id="language_modal_title">{t("selectLanguage")}</h3>
-              <div className="btn btn-icon btn-sm ms-2 btn-close-modal" onClick={closeModal} aria-label="Close" role="button" tabIndex={0}>
-                <CloseSvg />
-              </div>
+              <button type="button" className="btn btn-icon btn-sm ms-2 btn-close-modal" onClick={closeModal} aria-label="Close">
+                <X size={20} weight="regular" aria-hidden="true" />
+              </button>
             </div>
             <div className="modal-body p-0 mt-4">
               <ul className="edu-lang-list">
@@ -601,7 +613,7 @@ export function SiteModals() {
           top: 0,
           right: 0,
           height: "100%",
-          width: "min(100%, 500px)",
+          width: "80vw",
           zIndex: 1050,
           transform: drawerOpen ? "translateX(0)" : "translateX(100%)",
           transition: "transform 0.3s ease",
@@ -616,25 +628,18 @@ export function SiteModals() {
                 <X weight="light" size={24} color="#9C9C9C" data-kt-drawer-dismiss="true" />
               </div>
             </div>
-            <div className="col-11 mt-5 mx-auto text-center row pb-10">
-              <a
-                className="mobile-sidebar-option mt-5 text-start cursor exploreaccordion accordion-button collapsed"
-                style={{ fontWeight: 500 }}
-                onClick={() => setExploreOpen((v) => !v)}
-                role="button"
-                tabIndex={0}
-              >
-                {t("explore")}
-              </a>
-              {exploreOpen && (
-                <div className="accordion-body text-start mb-auto mx-auto">
-                  <Link href="/explore/university" className="explore-tab d-block mb-3" style={{ fontSize: 16, color: "#666" }} onClick={() => setDrawerOpen(false)}>{t("uni")}</Link>
-                  <Link href="/explore/course" className="explore-tab d-block mb-3" style={{ fontSize: 16, color: "#666" }} onClick={() => setDrawerOpen(false)}>{t("courses")}</Link>
-                  <Link href="/compare-course" className="explore-tab d-block mb-3" style={{ fontSize: 16, color: "#666" }} onClick={() => setDrawerOpen(false)}>{t("compareCourse")}</Link>
-                  <Link href="/explore/scholarship" className="explore-tab d-block mb-3" style={{ fontSize: 16, color: "#666" }} onClick={() => setDrawerOpen(false)}>{t("scholarships")}</Link>
-                  <Link href="/visit-campus" className="explore-tab d-block" style={{ fontSize: 16, color: "#666" }} onClick={() => setDrawerOpen(false)}>{t("campusVisit")}</Link>
-                </div>
-              )}
+            <div className="drawer-menu-content mt-5 text-center pb-10">
+              {[
+                { href: "/explore/university", label: "uni" },
+                { href: "/explore/course", label: "courses" },
+                { href: "/explore/scholarship", label: "scholarships" },
+                { href: "/compare-course", label: "compareCourse" },
+                { href: "/visit-campus", label: "campusVisit" },
+              ].map((item) => (
+                <Link key={item.href} href={item.href} className="mobile-sidebar-option mt-5 text-start cursor" style={{ fontWeight: 500 }} onClick={() => setDrawerOpen(false)}>
+                  {t(item.label)}
+                </Link>
+              ))}
 
               {!careersHidden ? (
                 <Link className="mobile-sidebar-option mt-5 text-start cursor" style={{ fontWeight: 500 }} href="/careers" onClick={() => setDrawerOpen(false)}>{t("careers")}</Link>
@@ -643,9 +648,9 @@ export function SiteModals() {
               <a className="mobile-sidebar-option mt-5 text-start cursor" style={{ fontWeight: 500 }} id="pathway">{t("pathway360")}</a>
               <Link className="mobile-sidebar-option mt-5 text-start cursor" style={{ fontWeight: 500 }} href="/contact-us" onClick={() => setDrawerOpen(false)}>{t("enquireNow")}</Link>
 
-              <div className="col-12 row mx-auto p-0 mt-10" id="mobile-sidebar-login">
+              <div className={`drawer-account-actions mt-10${member ? " is-member" : ""}`} id="mobile-sidebar-login">
                 {member ? (
-                  <div className="col-12 text-start px-2">
+                  <div className="text-start">
                     <p className="mb-3" style={{ fontSize: 14, color: "#666" }}>
                       {member.email}
                     </p>
@@ -676,16 +681,16 @@ export function SiteModals() {
                   </div>
                 ) : (
                   <>
-                    <div className="col-6">
+                    <div>
                       <a className="sidebar-login d-block text-center w-100" id="login_btn">{t("logIn")}</a>
                     </div>
-                    <div className="col-6">
+                    <div>
                       <a className="sidebar-get-started d-block w-100" id="pathway">{t("homeGetStarted")}</a>
                     </div>
                   </>
                 )}
               </div>
-              <div className="col-12">
+              <div>
                 <Link className="d-block w-100 sidebar-apply-now mt-5" href="/explore/course" onClick={() => setDrawerOpen(false)}>{t("applyNowUncap")}</Link>
               </div>
               {/* Language selector lives in the header next to the hamburger (globe icon) */}

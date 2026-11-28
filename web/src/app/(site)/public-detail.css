@@ -1,0 +1,95 @@
+.edu-site .public-detail {
+  --detail-ink: #22212a;
+  --detail-muted: #5e5d68;
+  --detail-accent: var(--edu-navy, #21194d);
+  --detail-rule: #dcdce3;
+  --detail-paper: #fff;
+  --detail-panel: #f7f7f8;
+  background: var(--detail-paper);
+  color: var(--detail-ink);
+  font-size: 16px;
+  padding-block: 76px clamp(48px, 6vw, 88px);
+}
+
+.public-detail-frame {
+  width: min(1120px, calc(100% - clamp(36px, 8vw, 96px)));
+  margin-inline: auto;
+}
+
+.public-detail [id] { scroll-margin-top: 88px; }
+.public-detail :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--detail-accent);
+  outline-offset: 3px;
+}
+
+.public-detail-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin-bottom: 12px;
+  color: var(--detail-muted);
+  font-size: 14px;
+}
+
+.edu-site .public-detail-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--detail-rule);
+  text-underline-offset: 4px;
+}
+
+.edu-site .public-detail h1 {
+  max-width: 26ch;
+  margin: 0;
+  color: var(--detail-accent);
+  font-size: clamp(28px, 4.3vw, 56px);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -.047em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.public-detail-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: clamp(72px, 9vw, 108px);
+  aspect-ratio: 1;
+  padding: clamp(9px, 1.1vw, 14px);
+  border: 1px solid var(--detail-rule);
+  border-radius: 50%;
+  background: var(--detail-paper);
+}
+
+.public-detail-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.edu-site .public-detail-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: var(--detail-accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.edu-site .public-detail-primary:hover {
+  background: var(--edu-navy-hover, #302468);
+  color: #fff;
+}

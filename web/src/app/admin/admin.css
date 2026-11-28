@@ -2,6 +2,20 @@
   --admin-font: var(--admin-font-family), "Figtree", "Segoe UI", sans-serif;
 }
 
+/* Exactly one scroll layer on admin pages (the window).
+   globals.css sets overflow-x: hidden on BOTH html and body, and the theme
+   bundle sets height: 100% on both — combined, body becomes its own vertical
+   scroll container (overflow-y computes to auto) on tall pages, stacking a
+   second scroll layer on top of the html/viewport one. The hidden
+   .admin-image-input file inputs (position: absolute) also stretch the html
+   layer independently. Reset body here: height auto lets it grow with the
+   page so only the viewport scrolls. Horizontal clipping is unaffected —
+   .admin-shell/.admin-main/.admin-content already have overflow-x: hidden. */
+body:has(.admin-root) {
+  height: auto;
+  overflow: visible;
+}
+
 .admin-root {
   --admin-bg: #f2f2f2;
   --admin-surface: #ffffff;
@@ -2863,4 +2877,50 @@
 .admin-toggle:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Course structure builder */
+.course-structure-editor { grid-column: 1 / -1; min-width: 0; color: var(--admin-text, #202124); }
+.structure-editor-top, .structure-group-heading, .structure-toolbar, .structure-row-actions, .structure-preview-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.structure-editor-top, .structure-preview-heading { justify-content: space-between; gap: 16px; }
+.structure-editor-top label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.structure-editor-top select { padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; color: inherit; }
+.structure-publish input { width: 16px; height: 16px; }
+.structure-help { margin: 12px 0 20px; font-size: 13px; color: #61656c; line-height: 1.6; }
+.structure-empty { padding: 20px; margin-bottom: 16px; background: #f7f8fa; color: #61656c; font-size: 14px; }
+.course-structure-editor button:not([role="tab"]) { padding: 7px 10px; border: 1px solid #dfe2e6; border-radius: 6px; background: #fff; color: inherit; font: inherit; font-size: 12px; cursor: pointer; min-height: 32px; }
+.course-structure-editor button:not([role="tab"]):hover:not(:disabled) { background: #f0f2f4; }
+.course-structure-editor button:not([role="tab"]):disabled { opacity: .4; cursor: default; }
+.course-structure-editor :is(button, input, select, textarea):focus-visible { outline: 2px solid #343c49; outline-offset: 2px; }
+.structure-year-editor { margin-bottom: 20px; padding: 18px; background: #f7f8fa; border-radius: 8px; }
+.structure-group-heading { justify-content: space-between; align-items: end; gap: 12px; }
+.structure-text-field { flex: 1; min-width: 180px; }
+.course-structure-editor label > span { display: block; margin-bottom: 6px; font-size: 12px; }
+.course-structure-editor small { font-size: 11px; color: #61656c; }
+.course-structure-editor .form-control { width: 100%; min-width: 0; height: auto; padding: 8px 10px; font-size: 13px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; color: #202124; }
+.structure-direct-modules { margin-top: 16px; }
+.structure-group-label { margin: 0 0 8px; font-size: 12px; color: #61656c; }
+.structure-term-editor { background: #fff; border: 1px solid #e4e6e9; border-radius: 6px; margin-top: 16px; padding: 16px; }
+.structure-module-editor { padding: 12px 0; border-bottom: 1px solid #e4e6e9; }
+.structure-module-fields { display: grid; grid-template-columns: minmax(180px, 1fr) 110px 110px 110px; gap: 10px; align-items: end; }
+.structure-module-fields .structure-text-field { min-width: 0; }
+.structure-module-editor .structure-row-actions { justify-content: flex-end; margin-top: 8px; }
+.structure-modules-editor > .structure-toolbar { margin-top: 10px; }
+.structure-add-term { margin-top: 16px; }
+.structure-bulk { padding: 12px; background: #eef0f3; margin-top: 12px; }
+.structure-bulk label { display: block; margin-bottom: 10px; }
+.structure-bulk textarea { resize: vertical; }
+.structure-error, .structure-bulk [role="alert"] { color: #a61d24; font-size: 13px; margin-top: 12px; }
+.structure-preview { padding: 20px; border: 1px solid #dfe2e6; border-radius: 8px; margin-top: 20px; background: #fff; }
+.structure-preview-heading { margin-bottom: 16px; }
+.structure-preview-heading h3 { font-size: 16px; margin: 0; }
+@media (max-width: 1100px) {
+  .structure-module-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .structure-module-fields .structure-text-field { grid-column: 1 / -1; }
+}
+@media (max-width: 575px) {
+  .structure-year-editor, .structure-term-editor, .structure-preview { padding: 12px; }
+  .structure-group-heading > label { flex-basis: 100%; }
+  .course-structure-editor .form-control { font-size: 16px; }
+  .structure-row-actions { gap: 6px; }
 }

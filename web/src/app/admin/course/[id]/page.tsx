@@ -1,4 +1,7 @@
+import { CourseStructureEditor } from "@/components/admin/CourseStructureEditor";
+import { readCourseStructure } from "@/lib/courseStructure";
 import { notFound } from "next/navigation";
+import { CatalogueRecordSources } from "@/components/admin/CatalogueRecordSources";
 import { requireAdmin } from "@/lib/admin/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { COURSE_LEVELS, INTAKE_MONTHS, STREAM_OPTIONS, optionsFromRecord } from "@/lib/admin/constants";
@@ -73,6 +76,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <AdminPageHeader title="Edit course" />
+      <CatalogueRecordSources i18n={row.i18n} kind="course" />
       <AdminForm action={saveCourse}>
             <AdminFormSection title="Basics" description="Name, university, and status.">
             <input type="hidden" name="c_id" value={row.c_id} />
@@ -197,7 +201,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             </AdminField>
           </AdminFormSection>
 
-            <AdminFormSection title="Content" description="Outline, requirements, and modules.">
+            <AdminFormSection title="Course structure" description="Arrange years, semesters, and subjects in the order students will study them.">
+              <CourseStructureEditor initialValue={readCourseStructure(row.i18n)} />
+            </AdminFormSection>
+            <AdminFormSection title="Content" description="Outline and entry requirements.">
             <AdminLocalizedField
               name="c_outline"
               label="Outline"
@@ -226,6 +233,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               defaultValueCh={i18nFieldValue(row, "c_english_required", "ch")}
               defaultValueBm={i18nFieldValue(row, "c_english_required", "bm")}
             />
+          </AdminFormSection>
+            <AdminFormSection title="Legacy curriculum" description="Core, elective, and other modules remain visible until the new course structure is enabled.">
             <AdminLocalizedField
               name="c_core"
               label="Core modules"
@@ -254,6 +263,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               defaultValueBm={asHtml(i18nFieldValue(row, "c_other", "bm"))}
             />
           </AdminFormSection>
+
             <AdminFormActions backHref="/admin/course">
               <SubmitButton />
             </AdminFormActions>

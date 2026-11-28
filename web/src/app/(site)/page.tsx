@@ -4,6 +4,7 @@ import { createPublicClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HeroBanner } from "@/components/HeroBanner";
 import { HomeEffects } from "@/components/HomeEffects";
+import { PartnerLogoTicker } from "@/components/PartnerLogoTicker";
 import { getHeroBannerSlides } from "@/lib/heroBannerSlides";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/locale";
@@ -25,51 +26,6 @@ const MARQUEE_KEYS = [
   { img: `${CDN}/images/assets/cat-11.png`, key: "homeMarquee11" },
   { img: `${CDN}/images/assets/cat-12.png`, key: "homeMarquee12" },
   { img: `${CDN}/images/assets/cat-13.png`, key: "homeMarquee13" },
-] as const;
-
-const PARTNER_LOGOS = [
-  "AIMST-removebg-preview.png",
-  "APU-removebg-preview (2).png",
-  "apu-removebg-preview.png",
-  "BAC.png",
-  "beacon-removebg-preview.png",
-  "BHMS-removebg-preview.png",
-  "Clazroom_New-College-Logo-Code-scaled.png",
-  "curtin-removebg-preview.png",
-  "Dasein-removebg-preview.png",
-  "FCUC-Logo.png",
-  "greenwich-removebg-preview.png",
-  "Help Uni.png",
-  "Heriot-Watt-removebg-preview.png",
-  "IMU_University_Malaysia.png",
-  "INTI-logo-Featured-image-removebg-preview.png",
-  "La_Trobe_logo_-removebg-preview.png",
-  "Le-Corden-Bleu-Malaysia-01-1.png",
-  "Logo-HELP-University-200.png",
-  "MAHSA-removebg-preview.png",
-  "Manipal_Melaka-removebg-preview.png",
-  "MIA-removebg-preview.png",
-  "mmu-removebg-preview.png",
-  "newcastle-removebg-preview.png",
-  "nilai-removebg-preview.png",
-  "nottingham-removebg-preview.png",
-  "Peninsular-College-Logo-removebg-preview.png",
-  "PS吧.png",
-  "Raflles-removebg-preview.png",
-  "Reading-Malaysia-removebg-preview.png",
-  "Rosewood.jpg",
-  "segi-subang-01.png",
-  "SEGI-UNI-removebg-preview.png",
-  "Southampton-Malaysia-removebg-preview.png",
-  "Sunway-removebg-preview.png",
-  "Swinburne-Logo-removebg-preview.png",
-  "Taylor-removebg-preview.png",
-  "the_one-removebg-preview.png",
-  "UOC.png",
-  "uow_new_logo-01-removebg-preview.png",
-  "xiamen-removebg-preview.png",
-  "xi_an-removebg-preview.png",
-  "ytl-removebg-preview.png",
 ] as const;
 
 const TESTIMONIALS = [
@@ -377,20 +333,13 @@ async function HomeContent() {
 
       {/* ===== University + Scholarship cards (dark blue) ===== */}
       <div className="bg-blue mt-10 mt-lg-20">
-        <div className="mw-1024 mx-auto pt-lg-140 pt-20 pb-lg-140 pb-20">
+        <div className="mw-1024 mx-auto enrolment-content">
           <span className="home-title-1 d-block text-center">
             {locale === "en" ? <>Malaysia’s Trustable<br />online enrolment platform</> : t("homeTitle6")}
           </span>
           <p className="enrolment-intro text-center">{t("homeEnrolmentIntro")}</p>
-          <div className="enrolment-partner-logos" aria-label="University partners">
-            {PARTNER_LOGOS.map((logo) => (
-              <div className="enrolment-partner-logo" key={logo}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img loading="lazy" decoding="async" src={`/images/partner-logos/${logo}`} alt="University partner" />
-              </div>
-            ))}
-          </div>
-          <div className="enrolment-cards row g-4 justify-content-center mt-10 mt-lg-20 mx-0">
+          <PartnerLogoTicker label={t("homeUniversityPartners")} pauseLabel={t("homePausePartnerLogos")} />
+          <div className="enrolment-cards row g-4 justify-content-center mx-0">
             {/* Universities */}
             <div className="col-12 col-lg-6">
               <div className="enrolment-card">

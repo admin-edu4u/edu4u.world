@@ -27,6 +27,7 @@ export default async function CourseApplicationPage({ params }: Props) {
   const { data: rawUni } = await supabase
     .from("universities")
     .select("u_name, i18n")
+        .eq("u_status", 1)
     .eq("u_id", course.c_uni)
     .single();
   const university = rawUni
@@ -40,7 +41,7 @@ export default async function CourseApplicationPage({ params }: Props) {
     .order("q_id");
 
   return (
-    <div className="mw-1200 mx-auto pt-140 pb-20 px-5 px-lg-0">
+    <div className="edu-form-page mw-1200 mx-auto pt-140 pb-20 px-5 px-lg-0">
       <style>{`
         .form-label { color: #1F1F1F; font-size: 16px; font-weight: 400; line-height: normal; }
         .option-text { color: #999; font-size: 12px; font-weight: 400; margin-left: 6px; }
@@ -108,6 +109,7 @@ export default async function CourseApplicationPage({ params }: Props) {
       <CourseApplicationForm
         courseId={course.c_id}
         courseName={course.c_name}
+        universityId={course.c_uni}
         universityName={university?.u_name ?? ""}
         qualifications={qualifications ?? []}
       />

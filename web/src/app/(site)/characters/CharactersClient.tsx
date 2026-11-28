@@ -9,6 +9,7 @@ import {
   loadPathwayMatchInput,
   loadPathwayMatchResults,
   savePathwayMatchResults,
+  type PathwayMatchInput,
   type PathwayMatchResultCard,
 } from "@/lib/pathwayQuizStorage";
 
@@ -18,6 +19,7 @@ import {
 } from "@/components/pathway/PathwayUnlockCard";
 import { ConsultCounsellorModal } from "@/components/counsellor/ConsultCounsellorModal";
 import type { Qualification } from "@/components/counsellor/CounsellorRequestForm";
+import { PathwayPtptnCalculator } from "@/components/pathway/PathwayPtptnCalculator";
 function openSignupModal() {
   window.dispatchEvent(new CustomEvent("edu4u:open-modal", { detail: { kind: "signup" } }));
 }
@@ -50,13 +52,16 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [courses, setCourses] = useState<RecommendedCourseRow[]>([]);
-  const [coursesLoading, setCoursesLoading] = useState(false);
+  const [loadedCharacterId, setLoadedCharacterId] = useState<number>();
   const [courseStats, setCourseStats] = useState({ courses: 0, universities: 0 });
   const [counsellorOpen, setCounsellorOpen] = useState(false);
+  const [prefs, setPrefs] = useState<PathwayMatchInput | null>(null);
 
-  const fetchMatches = useCallback(async () => {
+  const fetchMatches = useCallback(async (signal: AbortSignal) => {
     setLoading(true);
     setLoadError("");
+    const input = loadPathwayMatchInput();
+    setPrefs(input);
     const cached = loadPathwayMatchResults();
     if (cached && cached.length > 0) {
       setTopThree(normalizeMatchCards(cached));
@@ -64,7 +69,6 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
       return;
     }
 
-    const input = loadPathwayMatchInput();
     if (!input) {
       setTopThree([]);
       setLoading(false);
@@ -74,10 +78,12 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
     try {
       const res = await fetch("/api/pathway360/match", {
         method: "POST",
+        signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ describe: input.describe, interest: input.interest, gender: input.gender }),
       });
       const data = (await res.json()) as { status: boolean; cards?: PathwayMatchResultCard[]; msg?: string };
+      if (signal.aborted) return;
       if (!res.ok || !data.status) {
         setLoadError(data.msg ?? t("somethingWentWrong"));
         setTopThree([]);
@@ -91,15 +97,20 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
         setLoadError(t("pathwayMatchEmpty"));
       }
     } catch {
+      if (signal.aborted) return;
       setLoadError(t("networkError"));
       setTopThree([]);
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   }, [t]);
 
   useEffect(() => {
-    void fetchMatches();
+    const request = new AbortController();
+    queueMicrotask(() => {
+      if (!request.signal.aborted) void fetchMatches(request.signal);
+    });
+    return () => request.abort();
   }, [fetchMatches]);
 
   useEffect(() => {
@@ -108,12 +119,11 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
   }, []);
 
   const loadCoursesForCharacter = useCallback(
-    async (characterId: number) => {
-      const prefs = loadPathwayMatchInput();
-      setCoursesLoading(true);
+    async (characterId: number, signal: AbortSignal) => {
       try {
         const res = await fetch("/api/pathway360/recommended-courses", {
           method: "POST",
+          signal,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             characterId,
@@ -133,6 +143,7 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
           ttl_course?: number;
           ttl_uni?: number;
         };
+        if (signal.aborted) return;
         if (data.status && data.list) {
           setCourses(data.list);
           setCourseStats({
@@ -144,25 +155,28 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
           setCourseStats({ courses: 0, universities: 0 });
         }
       } catch {
+        if (signal.aborted) return;
         setCourses([]);
         setCourseStats({ courses: 0, universities: 0 });
       } finally {
-        setCoursesLoading(false);
+        if (!signal.aborted) setLoadedCharacterId(characterId);
       }
     },
-    [],
+    [prefs],
   );
 
   const active = topThree[activeIndex];
+  const activeId = active?.id;
+  const coursesLoading = activeId != null && activeId !== loadedCharacterId;
 
   useEffect(() => {
-    if (!active?.id) return;
-    setCourseStats({
-      courses: active.courseCount ?? 0,
-      universities: active.universityCount ?? 0,
+    if (!activeId) return;
+    const request = new AbortController();
+    queueMicrotask(() => {
+      if (!request.signal.aborted) void loadCoursesForCharacter(activeId, request.signal);
     });
-    void loadCoursesForCharacter(active.id);
-  }, [active?.id, active?.courseCount, active?.universityCount, loadCoursesForCharacter]);
+    return () => request.abort();
+  }, [activeId, loadCoursesForCharacter]);
 
   function selectCharacter(dataIndex: number) {
     setActiveIndex(dataIndex);
@@ -311,11 +325,11 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
                 </p>
               )}
 
-              {topThree.length === 0 && !loadError && !loading && loadPathwayMatchInput() ? (
+              {topThree.length === 0 && !loadError && !loading && prefs ? (
                 <p className="mt-4 result-character-desc">{t("pathwayMatchRetry")}</p>
               ) : null}
 
-              {topThree.length === 0 && !loadPathwayMatchInput() ? (
+              {topThree.length === 0 && !prefs ? (
                 <EmptyState t={t} />
               ) : null}
               {topThree.length > 0 ? (
@@ -349,7 +363,7 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
                           <span className="d-block character-result-div-ttl">
                             {coursesLoading
                               ? "…"
-                              : courseStats.courses || active?.courseCount || 0}
+                              : courseStats.courses}
                           </span>
                           <span className="d-block character-result-div-ttl-desc">{t("numOfCourse")}</span>
                         </div>
@@ -357,7 +371,7 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
                           <span className="d-block character-result-div-ttl">
                             {coursesLoading
                               ? "…"
-                              : courseStats.universities || active?.universityCount || 0}
+                              : courseStats.universities}
                           </span>
                           <span className="d-block character-result-div-ttl-desc">{t("numOfUniversities")}</span>
                         </div>
@@ -396,6 +410,7 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
                   {active && (
                     <>
                       <h2 className="personality-title-2">{t("fieldOfStudyChoice")}</h2>
+                      <PathwayPtptnCalculator courses={coursesLoading ? [] : courses} prefs={prefs} />
                       {coursesLoading ? (
                         <p className="result-character-desc">{t("loadingCourses")}</p>
                       ) : courses.length === 0 ? (

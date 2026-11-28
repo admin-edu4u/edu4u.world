@@ -1,3 +1,4 @@
+import { CourseStructureEditor } from "@/components/admin/CourseStructureEditor";
 import { requireAdmin } from "@/lib/admin/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { COURSE_LEVELS, INTAKE_MONTHS, STREAM_OPTIONS, optionsFromRecord } from "@/lib/admin/constants";
@@ -113,14 +114,20 @@ export default async function Page() {
             </AdminField>
           </AdminFormSection>
 
-            <AdminFormSection title="Content" description="Outline, requirements, and modules.">
+            <AdminFormSection title="Course structure" description="Arrange years, semesters, and subjects in the order students will study them.">
+              <CourseStructureEditor />
+            </AdminFormSection>
+            <AdminFormSection title="Content" description="Outline and entry requirements.">
             <AdminLocalizedField name="c_outline" label="Outline" span={12} kind="textarea" rows={3} />
             <AdminLocalizedField name="c_entry_req" label="Entry requirements" span={12} kind="textarea" rows={3} />
             <AdminLocalizedField name="c_english_required" label="English required" span={12} />
+          </AdminFormSection>
+            <AdminFormSection title="Legacy curriculum" description="Core, elective, and other modules remain visible until the new course structure is enabled.">
             <AdminLocalizedField name="c_core" label="Core modules" span={12} kind="richtext" />
             <AdminLocalizedField name="c_elective" label="Elective modules" span={12} kind="richtext" />
             <AdminLocalizedField name="c_other" label="Other modules" span={12} kind="richtext" />
           </AdminFormSection>
+
             <AdminFormActions backHref="/admin/course">
               <SubmitButton />
             </AdminFormActions>

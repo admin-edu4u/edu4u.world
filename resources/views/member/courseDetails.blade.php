@@ -56,6 +56,133 @@
             margin-top: 40px;
         }
     }
+
+    /* Course details refresh: editorial hero, clearer information hierarchy and a calmer reading canvas. */
+    :root {
+      --edu-ink: #17133f;
+      --edu-muted: #6f7280;
+      --edu-line: #e8e8ee;
+      --edu-soft: #f6f5fa;
+      --edu-lilac: #eeebff;
+      --edu-coral: #ff7a59;
+    }
+
+    .course-details-page {
+      background: #fbfbfd;
+    }
+
+    .image-container {
+      height: auto;
+      min-height: 0;
+      padding: 108px 0 76px;
+      background-image: radial-gradient(circle at 88% 18%, rgba(255, 122, 89, .16), transparent 24%), linear-gradient(135deg, #f4f1ff 0%, #fbfbfd 56%, #fff4ef 100%);
+    }
+
+    .image-container > .mw-1200 {
+      padding-top: 0 !important;
+    }
+
+    .course-outer-div {
+      position: relative;
+      padding: 48px 52px 42px;
+      border: 1px solid rgba(23, 19, 63, .09);
+      border-radius: 28px;
+      box-shadow: 0 24px 70px rgba(23, 19, 63, .12);
+      overflow: hidden;
+    }
+
+    .course-outer-div::before {
+      content: 'COURSE DETAILS';
+      position: absolute;
+      top: 28px;
+      right: 40px;
+      color: #9a96b8;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .18em;
+    }
+
+    .uni-logo {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      padding: 16px;
+      border: 1px solid var(--edu-line);
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .visit-campus-text {
+      display: block;
+      max-width: 700px;
+      color: var(--edu-ink);
+      font-size: clamp(2.15rem, 4vw, 4.15rem);
+      font-weight: 700;
+      letter-spacing: -.055em;
+      line-height: 1.02;
+    }
+
+    .course-details-uni-name {
+      display: inline-block;
+      margin-top: 14px;
+      color: var(--edu-ink) !important;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .course-details-uni-name a { color: inherit !important; }
+
+    .course-details-div {
+      min-height: 176px;
+      padding: 22px;
+      border: 1px solid var(--edu-line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fff 0%, var(--edu-soft) 100%);
+    }
+
+    .course-details-div svg { width: 30px; height: 30px; }
+    .course-details-course-intake { margin-top: 14px; color: var(--edu-ink); font-size: 18px; font-weight: 700; }
+    .course-details-course-intake-desc { color: var(--edu-muted); font-size: 13px; }
+    .course-details-desc { max-width: 900px; color: #55566a; font-size: 17px; line-height: 1.65; }
+
+    .programme-outline {
+      padding-top: 72px;
+      padding-bottom: 90px;
+    }
+
+    .criteria {
+      color: var(--edu-ink);
+      font-size: clamp(1.75rem, 3vw, 2.55rem);
+      font-weight: 700;
+      letter-spacing: -.04em;
+    }
+
+    .programme-outline .criteria + * { color: #55566a; line-height: 1.7; }
+    .details-div-border-right { border-right: 0; }
+    .programme-outline > .col-12.row > .col-lg-8 { padding-right: 58px; }
+    .programme-outline > .col-12.row > .col-lg-4 { border-left: 1px solid var(--edu-line); padding-left: 48px; }
+    .options-toggle { color: #a5a5b1; font-weight: 600; }
+    .options-toggle.active { color: var(--edu-ink); }
+    .separator-top { border-color: var(--edu-line) !important; }
+    .do-next-div-1, .do-next-div-2 { border-radius: 20px; }
+    .do-next-div-2 { background: var(--edu-ink); }
+    .btn-admission { border-radius: 14px; }
+
+    @media (max-width: 991px) {
+      .image-container { padding: 72px 0 44px; }
+      .course-outer-div { padding: 30px 24px; border-radius: 22px; }
+      .course-outer-div::before { display: none; }
+      .programme-outline { padding-top: 42px; }
+      .programme-outline > .col-12.row > .col-lg-8 { padding-right: 12px; }
+      .programme-outline > .col-12.row > .col-lg-4 { border-left: 0; padding-left: 12px; }
+    }
+
+    @media (max-width: 575px) {
+      .visit-campus-text { font-size: 2.2rem; }
+      .uni-logo { width: 76px; height: 76px; padding: 10px; border-radius: 14px; }
+      .course-details-div { min-height: 0; }
+    }
 </style>
 @endsection
 
@@ -65,7 +192,7 @@ use \Jenssegers\Agent\Agent;
 $agent = new Agent();
 @endphp
 
-<div class="pt-80 pb-20">
+<div class="course-details-page pt-80 pb-20">
   <div>
   <div class="image-container">
     @if(!$agent->isMobile())

@@ -137,16 +137,16 @@ export default function VisitCampusForm({ universities }: { universities: Univer
   }
 
   return (
-    <div className="submission-form">
-      <span className="d-block visit-campus-text">{t("campusVisit")}</span>
+    <div className="submission-form visit-campus-form">
+      <h1 className="d-block visit-campus-text">{t("visitCampusTitle")}</h1>
       <span className="d-block uni-name text-center pt-3">{t("visitFormDesc")}</span>
       <form id="visit_campus_form" onSubmit={handleSubmit}>
-        <div className="col-12 col-lg-4 mx-auto">
+        <div className="visit-form-fields mx-auto">
 
           <div className="mt-10 mb-5">
-            <label className="form-label">{t("uniPreference")}</label>
+            <label className="form-label" htmlFor="visit-university">{t("uniPreference")}</label>
             <SearchableSelect
-              name="university[]"
+              id="visit-university" name="university[]"
               multiple
               required
               placeholder={t("searchUni")}
@@ -159,9 +159,9 @@ export default function VisitCampusForm({ universities }: { universities: Univer
           </div>
 
           <div className="mb-5">
-            <label className="form-label">{t("salutation")}</label>
+            <label className="form-label" htmlFor="visit-salutation">{t("salutation")}</label>
             <SearchableSelect
-              name="salutation"
+              id="visit-salutation" name="salutation"
               required
               placeholder={t("selectSalutation")}
               inputClassName="form-control form-control-solid"
@@ -174,35 +174,38 @@ export default function VisitCampusForm({ universities }: { universities: Univer
           </div>
 
           <div className="mb-5">
-            <label className="form-label">{t("fullName")}</label>
-            <input type="text" name="full_name" className="form-control form-control-solid" placeholder={t("enterFullname")} required />
+            <label className="form-label" htmlFor="visit-full_name">{t("fullName")}</label>
+            <input type="text" id="visit-full_name" autoComplete="name" name="full_name" className="form-control form-control-solid" placeholder={t("enterFullname")} required />
           </div>
 
           <div className="mb-5">
-            <label className="form-label">{t("icNumber")}</label>
-            <input type="text" name="ic_num" className="form-control form-control-solid" placeholder={t("enterICNum")} required />
+            <label className="form-label" htmlFor="visit-ic_num">{t("icNumber")}</label>
+            <input type="text" id="visit-ic_num" name="ic_num" className="form-control form-control-solid" placeholder={t("enterICNum")} required />
           </div>
 
           <div className="mb-5">
-            <label className="form-label">{t("contactNumber")}</label>
-            <MalaysianPhoneInput name="contact_no" className="form-control form-control-solid" required />
+            <label className="form-label" htmlFor="visit-contact_no">{t("contactNumber")}</label>
+            <MalaysianPhoneInput id="visit-contact_no" name="contact_no" className="form-control form-control-solid" required />
           </div>
 
           <div className="mb-5">
-            <label className="form-label">{t("numberOfPax")}</label>
-            <div className="d-flex align-items-center gap-4">
+            <label className="form-label" htmlFor="visit-pax">{t("numberOfPax")}</label>
+            <div className="visit-pax d-flex align-items-center gap-4">
               <button
                 type="button"
                 className="btn btn-icon btn-outline"
+                aria-label={t("visitFewerPeople")}
+                disabled={pax === 1}
                 onClick={() => setPax((p) => Math.max(1, p - 1))}
                 style={{ border: "1px solid #1A124E", borderRadius: "50%", width: 36, height: 36 }}
               >
                 <Minus weight="light" size={24} color="#999999" />
               </button>
-              <input type="text" name="pax" className="form-control text-center" readOnly value={pax} style={{ width: 60, border: 0 }} />
+              <input type="text" id="visit-pax" name="pax" className="form-control text-center" readOnly value={pax} style={{ width: 60, border: 0 }} />
               <button
                 type="button"
                 className="btn btn-icon btn-outline"
+                aria-label={t("visitMorePeople")}
                 onClick={() => setPax((p) => p + 1)}
                 style={{ border: "1px solid #1A124E", borderRadius: "50%", width: 36, height: 36, background: "#1A124E" }}
               >
@@ -212,14 +215,14 @@ export default function VisitCampusForm({ universities }: { universities: Univer
           </div>
 
           <div className="mb-5">
-            <label className="form-label">{t("preferredDate")}</label>
+            <span className="form-label" id="visit-date-label">{t("preferredDate")}</span>
             <span className="d-block uni-location pb-5" style={{ fontSize: 12 }}>
               {t("preferredDateHint")}
             </span>
-            <div className="col-12 row g-2">
-              <div className="col-4">
+            <div className="visit-date-fields" role="group" aria-labelledby="visit-date-label">
+              <div className="visit-date-field">
                 <SearchableSelect
-                  name="date"
+                  aria-label={t("day")} id="visit-date" name="date"
                   required
                   placeholder={t("day")}
                   inputClassName="form-control form-control-solid"
@@ -229,18 +232,18 @@ export default function VisitCampusForm({ universities }: { universities: Univer
                   }))}
                 />
               </div>
-              <div className="col-4">
+              <div className="visit-date-field">
                 <SearchableSelect
-                  name="month"
+                  aria-label={t("month")} id="visit-month" name="month"
                   required
                   placeholder={t("month")}
                   inputClassName="form-control form-control-solid"
                   options={months.map((m, i) => ({ value: String(i + 1), label: m }))}
                 />
               </div>
-              <div className="col-4">
+              <div className="visit-date-field">
                 <SearchableSelect
-                  name="year"
+                  aria-label={t("vcyear")} id="visit-year" name="year"
                   required
                   placeholder={t("vcyear")}
                   inputClassName="form-control form-control-solid"
@@ -254,12 +257,12 @@ export default function VisitCampusForm({ universities }: { universities: Univer
           </div>
 
           <div className="mb-5">
-            <label className="form-label">{t("preferredTime")}</label>
+            <label className="form-label" htmlFor="visit-time">{t("preferredTime")}</label>
             <span className="d-block uni-location pb-5" style={{ fontSize: 12 }}>
               {t("preferredTimeHint")}
             </span>
             <SearchableSelect
-              name="time"
+              id="visit-time" name="time"
               required
               placeholder={t("searchTime")}
               inputClassName="form-control form-control-solid"
@@ -271,11 +274,11 @@ export default function VisitCampusForm({ universities }: { universities: Univer
           </div>
 
           <div className="mb-5">
-            <label className="form-label">{t("remarks")}</label>
-            <textarea className="form-control form-control-solid" name="remarks" rows={3} placeholder={t("enterRemarks")} />
+            <label className="form-label" htmlFor="visit-remarks">{t("remarks")}</label>
+            <textarea className="form-control form-control-solid" id="visit-remarks" name="remarks" rows={3} placeholder={t("enterRemarks")} />
           </div>
 
-          {error && <p style={{ color: "red", fontSize: 14, marginBottom: 8 }}>{error}</p>}
+          {error && <p role="alert" style={{ color: "red", fontSize: 14, marginBottom: 8 }}>{error}</p>}
 
           <button type="submit" className="w-100 mt-5 btn-submit-visit-form" disabled={loading}>
             {loading ? t("submitting") : t("submit")}

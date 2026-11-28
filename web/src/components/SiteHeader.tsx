@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Globe, Hamburger, User } from "@phosphor-icons/react/dist/ssr";
+import { Globe, List, User } from "@phosphor-icons/react/dist/ssr";
 import { useMemberAuth } from "@/components/MemberAuthProvider";
 import { useSiteFlags, useT } from "@/components/LocaleProvider";
 
@@ -89,13 +89,13 @@ export function SiteHeader() {
           </button>
           {member ? (
             <Link
-              href="/characters"
+              href="/account"
               className="ms-3 header-profile-btn"
               id="profile_btn"
               aria-label={t("myAccount")}
               title={member.email}
             >
-              <User size={24} weight="light" />
+              <User size={24} weight="light" color="#1A124E" />
             </Link>
           ) : (
             <>
@@ -134,11 +134,11 @@ export function SiteHeader() {
             <Globe size={24} weight="light" color="#1A124E" />
           </button>
           {member ? (
-            <Link href="/characters" className="header-profile-btn" id="profile_btn" aria-label={t("myAccount")} title={member.email}>
-              <User size={24} weight="light" />
+            <Link href="/account" className="header-profile-btn" id="profile_btn" aria-label={t("myAccount")} title={member.email}>
+              <User size={24} weight="light" color="#1A124E" />
             </Link>
           ) : null}
-          <Hamburger size={24}
+          <List size={24}
             weight="light"
             color="#1A124E"
             className="cursor"

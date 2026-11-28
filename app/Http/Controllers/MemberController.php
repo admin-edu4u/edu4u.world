@@ -987,15 +987,22 @@ class MemberController extends Controller
             }
           }
 
-          $req = explode(',', $s->s_requirement);
-          $r_list = '';
+          $r_list = collect(explode(',', (string) $s->s_requirement))
+            ->map('trim')
+            ->filter(function ($re) use ($requirement) {
+              return $re !== '' && $re !== '0' && isset($requirement[$re]);
+            })
+            ->map(function ($re) use ($requirement) {
+              return $requirement[$re];
+            })
+            ->implode(', ');
 
-          if(isset($req) && count($req) > 0) {
-            foreach($req as $re) {
-              if($s->s_requirement != 0) {
-                $r_list .= $requirement[$re].', ';
-              }
-            }
+          $discounts = [];
+          if ($s->max_percentage !== null) {
+            $discounts[] = $s->max_percentage.'%';
+          }
+          if ($s->max_amount !== null) {
+            $discounts[] = 'MYR '.Gen::moneyFormat($s->max_amount);
           }
           if($has_field) {
             $return[] = array(
@@ -1008,7 +1015,7 @@ class MemberController extends Controller
               'has_all_cat' => count($sub) == count($field) ? true : false,
               'has_interview' => $s->s_has_interview == 1 ? 'Yes' : 'No',
               'requirement' => trim($r_list, ', '),
-              'max_discount' => $s->sd_is_amt == 1 ? 'MYR '.Gen::moneyFormat($s->max_amount) : $s->max_percentage.'%',
+              'max_discount' => implode(' or ', $discounts),
 
             );
           }
@@ -1221,6 +1228,8 @@ class MemberController extends Controller
           $applicable = '';
           $has_field = '';
           $type = $max_discount = 0;
+          $max_percentage = null;
+          $max_amount = null;
           $return_max_discount = '';
           $field = explode(',', $s->s_study_field);
 
@@ -1235,16 +1244,10 @@ class MemberController extends Controller
             $max_discount = 0;
             foreach ($discount as $d) {
               if($d->sd_is_amt == 1) {
-                if($d->sd_amt > $max_discount) {
-                  $max_discount = $d->sd_amt;
-                  $return_max_discount = 'MYR '.Gen::moneyFormat($max_discount);
-                }
+                $max_amount = max((float) ($max_amount ?? 0), (float) $d->sd_amt);
                 $type = 1;
               } else {
-                if($d->sd_percentage > $max_discount) {
-                  $max_discount = $d->sd_percentage;
-                  $return_max_discount = $max_discount.'%';
-                }
+                $max_percentage = max((float) ($max_percentage ?? 0), (float) $d->sd_percentage);
                 $type = 2;
               }
             }
@@ -1259,8 +1262,19 @@ class MemberController extends Controller
             'applicable' => trim($applicable, ', '),
             'has_all_cat' => count($sub) == count($field) ? true : false,
             'has_interview' => $s->s_has_interview == 1 ? 'Yes' : 'No',
-            'requirement' => $s->s_requirement != 0 ? $requirement[$s->s_requirement] : null,
-            'max_discount' => $return_max_discount,
+            'requirement' => collect(explode(',', (string) $s->s_requirement))
+              ->map('trim')
+              ->filter(function ($re) use ($requirement) {
+                return $re !== '' && $re !== '0' && isset($requirement[$re]);
+              })
+              ->map(function ($re) use ($requirement) {
+                return $requirement[$re];
+              })
+              ->implode(', '),
+            'max_discount' => implode(' or ', array_filter([
+              $max_percentage !== null ? $max_percentage.'%' : null,
+              $max_amount !== null ? 'MYR '.Gen::moneyFormat($max_amount) : null,
+            ])),
             'type' => $type,
             'amount' => isset($max_discount) ? $max_discount : 0,
           );
