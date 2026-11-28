@@ -1,26 +1,29 @@
 export const STATUS = {
+  DRAFT: 0,
   ACTIVE: 1,
   INACTIVE: 98,
   ARCHIVED: 99,
 } as const;
 
-export type StatusTab = "active" | "inactive" | "archived";
+export type StatusTab = "active" | "draft" | "inactive" | "archived";
 
 export const STATUS_TABS: { id: StatusTab; label: string }[] = [
   { id: "active", label: "Active" },
+  { id: "draft", label: "Draft" },
   { id: "inactive", label: "Inactive" },
   { id: "archived", label: "Archived" },
 ];
 
 export function parseStatusTab(value: string | string[] | undefined): StatusTab {
   const raw = Array.isArray(value) ? value[0] : value;
-  if (raw === "inactive" || raw === "archived" || raw === "active") return raw;
+  if (raw === "draft" || raw === "inactive" || raw === "archived" || raw === "active") return raw;
   return "active";
 }
 
 export function statusLabel(status: number | string | null | undefined): string {
   if (status == null || status === "") return "-";
   const value = typeof status === "string" ? Number(status) : status;
+  if (value === STATUS.DRAFT) return "Draft";
   if (value === STATUS.ACTIVE) return "Active";
   if (value === STATUS.INACTIVE) return "Inactive";
   if (value === STATUS.ARCHIVED) return "Archived";
@@ -28,12 +31,13 @@ export function statusLabel(status: number | string | null | undefined): string 
   return String(value);
 }
 
-/** Apply Active / Inactive / Archived filter to a Supabase query builder. */
+/** Apply Active / Draft / Inactive / Archived filter to a Supabase query builder. */
 export function applyStatusFilter<T extends { eq: (column: string, value: number) => T }>(
   query: T,
   column: string,
   tab: StatusTab,
 ): T {
+  if (tab === "draft") return query.eq(column, STATUS.DRAFT);
   if (tab === "inactive") return query.eq(column, STATUS.INACTIVE);
   if (tab === "archived") return query.eq(column, STATUS.ARCHIVED);
   return query.eq(column, STATUS.ACTIVE);
@@ -66,14 +70,16 @@ export async function countStatusTabs(
     return applyExtra ? applyExtra(query) : query;
   };
 
-  const [active, inactive, archived] = await Promise.all([
+  const [active, draft, inactive, archived] = await Promise.all([
     base().eq(column, STATUS.ACTIVE),
+    base().eq(column, STATUS.DRAFT),
     base().eq(column, STATUS.INACTIVE),
     base().eq(column, STATUS.ARCHIVED),
   ]);
 
   return {
     active: active.count ?? 0,
+    draft: draft.count ?? 0,
     inactive: inactive.count ?? 0,
     archived: archived.count ?? 0,
   };
@@ -82,6 +88,7 @@ export async function countStatusTabs(
 export function sumStatusCounts(...counts: StatusCounts[]): StatusCounts {
   return {
     active: counts.reduce((n, c) => n + c.active, 0),
+    draft: counts.reduce((n, c) => n + c.draft, 0),
     inactive: counts.reduce((n, c) => n + c.inactive, 0),
     archived: counts.reduce((n, c) => n + c.archived, 0),
   };

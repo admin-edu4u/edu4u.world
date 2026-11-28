@@ -188,6 +188,7 @@ export type PathwayMatchInput = {
   budget?: number;
   income?: number;
   bumi?: number;
+  joiningDate?: number;
   studyPlan?: number;
   states?: number[];
   country?: number;
@@ -211,6 +212,7 @@ export type PathwayMatchResultCard = {
 
 const MATCH_INPUT_KEY = "edu4u.pathway360.matchInput";
 const MATCH_RESULTS_KEY = "edu4u.pathway360.matchResults";
+const COMPLETED_FORM_KEY = "edu4u.pathway360.completedForm";
 
 export function savePathwayMatchInput(input: PathwayMatchInput): void {
   if (typeof window === "undefined") return;
@@ -239,6 +241,7 @@ export function loadPathwayMatchInput(): PathwayMatchInput | null {
       budget: typeof data.budget === "number" ? data.budget : undefined,
       income: typeof data.income === "number" ? data.income : undefined,
       bumi: typeof data.bumi === "number" ? data.bumi : undefined,
+      joiningDate: typeof data.joiningDate === "number" ? data.joiningDate : undefined,
       studyPlan: typeof data.studyPlan === "number" ? data.studyPlan : undefined,
       states: isNumberArray(data.states) ? data.states : undefined,
       country: typeof data.country === "number" ? data.country : undefined,
@@ -271,6 +274,9 @@ function parsePtptnQuizProfile(value: unknown): PtptnQuizProfile | undefined {
     levelId: Number.isInteger(profile.levelId) ? profile.levelId : undefined,
     resultType: Number.isInteger(profile.resultType) ? profile.resultType : undefined,
     grades: Array.isArray(profile.grades) ? profile.grades.filter((grade) => typeof grade === "string") : undefined,
+    gradeIds: Array.isArray(profile.gradeIds)
+      ? profile.gradeIds.filter((id): id is number => typeof id === "number" && id > 0)
+      : undefined,
     cgpa: typeof profile.cgpa === "number" && profile.cgpa >= 0 && profile.cgpa <= 4 ? profile.cgpa : undefined,
   };
 }
@@ -292,6 +298,33 @@ export function loadPathwayMatchResults(): PathwayMatchResultCard[] | null {
     const data = JSON.parse(raw) as { v?: number; cards?: PathwayMatchResultCard[] };
     if (data.v !== 1 || !Array.isArray(data.cards)) return null;
     return data.cards;
+  } catch {
+    return null;
+  }
+}
+
+export function savePathwayCompletedForm(form: PathwayQuizFormState): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      COMPLETED_FORM_KEY,
+      JSON.stringify({ v: 1, form, savedAt: Date.now() }),
+    );
+  } catch {
+    // ignore
+  }
+}
+
+export function loadPathwayCompletedForm(
+  fallbackForm: PathwayQuizFormState,
+): PathwayQuizFormState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(COMPLETED_FORM_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw) as { v?: number; form?: unknown };
+    if (data.v !== 1) return null;
+    return parseForm(data.form, fallbackForm);
   } catch {
     return null;
   }

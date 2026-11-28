@@ -7,6 +7,7 @@ import { useT } from "@/components/LocaleProvider";
 import {
   DESCRIBE_OPTIONS,
   INTEREST_OPTIONS,
+  type PersonalityOption,
 } from "@/data/personalityOptions";
 import { PREFERRED_PATHWAY_OPTIONS } from "@/data/pathwayStudyLevels";
 import {
@@ -20,6 +21,7 @@ import {
   PATHWAY_QUAL_SPM,
   PATHWAY_REPRESENT_LEVELS,
   PATHWAY_ROLE_KEYS,
+  PATHWAY_STATE_FLEXIBLE_ID,
   PATHWAY_STATE_KEYS,
   PATHWAY_STEP_LABEL_KEYS,
   PATHWAY_STREAM_OPTIONS,
@@ -39,12 +41,15 @@ import {
 import {
   loadPathwayQuizProgress,
   savePathwayQuizProgress,
-  clearPathwayQuizProgress,
+  savePathwayCompletedForm,
+  loadPathwayCompletedForm,
+  loadPathwayMatchInput,
   savePathwayMatchInput,
   savePathwayMatchResults,
   type PathwayMatchResultCard,
   type PathwayQuizFormState,
 } from "@/lib/pathwayQuizStorage";
+import { persistPathwayProfile } from "@/lib/pathwayPersistClient";
 import type { PtptnQuizProfile } from "@/lib/pathwayPtptn";
 
 const CGPA_LEVEL_IDS = new Set([5, 6, 8, 9, 10, 13, 14, 15, 16, 17]);
@@ -113,7 +118,13 @@ const initialForm: FormState = {
   subjects: [],
 };
 
-export function PathwayQuiz() {
+export function PathwayQuiz({
+  describeOptions = DESCRIBE_OPTIONS,
+  interestOptions = INTEREST_OPTIONS,
+}: {
+  describeOptions?: PersonalityOption[];
+  interestOptions?: PersonalityOption[];
+} = {}) {
   const t = useT();
   const memberId = useMemberAuth().member?.userId;
   const router = useRouter();
@@ -153,6 +164,38 @@ export function PathwayQuiz() {
       if (saved) {
         setTab(saved.tab);
         setForm(saved.form);
+      } else {
+        const completed = loadPathwayCompletedForm(initialForm);
+        if (completed) {
+          setTab(0);
+          setForm(completed);
+        } else {
+          // Older completions only kept match prefs; restore those fields at least.
+          const match = loadPathwayMatchInput();
+          if (match) {
+            setTab(0);
+            setForm((current) => ({
+              ...current,
+              gender: match.gender ?? current.gender,
+              malaysian: match.malaysian ?? current.malaysian,
+              describe: match.describe.length ? match.describe : current.describe,
+              interest: match.interest.length ? match.interest : current.interest,
+              stream: match.stream ?? current.stream,
+              studyLevel: match.studyLevel ?? current.studyLevel,
+              budget: match.budget ?? current.budget,
+              income: match.income ?? current.income,
+              bumi: match.bumi ?? current.bumi,
+              joiningDate: match.joiningDate ?? current.joiningDate,
+              studyPlan: match.studyPlan ?? current.studyPlan,
+              states: match.states?.length ? match.states : current.states,
+              country: match.country ?? current.country,
+              uniType: match.uniType ?? current.uniType,
+              levelId: match.ptptn?.levelId ?? current.levelId,
+              resultType: match.ptptn?.resultType ?? current.resultType,
+              cgpa: match.ptptn?.cgpa != null ? String(match.ptptn.cgpa) : current.cgpa,
+            }));
+          }
+        }
       }
       setBootstrapped(true);
     });
@@ -173,6 +216,9 @@ export function PathwayQuiz() {
     levelId: form.levelId,
     resultType: form.resultType,
     grades: form.subjects.flatMap((subject) => (subject.grade ? [subject.grade] : [])),
+    gradeIds: form.subjects.flatMap((subject) =>
+      typeof subject.gradeId === "number" && subject.gradeId > 0 ? [subject.gradeId] : [],
+    ),
     cgpa: form.cgpa?.trim() ? Number(form.cgpa) : undefined,
   }), [quizAge, form.levelId, form.resultType, form.subjects, form.cgpa]);
 
@@ -191,6 +237,7 @@ export function PathwayQuiz() {
         budget: form.budget,
         income: form.income,
         bumi: form.bumi,
+        joiningDate: form.joiningDate,
         studyPlan: form.studyPlan,
         states: form.states,
         country: form.country,
@@ -216,7 +263,17 @@ export function PathwayQuiz() {
         // Characters page will retry match using saved input.
       }
       if (request.signal.aborted) return;
-      clearPathwayQuizProgress();
+      // Keep answers for retake; open the quiz from the first step next time.
+      savePathwayCompletedForm(form);
+      savePathwayQuizProgress(0, form);
+      if (memberId) {
+        try {
+          await persistPathwayProfile();
+        } catch {
+          // Local results still show; member can apply later to retry save.
+        }
+      }
+      if (request.signal.aborted) return;
       router.replace("/characters");
     }
 
@@ -318,11 +375,12 @@ export function PathwayQuiz() {
     }
     if (n === 7) {
       if (!data.studyPlan) return t("errPathwayStudyPlan");
+      if (data.studyPlan === 4) return null;
       if (data.studyPlan === 1 || data.studyPlan === 2) {
         if (data.states.length === 0) return t("errPathwayStates");
       }
       if (data.studyPlan === 2 || data.studyPlan === 3) {
-        if (!data.country) return t("errPathwayCountry");
+        if (data.country == null) return t("errPathwayCountry");
       }
     }
     if (n === 8) {
@@ -494,7 +552,7 @@ export function PathwayQuiz() {
                     </span>
                   </div>
                   <div className="pathway-choices pathway-choices--stagger">
-                    {DESCRIBE_OPTIONS.map((d) => (
+                    {describeOptions.map((d) => (
                       <Choice
                         key={d.id}
                         className="pathway-choice--pill pathway-choice--compact"
@@ -514,7 +572,7 @@ export function PathwayQuiz() {
                     </span>
                   </div>
                   <div className="pathway-choices pathway-choices--stagger">
-                    {INTEREST_OPTIONS.map((d) => (
+                    {interestOptions.map((d) => (
                       <Choice
                         key={d.id}
                         className="pathway-choice--pill pathway-choice--compact"
@@ -933,8 +991,8 @@ export function PathwayQuiz() {
                           setForm((f) => ({
                             ...f,
                             studyPlan: x.id,
-                            ...(x.id === 3 ? { states: [] } : {}),
-                            ...(x.id === 1 ? { country: undefined } : {}),
+                            ...(x.id === 3 || x.id === 4 ? { states: [] } : {}),
+                            ...(x.id === 1 || x.id === 4 ? { country: undefined } : {}),
                           }))
                         }
                       >
@@ -943,7 +1001,7 @@ export function PathwayQuiz() {
                     ))}
                   </div>
                 </div>
-                {form.studyPlan !== 3 && (
+                {form.studyPlan !== 3 && form.studyPlan !== 4 && (
                   <div className="pathway-field">
                     <label className="pathway-field-label">{t("preferredLocation")}</label>
                     <div className="pathway-choices">
@@ -955,12 +1013,25 @@ export function PathwayQuiz() {
                             className="pathway-choice--pill"
                             active={form.states.includes(stateId)}
                             onClick={() =>
-                              setForm((f) => ({
-                                ...f,
-                                states: f.states.includes(stateId)
-                                  ? f.states.filter((x) => x !== stateId)
-                                  : [...f.states, stateId],
-                              }))
+                              setForm((f) => {
+                                if (stateId === PATHWAY_STATE_FLEXIBLE_ID) {
+                                  return {
+                                    ...f,
+                                    states: f.states.includes(PATHWAY_STATE_FLEXIBLE_ID)
+                                      ? []
+                                      : [PATHWAY_STATE_FLEXIBLE_ID],
+                                  };
+                                }
+                                const withoutFlexible = f.states.filter(
+                                  (x) => x !== PATHWAY_STATE_FLEXIBLE_ID,
+                                );
+                                return {
+                                  ...f,
+                                  states: withoutFlexible.includes(stateId)
+                                    ? withoutFlexible.filter((x) => x !== stateId)
+                                    : [...withoutFlexible, stateId],
+                                };
+                              })
                             }
                           >
                             {t(key)}

@@ -1,12 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { formatMoney } from "@/lib/money";
 import { useT } from "@/components/LocaleProvider";
+import { useMemberAuth } from "@/components/MemberAuthProvider";
 import { translateCourseFeeLabel } from "@/lib/courseFeeLabels";
 import type { RecommendedCourseRow } from "@/lib/pathwayRecommendedCourses";
-import { ptptnCourseFeePreview, ptptnStudyMode } from "@/lib/pathwayPtptn";
+import {
+  estimatePtptn,
+  ptptnCourseFeePreview,
+  ptptnEntryCheck,
+  ptptnIncomeTier,
+  ptptnStudyMode,
+} from "@/lib/pathwayPtptn";
 import {
   loadPathwayMatchInput,
   loadPathwayMatchResults,
@@ -14,6 +21,7 @@ import {
   type PathwayMatchInput,
   type PathwayMatchResultCard,
 } from "@/lib/pathwayQuizStorage";
+import { persistPathwayProfile, setPathwayPendingAuth } from "@/lib/pathwayPersistClient";
 
 import {
   PathwayUnlockCard,
@@ -26,11 +34,25 @@ function openSignupModal() {
   window.dispatchEvent(new CustomEvent("edu4u:open-modal", { detail: { kind: "signup" } }));
 }
 
+function isLegacyHashedCharacterFile(filename: string): boolean {
+  return /^character-(male|female)-[a-f0-9]{10,}\.(jpe?g|png|webp)$/i.test(filename);
+}
+
+/** Resolve character avatars without rewriting working absolute URLs (e.g. Supabase). */
 function normalizeCharacterAvatar(url: string): string {
   if (!url) return "";
-  if (url.includes("/images/characters/")) return url;
-  const filename = url.split("/").pop() ?? "";
-  if (/^character-(male|female)-/.test(filename)) {
+  const filename = (url.split("/").pop() ?? "").split("?")[0];
+
+  // New slug avatars ship in public/images/characters; old hashed files stay on the CDN.
+  if (filename && /^character-(male|female)-/i.test(filename) && !isLegacyHashedCharacterFile(filename)) {
+    return `/images/characters/${filename}`;
+  }
+
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
+    return url;
+  }
+  if (url.includes("/images/characters/")) return url.startsWith("/") ? url : `/${url}`;
+  if (/^character-(male|female)-/i.test(filename)) {
     return `https://edu4u.world/images/characters/${filename}`;
   }
   return url;
@@ -49,11 +71,18 @@ const DISPLAY_SLOTS = [
 
 export default function CharactersClient({ qualifications }: { qualifications: Qualification[] }) {
   const t = useT();
+  const { member } = useMemberAuth();
+  const autoSavedRef = useRef(false);
+  const cardsRowRef = useRef<HTMLDivElement>(null);
+  const didCenterRankOneRef = useRef(false);
+  const selectionSourceRef = useRef<"init" | "click" | "scroll">("init");
   const [topThree, setTopThree] = useState<PathwayMatchResultCard[]>([]);
+  /** dataIndex into topThree; 0 is always the #1 match. */
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [courses, setCourses] = useState<RecommendedCourseRow[]>([]);
+  const [coursesSuggested, setCoursesSuggested] = useState(false);
   const [loadedCharacterId, setLoadedCharacterId] = useState<number>();
   const [courseStats, setCourseStats] = useState({ courses: 0, universities: 0 });
   const [counsellorOpen, setCounsellorOpen] = useState(false);
@@ -118,6 +147,14 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
   }, [fetchMatches]);
 
   useEffect(() => {
+    if (!member?.userId || loading || topThree.length === 0 || autoSavedRef.current) return;
+    autoSavedRef.current = true;
+    void persistPathwayProfile().catch(() => {
+      autoSavedRef.current = false;
+    });
+  }, [member?.userId, loading, topThree.length]);
+
+  useEffect(() => {
     document.body.classList.add("characters-page-body");
     return () => document.body.classList.remove("characters-page-body");
   }, []);
@@ -125,6 +162,7 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
   const loadCoursesForCharacter = useCallback(
     async (characterId: number, signal: AbortSignal) => {
       setLoadedCharacterId(undefined);
+      setCoursesSuggested(false);
       try {
         const res = await fetch("/api/pathway360/recommended-courses", {
           method: "POST",
@@ -137,31 +175,39 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
             income: prefs?.income,
             malaysian: prefs?.malaysian,
             uniType: prefs?.uniType,
+            joiningDate: prefs?.joiningDate,
             studyPlan: prefs?.studyPlan,
             states: prefs?.states,
             country: prefs?.country,
+            levelId: prefs?.ptptn?.levelId,
+            gradeIds: prefs?.ptptn?.gradeIds,
+            cgpa: prefs?.ptptn?.cgpa,
           }),
         });
         const data = (await res.json()) as {
           status: boolean;
           list?: RecommendedCourseRow[];
+          suggested?: boolean;
           ttl_course?: number;
           ttl_uni?: number;
         };
         if (signal.aborted) return;
         if (data.status && data.list) {
           setCourses(data.list);
+          setCoursesSuggested(Boolean(data.suggested));
           setCourseStats({
             courses: data.ttl_course ?? data.list.length,
             universities: data.ttl_uni ?? 0,
           });
         } else {
           setCourses([]);
+          setCoursesSuggested(false);
           setCourseStats({ courses: 0, universities: 0 });
         }
       } catch {
         if (signal.aborted) return;
         setCourses([]);
+        setCoursesSuggested(false);
         setCourseStats({ courses: 0, universities: 0 });
       } finally {
         if (!signal.aborted) setLoadedCharacterId(characterId);
@@ -184,8 +230,104 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
   }, [activeId, loadCoursesForCharacter]);
 
   function selectCharacter(dataIndex: number) {
+    selectionSourceRef.current = "click";
     setActiveIndex(dataIndex);
   }
+
+  function centerCardInRow(card: HTMLElement, behavior: ScrollBehavior) {
+    const row = cardsRowRef.current;
+    if (!row) return;
+    const left = card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior });
+  }
+
+  useEffect(() => {
+    if (topThree.length === 0) {
+      didCenterRankOneRef.current = false;
+      selectionSourceRef.current = "init";
+      return;
+    }
+    // Default selection is always the #1 character (dataIndex 0).
+    setActiveIndex((current) => (current >= topThree.length ? 0 : current));
+
+    // Swipe already moved the card into place; do not re-scroll and fight the gesture.
+    if (selectionSourceRef.current === "scroll") {
+      selectionSourceRef.current = "click";
+      return;
+    }
+
+    const row = cardsRowRef.current;
+    if (!row) return;
+
+    const centerActive = (behavior: ScrollBehavior) => {
+      const activeCard = row.querySelector<HTMLElement>(".pathway-unlock-card.is-active");
+      if (!activeCard) return false;
+      centerCardInRow(activeCard, behavior);
+      return true;
+    };
+
+    const instant = !didCenterRankOneRef.current;
+    let cancelled = false;
+    const frame = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      if (centerActive(instant ? "auto" : "smooth")) {
+        didCenterRankOneRef.current = true;
+      }
+    });
+    // Second pass after layout/fonts settle so #1 stays centered on first paint.
+    const retry = window.setTimeout(() => {
+      if (!cancelled) centerActive(instant ? "auto" : "smooth");
+    }, instant ? 80 : 0);
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(retry);
+    };
+  }, [activeIndex, topThree.length]);
+
+  // After a swipe settles, select whichever card is centered.
+  useEffect(() => {
+    const row = cardsRowRef.current;
+    if (!row || topThree.length === 0) return;
+
+    let scrollEndTimer = 0;
+    const syncActiveFromScroll = () => {
+      const cards = Array.from(row.querySelectorAll<HTMLElement>(".pathway-unlock-card"));
+      if (cards.length === 0) return;
+      const rowCenter = row.scrollLeft + row.clientWidth / 2;
+      let bestSlot = 0;
+      let bestDist = Number.POSITIVE_INFINITY;
+      cards.forEach((card, slotIndex) => {
+        const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+        const dist = Math.abs(cardCenter - rowCenter);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestSlot = slotIndex;
+        }
+      });
+      const nextIndex = DISPLAY_SLOTS[bestSlot]?.dataIndex;
+      if (nextIndex === undefined) return;
+      setActiveIndex((current) => {
+        if (current === nextIndex) return current;
+        selectionSourceRef.current = "scroll";
+        return nextIndex;
+      });
+    };
+
+    const onScroll = () => {
+      window.clearTimeout(scrollEndTimer);
+      scrollEndTimer = window.setTimeout(syncActiveFromScroll, 60);
+    };
+
+    row.addEventListener("scroll", onScroll, { passive: true });
+    row.addEventListener("scrollend", syncActiveFromScroll);
+    return () => {
+      window.clearTimeout(scrollEndTimer);
+      row.removeEventListener("scroll", onScroll);
+      row.removeEventListener("scrollend", syncActiveFromScroll);
+    };
+  }, [topThree.length]);
 
   return (
     <div className="characters-page-root">
@@ -209,6 +351,7 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
           margin: 0 auto;
           line-height: 1.65;
           text-align: center;
+          padding: 0 8px;
         }
         .stats-row {
           display: grid;
@@ -235,18 +378,17 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
         .characters-page-root .character-result-div-ttl-desc { font-size: 12px; color: #9aa8ab !important; margin-top: 8px; }
         .action-btns {
           margin-top: 32px;
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          align-items: center;
           gap: 12px;
-          max-width: 840px;
-          margin-left: auto;
-          margin-right: auto;
           width: 100%;
         }
         .action-btn-link { display: block; min-width: 0; text-decoration: none; }
         .characters-page-root .action-btns .retake-test-btn,
         .characters-page-root .action-btns .talk-to-counsellor-btn {
-          width: 100%;
+          min-width: 180px;
           white-space: normal !important;
           height: auto !important;
           min-height: 48px !important;
@@ -254,8 +396,23 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
           padding-top: 12px !important;
           padding-bottom: 12px !important;
         }
-        @media (max-width: 767px) {
-          .action-btns { grid-template-columns: 1fr; }
+        .characters-page-root .action-btns .talk-to-counsellor-btn {
+          background: #fff !important;
+          color: #0f2a2e !important;
+          box-shadow: inset 0 0 0 1px #fff !important;
+        }
+        .characters-page-root .action-btns .talk-to-counsellor-btn:hover {
+          background: #f3f6f6 !important;
+          color: #0f2a2e !important;
+        }
+        .characters-page-root .action-btns .retake-test-btn {
+          background: transparent !important;
+          color: #fff !important;
+          box-shadow: inset 0 0 0 1px #fff !important;
+        }
+        .characters-page-root .action-btns .retake-test-btn:hover {
+          background: #fff !important;
+          color: #0f2a2e !important;
         }
         .characters-loading { color: #9aa8ab; margin-top: 80px; font-size: 16px; }
         .characters-page-root .personality-title-2 {
@@ -266,7 +423,54 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
           margin-bottom: 20px;
           text-align: center;
         }
+        .pathway-course-suggested-note {
+          margin: 0 auto 14px;
+          max-width: 46rem;
+          text-align: center;
+          color: #b7c4c7;
+        }
         .pathway-course-list { margin-top: 8px; display: flex; flex-direction: column; gap: 14px; }
+        .pathway-course-locked {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+          border-radius: 16px;
+          overflow: hidden;
+        }
+        .pathway-course-locked-stack {
+          filter: blur(7px);
+          opacity: 0.55;
+          pointer-events: none;
+          user-select: none;
+        }
+        .pathway-course-locked-overlay {
+          position: absolute;
+          inset: 0;
+          z-index: 2;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 24px;
+          background: linear-gradient(
+            180deg,
+            rgba(13, 34, 39, 0.18) 0%,
+            rgba(13, 34, 39, 0.55) 45%,
+            rgba(13, 34, 39, 0.72) 100%
+          );
+          border: 0;
+          cursor: pointer;
+        }
+        .pathway-course-locked-title {
+          margin: 0;
+          max-width: 18rem;
+          text-align: center;
+          font-size: 22px;
+          font-weight: 700;
+          line-height: 1.3;
+          letter-spacing: -0.02em;
+          color: #fff;
+        }
         .pathway-course-row {
           display: grid;
           grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
@@ -454,7 +658,79 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
           }
         }
         @media (max-width: 767px) {
-          .result-character { font-size: 24px; }
+          .characters-page-root {
+            overflow-x: hidden;
+          }
+          .characters-page {
+            padding-top: 72px;
+            padding-bottom: 120px;
+          }
+          .result-character {
+            font-size: 24px;
+            margin-top: 28px;
+            line-height: 1.2;
+          }
+          .result-character-desc {
+            font-size: 14px;
+            margin-top: 8px;
+            padding: 0 4px;
+          }
+          .character-detail-panel {
+            margin-top: 28px;
+          }
+          .character-result-desc {
+            font-size: 14px;
+            line-height: 1.55;
+            margin-bottom: 4px;
+          }
+          .stats-row {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 22px;
+            padding: 0 2px;
+            box-sizing: border-box;
+          }
+          .character-result-div {
+            padding: 14px 8px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 84px;
+          }
+          .characters-page-root .character-result-div-ttl {
+            font-size: 15px;
+            line-height: 1.2;
+            word-break: break-word;
+          }
+          .characters-page-root .character-result-div-ttl-desc {
+            font-size: 11px;
+            line-height: 1.35;
+            margin-top: 8px;
+          }
+          .action-btns {
+            margin-top: 22px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+          }
+          .characters-page-root .action-btns .retake-test-btn,
+          .characters-page-root .action-btns .talk-to-counsellor-btn {
+            width: 100%;
+            min-width: 0;
+          }
+          .characters-page-root .personality-title-2 {
+            font-size: 18px;
+            margin-top: 40px;
+            margin-bottom: 14px;
+            padding: 0 8px;
+            line-height: 1.3;
+          }
+          .pathway-course-suggested-note {
+            font-size: 13px;
+            padding: 0 8px;
+          }
           .pathway-course-row { padding: 18px; }
           .pathway-course-row-programme { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
           .pathway-course-row-logo { width: 56px; height: 56px; border-radius: 10px; }
@@ -494,7 +770,7 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
               ) : null}
               {topThree.length > 0 ? (
                 <>
-                  <div className="character-cards-row">
+                  <div className="character-cards-row" ref={cardsRowRef}>
                     {DISPLAY_SLOTS.map((slot) => {
                       const card = topThree[slot.dataIndex];
                       if (!card) return null;
@@ -546,20 +822,13 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
                       <div className="action-btns">
                         <button
                           type="button"
-                          className="retake-test-btn save-profile-btn"
-                          onClick={openSignupModal}
-                        >
-                          {t("saveMyProfile")}
-                        </button>
-                        <button
-                          type="button"
                           className="talk-to-counsellor-btn"
                           onClick={() => setCounsellorOpen(true)}
                         >
                           {t("talkToCounsellor")}
                         </button>
                         <Link href="/personality" className="action-btn-link">
-                          <button type="button" className="talk-to-counsellor-btn">
+                          <button type="button" className="retake-test-btn">
                             {t("retakeTest")}
                           </button>
                         </Link>
@@ -569,17 +838,58 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
 
                   {active && (
                     <>
-                      <h2 className="personality-title-2">{t("fieldOfStudyChoice")}</h2>
+                      <h2 className="personality-title-2">
+                        {coursesSuggested
+                          ? t("fieldOfStudySuggested")
+                          : t("fieldOfStudyChoice")}
+                      </h2>
                       {coursesLoading ? (
                         <p className="result-character-desc">{t("loadingCourses")}</p>
                       ) : courses.length === 0 ? (
                         <p className="result-character-desc">{t("noRecCoursesForCharacter")}</p>
                       ) : (
-                        <div className="pathway-course-list">
-                          {courses.map((course) => (
-                            <PathwayCourseListRow key={course.id} course={course} t={t} />
-                          ))}
-                        </div>
+                        <>
+                          {coursesSuggested ? (
+                            <p className="result-character-desc pathway-course-suggested-note">
+                              {t("pathwayBudgetSuggestedNote")}
+                            </p>
+                          ) : null}
+                          <div className="pathway-course-list">
+                            {(member ? courses : courses.slice(0, 1)).map((course) => (
+                              <PathwayCourseListRow
+                                key={course.id}
+                                course={course}
+                                prefs={prefs}
+                                requireSignup={!member}
+                                t={t}
+                              />
+                            ))}
+                            {!member && courses.length > 1 ? (
+                              <div className="pathway-course-locked">
+                                <div className="pathway-course-locked-stack" aria-hidden>
+                                  {courses.slice(1, 4).map((course) => (
+                                    <PathwayCourseListRow
+                                      key={`locked-${course.id}`}
+                                      course={course}
+                                      prefs={prefs}
+                                      requireSignup
+                                      t={t}
+                                    />
+                                  ))}
+                                </div>
+                                <button
+                                  type="button"
+                                  className="pathway-course-locked-overlay"
+                                  onClick={openSignupModal}
+                                >
+                                  <p className="pathway-course-locked-title">
+                                    {t("signUpToAccessAllCourses")}
+                                  </p>
+                                </button>
+                              </div>
+                            ) : null}
+                          </div>
+                        </>
                       )}
                     </>
                   )}
@@ -614,26 +924,81 @@ function EmptyState({ t }: { t: (key: string) => string }) {
   );
 }
 
-function pathwayMaxPtptn(course: RecommendedCourseRow) {
+function pathwayPtptnDisplay(course: RecommendedCourseRow, prefs: PathwayMatchInput | null) {
   const mode = ptptnStudyMode(course.ptptn.title, course.duration);
   const preview = ptptnCourseFeePreview(course.ptptn, mode);
-  if (preview.status === "fullTime") return preview.annual[0];
-  if (preview.status === "ceiling" && "amount" in preview) return preview.amount;
-  return null;
+  const maximum = preview.status === "fullTime"
+    ? preview.annual[0]
+    : preview.status === "ceiling" && "amount" in preview
+      ? preview.amount
+      : null;
+  if (maximum == null) return null;
+
+  const loanLabel = "pathwayPtptnAnnualLoan" as const;
+  if (!prefs) {
+    return { labelKey: loanLabel, amount: maximum };
+  }
+
+  const tier = ptptnIncomeTier(prefs.income);
+  const malaysian = prefs.malaysian === 1 ? true : prefs.malaysian === 2 ? false : undefined;
+  const entry = ptptnEntryCheck(course.ptptn.level, prefs.ptptn);
+  const estimate = estimatePtptn({
+    course: course.ptptn,
+    mode,
+    verifiedRate: "",
+    age: prefs.ptptn?.age,
+    malaysian,
+    incomeAtMost8000: tier === 0 || tier === 1 ? true : tier === 2 ? false : undefined,
+    str: tier === 0 ? true : tier != null ? false : undefined,
+    localStudy: true,
+    priorLoan: "unknown",
+  });
+
+  if (entry?.met === false || estimate.blockers.length > 0) {
+    return { labelKey: "ptptnNotEligible" as const, amount: null };
+  }
+  if (estimate.annual != null) {
+    return { labelKey: loanLabel, amount: estimate.annual };
+  }
+  if (estimate.possibleAnnual) {
+    return {
+      labelKey: loanLabel,
+      amount: estimate.possibleAnnual[0],
+      amountMax: estimate.possibleAnnual[1],
+    };
+  }
+  return { labelKey: loanLabel, amount: maximum };
 }
 
 function PathwayCourseListRow({
   course,
+  prefs,
+  requireSignup,
   t,
 }: {
   course: RecommendedCourseRow;
+  prefs: PathwayMatchInput | null;
+  requireSignup?: boolean;
   t: (key: string, fallback?: string) => string;
 }) {
   const discount = Math.max(0, course.scholarshipDiscount || 0);
   const gross = course.grossTotal > 0 ? course.grossTotal : course.amount;
   const net = course.netTotal > 0 || discount > 0 ? course.netTotal : gross;
-  const maxPtptn = pathwayMaxPtptn(course);
-  const showLines = course.amount > 0 || (course.fees?.length ?? 0) > 0 || discount > 0;
+  const ptptn = pathwayPtptnDisplay(course, prefs);
+  const hasFeeLines = course.amount > 0 || (course.fees?.length ?? 0) > 0 || discount > 0;
+  const feeUnavailable = !hasFeeLines && (!course.ttl_fees || course.ttl_fees === "—");
+  const applyHref = `/course-application/${course.url_code}`;
+
+  function onApplyClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (!requireSignup) return;
+    event.preventDefault();
+    setPathwayPendingAuth({
+      save: true,
+      redirect: applyHref,
+      preferredCourseId: course.id,
+    });
+    openSignupModal();
+  }
 
   return (
     <article className="pathway-course-row">
@@ -659,58 +1024,72 @@ function PathwayCourseListRow({
           </div>
         </div>
         <div className="pathway-course-row-actions">
-          <Link href={`/course-application/${course.url_code}`} className="pathway-course-apply">
+          <Link href={applyHref} className="pathway-course-apply" onClick={onApplyClick}>
             {t("apply")}
           </Link>
         </div>
       </div>
       <div className="pathway-course-row-fee">
         <p className="pathway-course-row-fee-heading">{t("courseFeesAndFunding")}</p>
-        {showLines ? (
-          <dl className="pathway-course-fees">
-            {course.amount > 0 && (
-              <div>
-                <dt>{t("courseFeeLabel")}</dt>
-                <dd>{formatMoney(course.amount)}</dd>
-              </div>
-            )}
-            {(course.fees ?? []).map((fee) => (
-              <div key={`${fee.name}-${fee.amount}`}>
-                <dt>{translateCourseFeeLabel(fee.name, t)}</dt>
-                <dd>{formatMoney(fee.amount)}</dd>
-              </div>
-            ))}
-            {discount > 0 && (
-              <div className="pathway-course-fee-saving">
-                <dt>{t("courseScholarshipUpTo")}</dt>
-                <dd>−{formatMoney(discount)}</dd>
-              </div>
-            )}
-            {gross > 0 && (
-              <div className={`pathway-course-fee-total${discount > 0 ? " is-discounted" : ""}`}>
-                <dt>{t("courseEstimatedNet")}</dt>
-                <dd>
-                  {discount > 0 && <span className="pathway-course-fee-original">{formatMoney(gross)}</span>}
-                  <span className="pathway-course-fee-net">{formatMoney(net)}</span>
-                </dd>
-              </div>
-            )}
-            {maxPtptn != null && (
-              <div className="pathway-course-ptptn">
-                <dt>{t("ptptnFeeGuestMaximum")}</dt>
-                <dd>
-                  {formatMoney(maxPtptn)}
-                  <span className="pathway-course-ptptn-unit">{t("ptptnPerYear")}</span>
-                </dd>
-              </div>
-            )}
-          </dl>
-        ) : (
-          <>
-            <div className="pathway-course-row-price">{course.ttl_fees}</div>
-            <div className="pathway-course-row-price-label">{t("totalFeeLabel")}</div>
-          </>
-        )}
+        <dl className="pathway-course-fees">
+          {hasFeeLines ? (
+            <>
+              {course.amount > 0 && (
+                <div>
+                  <dt>{t("courseFeeLabel")}</dt>
+                  <dd>{formatMoney(course.amount)}</dd>
+                </div>
+              )}
+              {(course.fees ?? []).map((fee) => (
+                <div key={`${fee.name}-${fee.amount}`}>
+                  <dt>{translateCourseFeeLabel(fee.name, t)}</dt>
+                  <dd>{formatMoney(fee.amount)}</dd>
+                </div>
+              ))}
+              {discount > 0 && (
+                <div className="pathway-course-fee-saving">
+                  <dt>
+                    {course.scholarshipEligible
+                      ? t("courseScholarshipDiscount")
+                      : t("courseScholarshipUpTo")}
+                  </dt>
+                  <dd>−{formatMoney(discount)}</dd>
+                </div>
+              )}
+              {gross > 0 && (
+                <div className={`pathway-course-fee-total${discount > 0 ? " is-discounted" : ""}`}>
+                  <dt>{t("courseEstimatedNet")}</dt>
+                  <dd>
+                    {discount > 0 && <span className="pathway-course-fee-original">{formatMoney(gross)}</span>}
+                    <span className="pathway-course-fee-net">{formatMoney(net)}</span>
+                  </dd>
+                </div>
+              )}
+            </>
+          ) : feeUnavailable ? (
+            <div>
+              <dt>{t("pathwayCourseFeesUnavailable")}</dt>
+              <dd>—</dd>
+            </div>
+          ) : (
+            <div>
+              <dt>{t("totalFeeLabel")}</dt>
+              <dd>{course.ttl_fees}</dd>
+            </div>
+          )}
+          {ptptn && (
+            <div className="pathway-course-ptptn">
+              <dt>{t(ptptn.labelKey)}</dt>
+              <dd>
+                {ptptn.amount == null
+                  ? "—"
+                  : ptptn.amountMax != null
+                    ? `${formatMoney(ptptn.amount)} - ${formatMoney(ptptn.amountMax)}`
+                    : formatMoney(ptptn.amount)}
+              </dd>
+            </div>
+          )}
+        </dl>
       </div>
     </article>
   );

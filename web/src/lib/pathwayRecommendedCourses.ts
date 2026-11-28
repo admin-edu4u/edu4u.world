@@ -4,11 +4,17 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized, type CmsI18n } from "@/lib/i18n/cms";
 import { formatMoney } from "@/lib/money";
 import { ptptnInstitution, type PtptnCourse } from "@/lib/pathwayPtptn";
-import { catalogueMetadata } from "@/lib/programmeCatalogue";
+import { catalogueFeeSummary, catalogueMetadata } from "@/lib/programmeCatalogue";
 import {
   selectEligiblePathwayCourses,
   type PathwayCourseFilters,
 } from "@/lib/pathwayCourseEligibility";
+import {
+  gradeIdFromCgpa,
+  resolveScholarshipAward,
+  type ScholarshipAwardProfile,
+  type ScholarshipDiscountTier,
+} from "@/lib/scholarshipAward";
 
 export type { PathwayCourseFilters } from "@/lib/pathwayCourseEligibility";
 export { budgetMax, selectEligiblePathwayCourses } from "@/lib/pathwayCourseEligibility";
@@ -47,10 +53,19 @@ export type RecommendedCourseRow = {
   amount: number;
   fees: RecommendedCourseFee[];
   scholarshipDiscount: number;
+  /** True when the discount is grade-matched; false/undefined means published max / up to. */
+  scholarshipEligible?: boolean;
   grossTotal: number;
   netTotal: number;
   uni_id: number;
   ptptn: PtptnCourse;
+  /** Closest Pathway360 fit shown because nothing was within budget. */
+  suggested?: boolean;
+};
+
+export type PathwayRecommendedCoursesResult = {
+  list: RecommendedCourseRow[];
+  suggested: boolean;
 };
 
 type CourseRecord = {
@@ -76,25 +91,6 @@ function matchesScholarshipScope(value: unknown, id: unknown) {
   return ids.length === 0 || ids.includes(String(id));
 }
 
-function scholarshipAwardValue(
-  tuition: number,
-  discount: {
-    sd_percentage: number | null;
-    sd_amt: number | null;
-    sd_is_amt: number | null;
-    sd_is_manual: number | null;
-  },
-) {
-  if (Number(discount.sd_is_manual)) return 0;
-  const value = Number(discount.sd_is_amt)
-    ? Number(discount.sd_amt)
-    : tuition > 0
-      ? tuition * Math.min(100, Number(discount.sd_percentage) || 0) / 100
-      : 0;
-  if (!Number.isFinite(value) || value <= 0) return 0;
-  return tuition > 0 ? Math.min(tuition, Math.round(value * 100) / 100) : Math.round(value * 100) / 100;
-}
-
 function formatDuration(months: number): string {
   const years = months / 12;
   if (years === Math.floor(years)) {
@@ -115,10 +111,12 @@ async function subCatIdsForCharacter(
   supabase: SupabaseClient,
   characterId: number,
 ): Promise<number[]> {
+  // sc_character is stored as a scalar id in practice; also accept text equality.
   const { data } = await supabase
     .from("sub_cats")
     .select("sc_id, sc_character")
-    .eq("sc_status", 1);
+    .eq("sc_status", 1)
+    .or(`sc_character.eq.${characterId},sc_character.eq.${String(characterId)}`);
 
   const ids: number[] = [];
   for (const row of data ?? []) {
@@ -137,11 +135,91 @@ function nameSearchToken(name: string): string | null {
   return cleaned.slice(0, 80);
 }
 
+function computeFunding(
+  course: {
+    id: number;
+    amount: number;
+    uni_id: number;
+  },
+  meta: {
+    level: number;
+    mainCat: number | null;
+    subCat: number | null;
+    catalogue: ReturnType<typeof catalogueMetadata>;
+  } | undefined,
+  feeItems: Record<number, RecommendedCourseFee[]>,
+  scholarshipsByUni: Record<
+    number,
+    { s_id: number; s_level_id: string | null; s_study_field: string | null }[]
+  >,
+  discountsByScholarship: Record<number, ScholarshipDiscountTier[]>,
+  awardProfile: ScholarshipAwardProfile | null,
+) {
+  const mainAmount = course.amount;
+  const extras = (feeItems[course.id] || []).filter(
+    (fee) => fee.amount > 0 && !(mainAmount > 0 && fee.amount === mainAmount),
+  );
+  const extrasTotal = extras.reduce((sum, fee) => sum + fee.amount, 0);
+  const programme = meta?.catalogue;
+  const tuition = programme?.amount("tuition") ?? mainAmount;
+  const discounts: ScholarshipDiscountTier[] = [];
+  for (const scholarship of scholarshipsByUni[course.uni_id] || []) {
+    if (!matchesScholarshipScope(scholarship.s_level_id, meta?.level)) continue;
+    if (
+      !matchesScholarshipScope(scholarship.s_study_field, meta?.subCat) &&
+      !matchesScholarshipScope(scholarship.s_study_field, meta?.mainCat)
+    ) continue;
+    discounts.push(...(discountsByScholarship[scholarship.s_id] || []));
+  }
+  const grossTotal = mainAmount > 0 ? mainAmount + extrasTotal : 0;
+  // Pathway360 always uses personalised eligibility (post-quiz).
+  const award = resolveScholarshipAward(tuition, discounts, {
+    mode: "eligible",
+    profile: awardProfile,
+    grossTotal,
+  });
+  const quote = catalogueFeeSummary(programme ?? null, mainAmount);
+  return {
+    fees: extras,
+    scholarshipDiscount: award.scholarshipDiscount,
+    scholarshipEligible: award.eligible,
+    grossTotal,
+    netTotal: award.netTotal,
+    ttl_fees: grossTotal > 0
+      ? formatMoney(award.netTotal)
+      : mainAmount > 0
+        ? formatMoney(mainAmount)
+        : quote.value,
+  };
+}
+
+async function resolveAwardProfile(
+  supabase: SupabaseClient,
+  profile: ScholarshipAwardProfile | null | undefined,
+): Promise<ScholarshipAwardProfile | null> {
+  if (!profile) return null;
+  const next: ScholarshipAwardProfile = {
+    levelId: profile.levelId,
+    gradeIds: [...(profile.gradeIds || [])],
+    cgpa: profile.cgpa,
+  };
+  if ((!next.gradeIds || next.gradeIds.length === 0) && next.cgpa != null && next.levelId) {
+    const { data } = await supabase
+      .from("subject_grades")
+      .select("sg_id,sg_grade")
+      .eq("sg_s_id", next.levelId)
+      .eq("sg_status", 1);
+    const mapped = gradeIdFromCgpa(next.cgpa, data || []);
+    if (mapped) next.gradeIds = [mapped];
+  }
+  return next;
+}
+
 export async function fetchPathwayRecommendedCourses(
   supabase: SupabaseClient,
   filters: PathwayCourseFilters,
   locale: Locale,
-): Promise<RecommendedCourseRow[]> {
+): Promise<PathwayRecommendedCoursesResult> {
   const subCatIds = await subCatIdsForCharacter(supabase, filters.characterId);
   const courseMap = new Map<number, CourseRecord>();
 
@@ -173,7 +251,7 @@ export async function fetchPathwayRecommendedCourses(
   }
 
   const courses = [...courseMap.values()];
-  if (!courses.length) return [];
+  if (!courses.length) return { list: [], suggested: false };
 
   const uniIds = [...new Set(courses.map((c) => c.c_uni).filter(Boolean))];
   const { data: unis } = await supabase
@@ -183,7 +261,16 @@ export async function fetchPathwayRecommendedCourses(
     .in("u_id", uniIds);
 
   const uniMap = new Map((unis ?? []).map((u) => [u.u_id, u]));
-  const candidates = [];
+  const draftCandidates: Array<{
+    row: RecommendedCourseRow;
+    level: number;
+    malaysianFlag: number;
+    state: number;
+    country: number;
+    institution: ReturnType<typeof ptptnInstitution>;
+    listedAmount: number;
+    intakeMonths: string[];
+  }> = [];
   const fundingMeta = new Map<
     number,
     {
@@ -200,14 +287,34 @@ export async function fetchPathwayRecommendedCourses(
 
     const institution = ptptnInstitution(uni.u_type, catalogueMetadata(uni.i18n)?.key);
     const intakeMonths = formatIntake(c.c_intake || "");
-    const amount = c.c_amount || 0;
+    const catalogue = catalogueMetadata(c.i18n);
+    const listedAmount = c.c_amount || 0;
+    const catalogueTuition = catalogue?.amount("tuition")
+      ?? (catalogue?.text("feeKind") === "annual" ? catalogue.amount("annualTuition") : null)
+      ?? (catalogue?.text("feeKind") === "partial" ? catalogue.amount("feePartial") : null)
+      ?? null;
+    const amount = listedAmount > 0 ? listedAmount : catalogueTuition || 0;
+    // Skip fee stubs so Pathway never recommends RM0 courses.
+    if (!(amount > 0)) continue;
+    const catalogueDuration = catalogue?.text("duration")?.trim() || "";
+    const duration = catalogueDuration && !/^not confirmed$/i.test(catalogueDuration)
+      ? catalogueDuration
+      : c.c_duration && c.c_duration > 0
+        ? formatDuration(c.c_duration)
+        : "—";
+    const months = c.c_duration && c.c_duration > 0
+      ? c.c_duration
+      : (() => {
+          const match = catalogueDuration.match(/(\d+(?:\.\d+)?)\s*years?/i);
+          return match ? Math.round(Number(match[1]) * 12) : 0;
+        })();
     const row: RecommendedCourseRow = {
       id: c.c_id,
       url_code: c.c_url_code || String(c.c_id),
       name: getLocalized(c, "c_name", locale) || c.c_name,
       uni_name: getLocalized(uni, "u_name", locale) || uni.u_name,
       uni_logo: uni.u_logo ? `${CDN}/images/university/logo/${uni.u_logo}` : "",
-      duration: formatDuration(c.c_duration || 0),
+      duration,
       intake: intakeMonths.join(" "),
       intakeMonths,
       ttl_fees: formatMoney(amount),
@@ -223,36 +330,37 @@ export async function fetchPathwayRecommendedCourses(
         institution,
         institutionName: uni.u_name,
         domestic: uni.u_country > 0 ? uni.u_country === 129 : null,
-        months: c.c_duration || 0,
+        months,
       },
     };
     fundingMeta.set(c.c_id, {
       level: c.c_level,
       mainCat: c.c_main_cat,
       subCat: c.c_sub_cat,
-      catalogue: catalogueMetadata(c.i18n),
+      catalogue,
     });
-    candidates.push({
-      ...row,
+    draftCandidates.push({
+      row,
       level: c.c_level,
       malaysianFlag: c.c_is_malaysian,
       state: uni.u_state || 0,
       country: uni.u_country || 0,
       institution,
+      listedAmount: amount,
+      intakeMonths,
     });
   }
 
-  const eligible = selectEligiblePathwayCourses(candidates, filters);
-  if (!eligible.length) return [];
+  if (!draftCandidates.length) return { list: [], suggested: false };
 
-  const eligibleIds = eligible.map((course) => course.id);
-  const eligibleUniIds = [...new Set(eligible.map((course) => course.uni_id))];
+  const allIds = draftCandidates.map((item) => item.row.id);
+  const allUniIds = [...new Set(draftCandidates.map((item) => item.row.uni_id))];
   const feeItems: Record<number, RecommendedCourseFee[]> = {};
   const { data: courseFees } = await supabase
     .from("course_fees")
     .select("cf_c_id,cf_name,cf_amount")
     .eq("cf_status", 1)
-    .in("cf_c_id", eligibleIds);
+    .in("cf_c_id", allIds);
   for (const fee of courseFees ?? []) {
     (feeItems[fee.cf_c_id] ||= []).push({
       name: fee.cf_name,
@@ -264,16 +372,13 @@ export async function fetchPathwayRecommendedCourses(
     number,
     { s_id: number; s_level_id: string | null; s_study_field: string | null }[]
   > = {};
-  const discountsByScholarship: Record<
-    number,
-    { sd_percentage: number | null; sd_amt: number | null; sd_is_amt: number | null; sd_is_manual: number | null }[]
-  > = {};
-  if (eligibleUniIds.length) {
+  const discountsByScholarship: Record<number, ScholarshipDiscountTier[]> = {};
+  if (allUniIds.length) {
     const { data: scholarships } = await supabase
       .from("scholarships")
       .select("s_id,s_uni_id,s_level_id,s_study_field")
       .eq("s_status", 1)
-      .in("s_uni_id", eligibleUniIds);
+      .in("s_uni_id", allUniIds);
     for (const scholarship of scholarships ?? []) {
       (scholarshipsByUni[scholarship.s_uni_id] ||= []).push(scholarship);
     }
@@ -281,7 +386,7 @@ export async function fetchPathwayRecommendedCourses(
     if (scholarshipIds.length) {
       const { data: discounts } = await supabase
         .from("scholarship_discount")
-        .select("sd_s_id,sd_percentage,sd_amt,sd_is_amt,sd_is_manual")
+        .select("sd_s_id,sd_level_id,sd_count,sd_grade,sd_is_above,sd_percentage,sd_amt,sd_is_amt,sd_is_manual,sd_desc")
         .eq("sd_status", 1)
         .in("sd_s_id", scholarshipIds);
       for (const discount of discounts ?? []) {
@@ -290,42 +395,48 @@ export async function fetchPathwayRecommendedCourses(
     }
   }
 
-  return eligible.map((course) => {
-    const meta = fundingMeta.get(course.id);
-    const mainAmount = course.amount;
-    const extras = (feeItems[course.id] || []).filter(
-      (fee) => fee.amount > 0 && !(mainAmount > 0 && fee.amount === mainAmount),
+  const awardProfile = await resolveAwardProfile(supabase, filters.awardProfile);
+  const listedAmountById = new Map(
+    draftCandidates.map((item) => [item.row.id, item.listedAmount] as const),
+  );
+
+  // Budget uses net fee after scholarships / catalogue discounts.
+  const candidates = draftCandidates.map((item) => {
+    const funding = computeFunding(
+      item.row,
+      fundingMeta.get(item.row.id),
+      feeItems,
+      scholarshipsByUni,
+      discountsByScholarship,
+      awardProfile,
     );
-    const extrasTotal = extras.reduce((sum, fee) => sum + fee.amount, 0);
-    const programme = meta?.catalogue;
-    const tuition = programme?.amount("tuition") ?? mainAmount;
-    let scholarshipUpTo = 0;
-    const conditionalNet = programme?.amount("conditionalNet");
-    if (conditionalNet != null && tuition > conditionalNet) {
-      scholarshipUpTo = Math.max(scholarshipUpTo, tuition - conditionalNet);
-    }
-    for (const scholarship of scholarshipsByUni[course.uni_id] || []) {
-      if (!matchesScholarshipScope(scholarship.s_level_id, meta?.level)) continue;
-      if (
-        !matchesScholarshipScope(scholarship.s_study_field, meta?.subCat) &&
-        !matchesScholarshipScope(scholarship.s_study_field, meta?.mainCat)
-      ) continue;
-      for (const discount of discountsByScholarship[scholarship.s_id] || []) {
-        scholarshipUpTo = Math.max(scholarshipUpTo, scholarshipAwardValue(tuition, discount));
-      }
-    }
-    const grossTotal = mainAmount > 0 ? mainAmount + extrasTotal : 0;
-    const scholarshipDiscount = Math.min(scholarshipUpTo, grossTotal);
-    const netTotal = Math.max(0, grossTotal - scholarshipDiscount);
+    const funded: RecommendedCourseRow = {
+      ...item.row,
+      ...funding,
+    };
     return {
-      ...course,
-      fees: extras,
-      scholarshipDiscount,
-      grossTotal,
-      netTotal,
-      ttl_fees: formatMoney(grossTotal > 0 ? netTotal : mainAmount),
+      ...funded,
+      // Eligibility / ranking amount is net after discounts (RM0 after a full award still fits budget).
+      amount: funding.grossTotal > 0 ? funding.netTotal : item.listedAmount,
+      level: item.level,
+      malaysianFlag: item.malaysianFlag,
+      state: item.state,
+      country: item.country,
+      institution: item.institution,
+      intakeMonths: item.intakeMonths,
     };
   });
+
+  const selection = selectEligiblePathwayCourses(candidates, filters);
+  if (!selection.rows.length) return { list: [], suggested: false };
+
+  const list = selection.rows.map((course) => ({
+    ...course,
+    amount: listedAmountById.get(course.id) ?? course.amount,
+    suggested: selection.suggested || undefined,
+  }));
+
+  return { list, suggested: selection.suggested };
 }
 
 export function countUniversities(courses: RecommendedCourseRow[]): number {

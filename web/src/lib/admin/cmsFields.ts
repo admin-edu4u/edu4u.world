@@ -16,7 +16,7 @@ export const CMS_I18N_FIELDS = {
   subCat: ["sc_name"] as const,
   blog: ["b_title", "b_content"] as const,
   blogCat: ["bc_name"] as const,
-  character: ["c_name", "c_major", "c_desc"] as const,
+  character: ["c_name", "c_desc"] as const,
   scholarship: [
     "s_title",
     "s_c_name",
@@ -33,8 +33,6 @@ export const CMS_I18N_FIELDS = {
     "s_criteria",
     "s_details",
     "s_application",
-    "s_highlights",
-    "s_award",
   ] as const,
   school: ["s_name"] as const,
   personality: ["p_name"] as const,

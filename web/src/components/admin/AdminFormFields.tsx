@@ -68,6 +68,7 @@ export function AdminStatusSelect({
         placeholder="Select status..."
         options={[
           { value: String(STATUS.ACTIVE), label: "Active" },
+          { value: String(STATUS.DRAFT), label: "Draft" },
           { value: String(STATUS.INACTIVE), label: "Inactive" },
           { value: String(STATUS.ARCHIVED), label: "Archived" },
         ]}

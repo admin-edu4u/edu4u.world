@@ -13,6 +13,20 @@ import "./scholarship-detail.css";
 
 type Params = { url: string };
 
+/** Import script marker for max award caps. Not a real course/grade tier. */
+const IMPORT_AWARD_MAX_DESC = "workbook-award-max";
+
+function isImportAwardMaxRow(discount: { sd_desc?: string | null }) {
+  return String(discount.sd_desc || "").trim() === IMPORT_AWARD_MAX_DESC;
+}
+
+function displayDiscountDesc(desc: string | null | undefined) {
+  const value = String(desc || "").trim();
+  if (value.startsWith("workbook-tier|")) return value.slice("workbook-tier|".length);
+  if (value.startsWith("workbook-tier:")) return value.slice("workbook-tier:".length);
+  return value;
+}
+
 function hasContent(html: unknown): boolean {
   return typeof html === "string" && Boolean(
     html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/[\s—–-]/g, ""),
@@ -132,7 +146,9 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
 
   const logo = scholarship.s_is_corporate
     ? scholarship.s_c_logo
-      ? `${CDN}/images/corporate/${scholarship.s_c_logo}`
+      ? scholarship.s_c_logo.includes("/")
+        ? `${CDN}/images/${scholarship.s_c_logo}`
+        : `${CDN}/images/scholarships/${scholarship.s_c_logo}`
       : null
     : uni?.u_logo
       ? `${CDN}/images/university/logo/${uni.u_logo}`
@@ -194,15 +210,20 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
     {
       key: "details",
       html: cleanDetails,
-      label: importedAward ? t("scholarshipDetailedEligibility") : t("details"),
+      label: importedAward ? t("requirements") : t("details"),
     },
   ].filter((section) => hasContent(section.html));
 
   const criteriaGroups = qualificationGroups(scholarship.s_criteria || "");
+  // Show only real course/grade tiers. workbook-award-max rows are import
+  // summary caps used for "up to" amounts, not table rows.
   const detailedDiscounts = (discounts || []).filter((discount) =>
-    hasContent(discount.sd_desc)
-    || (hasContent(String(discount.sd_grade ?? "")) && String(discount.sd_grade).trim() !== "0")
-    || Number(discount.sd_count) > 0,
+    !isImportAwardMaxRow(discount)
+    && (
+      hasContent(discount.sd_desc)
+      || (hasContent(String(discount.sd_grade ?? "")) && String(discount.sd_grade).trim() !== "0")
+      || Number(discount.sd_count) > 0
+    ),
   );
 
   const universityUrl = uni ? `/university/${uni.u_url_code || uni.u_id}` : undefined;
@@ -268,7 +289,7 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
         <div className="scholarship-detail-grid">
           <section className="scholarship-sheet" id="scholarship-eligibility" aria-labelledby="scholarship-eligibility-heading">
             <h2 id="scholarship-eligibility-heading">
-              {sections[0]?.label || t("scholarshipDetailedEligibility")}
+              {sections[0]?.label || t("requirements")}
             </h2>
             {sections.length > 0 ? (
               sections[0].key === "criteria" && criteriaGroups ? (
@@ -386,7 +407,7 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
                     <tbody>
                       {detailedDiscounts.map((discount) => (
                         <tr key={discount.sd_id}>
-                          <td>{discount.sd_desc || "—"}</td>
+                          <td>{displayDiscountDesc(discount.sd_desc) || "—"}</td>
                           <td>
                             {discount.sd_is_above ? "≥ " : ""}
                             {discount.sd_grade}

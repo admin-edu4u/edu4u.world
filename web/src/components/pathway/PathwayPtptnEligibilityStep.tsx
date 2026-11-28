@@ -73,16 +73,20 @@ export function PathwayPtptnEligibilityStep({
   const entry = courseLevel != null ? ptptnEntryCheck(courseLevel, profile) : null;
   const entryBlocked = entry?.met === false;
   const loanBlocked = personalBlocked || entryBlocked;
-  const tierLabel = tier === 1
-    ? t("ptptnFeeTier75")
-    : tier === 2
-      ? t("ptptnFeeTier50")
-      : t("ptptnMoreDetails");
-  const tierShort = tier === 1
-    ? t("pathwayPtptnTier75Short")
-    : tier === 2
-      ? t("pathwayPtptnTier50Short")
-      : t("ptptnUnknown");
+  const tierLabel = tier === 0
+    ? t("pathwayPtptnLoanTierMax")
+    : tier === 1
+      ? t("ptptnFeeTier75")
+      : tier === 2
+        ? t("ptptnFeeTier50")
+        : t("ptptnMoreDetails");
+  const tierShort = tier === 0
+    ? t("pathwayPtptnTierMaxShort")
+    : tier === 1
+      ? t("pathwayPtptnTier75Short")
+      : tier === 2
+        ? t("pathwayPtptnTier50Short")
+        : t("ptptnUnknown");
 
   const entryDetail = entry == null
     ? null

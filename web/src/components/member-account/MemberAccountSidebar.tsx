@@ -2,18 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  IdentificationCard,
+  Student,
+  UserCircle,
+} from "@phosphor-icons/react/dist/ssr";
 import { useT } from "@/components/LocaleProvider";
 import {
   ACCOUNT_ROUTES,
   type AccountSection,
 } from "@/lib/member/accountSections";
+
 const NAV_ITEMS: {
   section: AccountSection;
   labelKey: "myAccount" | "studentProfile" | "myDocument";
+  Icon: typeof UserCircle;
 }[] = [
-  { section: "account", labelKey: "myAccount" },
-  { section: "student-profile", labelKey: "studentProfile" },
-  { section: "documents", labelKey: "myDocument" },
+  { section: "account", labelKey: "myAccount", Icon: UserCircle },
+  { section: "student-profile", labelKey: "studentProfile", Icon: Student },
+  { section: "documents", labelKey: "myDocument", Icon: IdentificationCard },
 ];
 
 type Props = {
@@ -36,6 +43,7 @@ export function MemberAccountSidebar({
         {NAV_ITEMS.map((item) => {
           const href = ACCOUNT_ROUTES[item.section];
           const isActive = active === item.section || pathname === href;
+          const { Icon } = item;
           return (
             <Link
               key={item.section}
@@ -43,7 +51,11 @@ export function MemberAccountSidebar({
               scroll={false}
               className={`edu-profile-nav-item${isActive ? " active" : ""}`}
               onClick={onNavigate}
+              aria-current={isActive ? "page" : undefined}
             >
+              <span className="edu-profile-nav-icon" aria-hidden>
+                <Icon size={18} weight={isActive ? "fill" : "regular"} />
+              </span>
               <span className="edu-profile-nav-label">{t(item.labelKey)}</span>
             </Link>
           );
@@ -53,7 +65,13 @@ export function MemberAccountSidebar({
   );
 }
 
-export function MemberAccountMobileNav({ active, onNavigate }: { active: AccountSection; onNavigate?: () => void }) {
+export function MemberAccountMobileNav({
+  active,
+  onNavigate,
+}: {
+  active: AccountSection;
+  onNavigate?: () => void;
+}) {
   const t = useT();
   return (
     <nav className="edu-member-account-mobile-nav" aria-label={t("account")}>
@@ -67,6 +85,7 @@ export function MemberAccountMobileNav({ active, onNavigate }: { active: Account
             scroll={false}
             className={`edu-member-account-mobile-tab${isActive ? " active" : ""}`}
             onClick={onNavigate}
+            aria-current={isActive ? "page" : undefined}
           >
             {t(item.labelKey)}
           </Link>

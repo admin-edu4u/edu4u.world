@@ -1,4 +1,4 @@
-/** Display currency as RMX,XXX.XX (always 2 decimals, comma thousands). */
+/** Display currency as RMX,XXX.XX (always 2 decimals, comma thousands). Zero is shown as RM0.00. */
 export function formatMoney(value: number | string | null | undefined): string {
   if (value == null || value === "") return "—";
   const raw =
@@ -16,10 +16,15 @@ export function formatMoneyRange(
   min: number | string | null | undefined,
   max: number | string | null | undefined,
 ): string {
-  const hasMin = min != null && min !== "" && Number.isFinite(Number(String(min).replace(/[^0-9.-]/g, "")));
-  const hasMax = max != null && max !== "" && Number.isFinite(Number(String(max).replace(/[^0-9.-]/g, "")));
-  if (!hasMin && !hasMax) return "—";
-  if (!hasMin) return formatMoney(max);
-  if (!hasMax) return formatMoney(min);
-  return `${formatMoney(min)} - ${formatMoney(max)}`;
+  const parse = (v: number | string | null | undefined) => {
+    if (v == null || v === "") return null;
+    const n = typeof v === "number" ? v : Number(String(v).replace(/[^0-9.-]/g, ""));
+    return Number.isFinite(n) && n !== 0 ? n : null;
+  };
+  const minN = parse(min);
+  const maxN = parse(max);
+  if (minN == null && maxN == null) return "—";
+  if (minN == null) return formatMoney(maxN);
+  if (maxN == null) return formatMoney(minN);
+  return `${formatMoney(minN)} - ${formatMoney(maxN)}`;
 }

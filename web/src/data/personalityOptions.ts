@@ -1,5 +1,7 @@
 /** Personality chips from original `personalities` table (p_type 1 = describe, 2 = interest). */
-export const DESCRIBE_OPTIONS = [
+export type PersonalityOption = { id: number; name: string };
+
+export const DESCRIBE_OPTIONS: PersonalityOption[] = [
   { id: 1, name: "Friendly" },
   { id: 2, name: "Circumspect" },
   { id: 3, name: "Careful" },
@@ -40,9 +42,9 @@ export const DESCRIBE_OPTIONS = [
   { id: 38, name: "Analyser" },
   { id: 39, name: "Clear preference" },
   { id: 40, name: "Punctual" },
-] as const;
+];
 
-export const INTEREST_OPTIONS = [
+export const INTEREST_OPTIONS: PersonalityOption[] = [
   { id: 67, name: "Sports" },
   { id: 68, name: "Outdoor activities" },
   { id: 69, name: "Traveling" },
@@ -83,7 +85,7 @@ export const INTEREST_OPTIONS = [
   { id: 104, name: "Astrology and horoscopes" },
   { id: 105, name: "Food and restaurant exploration" },
   { id: 106, name: "Cultural events and festivals" },
-] as const;
+];
 
 export const PATHWAY_STEPS = [
   "Account",

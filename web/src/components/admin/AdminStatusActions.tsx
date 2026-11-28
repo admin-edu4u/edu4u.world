@@ -41,7 +41,7 @@ export function AdminStatusActions({
           />
         </>
       ) : null}
-      {value === STATUS.INACTIVE ? (
+      {value === STATUS.DRAFT || value === STATUS.INACTIVE ? (
         <>
           <DeleteButton
             action={onActivate}
@@ -62,7 +62,10 @@ export function AdminStatusActions({
           confirmText="Restore this record to active?"
         />
       ) : null}
-      {value !== STATUS.ACTIVE && value !== STATUS.INACTIVE && value !== STATUS.ARCHIVED ? (
+      {value !== STATUS.ACTIVE &&
+      value !== STATUS.DRAFT &&
+      value !== STATUS.INACTIVE &&
+      value !== STATUS.ARCHIVED ? (
         <>
           <DeleteButton action={onActivate} label="Activate" confirmText="Activate this record?" />
           <DeleteButton action={onArchive} label="Archive" confirmText="Archive this record?" />

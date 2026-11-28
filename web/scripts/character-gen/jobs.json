@@ -1,0 +1,1218 @@
+[
+  {
+    "id": 2,
+    "slug": "medicine",
+    "name": "Medicine",
+    "gender": "male",
+    "filename": "character-male-medicine.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Medicine character. short neat brown hair. Outfit and prop: white lab coat, blue shirt, navy tie, stethoscope. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 2,
+    "slug": "medicine",
+    "name": "Medicine",
+    "gender": "female",
+    "filename": "character-female-medicine.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Medicine character. mid-length voluminous brown hair with side fringe. Outfit and prop: white lab coat, blue shirt, navy tie, stethoscope. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 3,
+    "slug": "dentistry",
+    "name": "Dentistry",
+    "gender": "male",
+    "filename": "character-male-dentistry.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Dentistry character. short neat brown hair. Outfit and prop: white dental coat, teal scrubs, dental mirror. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 3,
+    "slug": "dentistry",
+    "name": "Dentistry",
+    "gender": "female",
+    "filename": "character-female-dentistry.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Dentistry character. mid-length voluminous brown hair with side fringe. Outfit and prop: white dental coat, teal scrubs, dental mirror. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 4,
+    "slug": "veterinary",
+    "name": "Veterinary",
+    "gender": "male",
+    "filename": "character-male-veterinary.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Veterinary character. short neat brown hair. Outfit and prop: green vet scrub top, white coat, small cute puppy prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 4,
+    "slug": "veterinary",
+    "name": "Veterinary",
+    "gender": "female",
+    "filename": "character-female-veterinary.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Veterinary character. mid-length voluminous brown hair with side fringe. Outfit and prop: green vet scrub top, white coat, small cute puppy prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 5,
+    "slug": "chinese-medicine",
+    "name": "Chinese Medicine",
+    "gender": "male",
+    "filename": "character-male-chinese-medicine.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Chinese Medicine character. short neat brown hair. Outfit and prop: traditional white TCM coat, herb pouch, acupuncture needle case. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 5,
+    "slug": "chinese-medicine",
+    "name": "Chinese Medicine",
+    "gender": "female",
+    "filename": "character-female-chinese-medicine.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Chinese Medicine character. mid-length voluminous brown hair with side fringe. Outfit and prop: traditional white TCM coat, herb pouch, acupuncture needle case. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 6,
+    "slug": "optometry",
+    "name": "Optometry",
+    "gender": "male",
+    "filename": "character-male-optometry.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Optometry character. short neat brown hair. Outfit and prop: white coat, light blue shirt, trial lens frame prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 6,
+    "slug": "optometry",
+    "name": "Optometry",
+    "gender": "female",
+    "filename": "character-female-optometry.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Optometry character. mid-length voluminous brown hair with side fringe. Outfit and prop: white coat, light blue shirt, trial lens frame prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 7,
+    "slug": "pharmacy",
+    "name": "Pharmacy",
+    "gender": "male",
+    "filename": "character-male-pharmacy.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Pharmacy character. short neat brown hair. Outfit and prop: white pharmacist coat, green necktie, pill bottle prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 7,
+    "slug": "pharmacy",
+    "name": "Pharmacy",
+    "gender": "female",
+    "filename": "character-female-pharmacy.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Pharmacy character. mid-length voluminous brown hair with side fringe. Outfit and prop: white pharmacist coat, green necktie, pill bottle prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 8,
+    "slug": "nursing",
+    "name": "Nursing",
+    "gender": "male",
+    "filename": "character-male-nursing.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Nursing character. short neat brown hair. Outfit and prop: blue nurse scrubs, white cardigan, clipboard. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 8,
+    "slug": "nursing",
+    "name": "Nursing",
+    "gender": "female",
+    "filename": "character-female-nursing.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Nursing character. mid-length voluminous brown hair with side fringe. Outfit and prop: blue nurse scrubs, white cardigan, clipboard. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 9,
+    "slug": "physiotherapy",
+    "name": "Physiotherapy",
+    "gender": "male",
+    "filename": "character-male-physiotherapy.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Physiotherapy character. short neat brown hair. Outfit and prop: teal polo shirt, black pants, resistance band prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 9,
+    "slug": "physiotherapy",
+    "name": "Physiotherapy",
+    "gender": "female",
+    "filename": "character-female-physiotherapy.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Physiotherapy character. mid-length voluminous brown hair with side fringe. Outfit and prop: teal polo shirt, black pants, resistance band prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 10,
+    "slug": "astronomers",
+    "name": "Astronomers",
+    "gender": "male",
+    "filename": "character-male-astronomers.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Astronomers character. short neat brown hair. Outfit and prop: navy sweater, star-pattern scarf, small telescope prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 10,
+    "slug": "astronomers",
+    "name": "Astronomers",
+    "gender": "female",
+    "filename": "character-female-astronomers.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Astronomers character. mid-length voluminous brown hair with side fringe. Outfit and prop: navy sweater, star-pattern scarf, small telescope prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 12,
+    "slug": "nutrition",
+    "name": "Nutrition",
+    "gender": "male",
+    "filename": "character-male-nutrition.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Nutrition character. short neat brown hair. Outfit and prop: white coat, apple-green apron, fresh apple prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 12,
+    "slug": "nutrition",
+    "name": "Nutrition",
+    "gender": "female",
+    "filename": "character-female-nutrition.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Nutrition character. mid-length voluminous brown hair with side fringe. Outfit and prop: white coat, apple-green apron, fresh apple prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 13,
+    "slug": "biomedical",
+    "name": "Biomedical",
+    "gender": "male",
+    "filename": "character-male-biomedical.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Biomedical character. short neat brown hair. Outfit and prop: white lab coat, safety goggles on head, DNA helix prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 13,
+    "slug": "biomedical",
+    "name": "Biomedical",
+    "gender": "female",
+    "filename": "character-female-biomedical.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Biomedical character. mid-length voluminous brown hair with side fringe. Outfit and prop: white lab coat, safety goggles on head, DNA helix prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 14,
+    "slug": "biotechnology",
+    "name": "Biotechnology",
+    "gender": "male",
+    "filename": "character-male-biotechnology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Biotechnology character. short neat brown hair. Outfit and prop: white lab coat, purple gloves, test tube prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 14,
+    "slug": "biotechnology",
+    "name": "Biotechnology",
+    "gender": "female",
+    "filename": "character-female-biotechnology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Biotechnology character. mid-length voluminous brown hair with side fringe. Outfit and prop: white lab coat, purple gloves, test tube prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 15,
+    "slug": "food-science",
+    "name": "Food Science",
+    "gender": "male",
+    "filename": "character-male-food-science.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Food Science character. short neat brown hair. Outfit and prop: white lab coat, hairnet, petri dish with food sample. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 15,
+    "slug": "food-science",
+    "name": "Food Science",
+    "gender": "female",
+    "filename": "character-female-food-science.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Food Science character. mid-length voluminous brown hair with side fringe. Outfit and prop: white lab coat, hairnet, petri dish with food sample. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 16,
+    "slug": "sport-science",
+    "name": "Sport Science",
+    "gender": "male",
+    "filename": "character-male-sport-science.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Sport Science character. short neat brown hair. Outfit and prop: athletic tracksuit, whistle, stopwatch prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 16,
+    "slug": "sport-science",
+    "name": "Sport Science",
+    "gender": "female",
+    "filename": "character-female-sport-science.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Sport Science character. mid-length voluminous brown hair with side fringe. Outfit and prop: athletic tracksuit, whistle, stopwatch prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 17,
+    "slug": "marine-biology",
+    "name": "Marine Biology",
+    "gender": "male",
+    "filename": "character-male-marine-biology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Marine Biology character. short neat brown hair. Outfit and prop: blue dive-style polo, life vest, small dolphin plush prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 17,
+    "slug": "marine-biology",
+    "name": "Marine Biology",
+    "gender": "female",
+    "filename": "character-female-marine-biology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Marine Biology character. mid-length voluminous brown hair with side fringe. Outfit and prop: blue dive-style polo, life vest, small dolphin plush prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 18,
+    "slug": "geology",
+    "name": "Geology",
+    "gender": "male",
+    "filename": "character-male-geology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Geology character. short neat brown hair. Outfit and prop: khaki field shirt, hard hat, rock sample prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 18,
+    "slug": "geology",
+    "name": "Geology",
+    "gender": "female",
+    "filename": "character-female-geology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Geology character. mid-length voluminous brown hair with side fringe. Outfit and prop: khaki field shirt, hard hat, rock sample prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 19,
+    "slug": "environment-science",
+    "name": "Environment Science",
+    "gender": "male",
+    "filename": "character-male-environment-science.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Environment Science character. short neat brown hair. Outfit and prop: green field jacket, binoculars, leaf sample prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 19,
+    "slug": "environment-science",
+    "name": "Environment Science",
+    "gender": "female",
+    "filename": "character-female-environment-science.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Environment Science character. mid-length voluminous brown hair with side fringe. Outfit and prop: green field jacket, binoculars, leaf sample prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 21,
+    "slug": "civil-engineering",
+    "name": "Civil Engineering",
+    "gender": "male",
+    "filename": "character-male-civil-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Civil Engineering character. short neat brown hair. Outfit and prop: orange high-vis vest, white hard hat, blueprint roll. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 21,
+    "slug": "civil-engineering",
+    "name": "Civil Engineering",
+    "gender": "female",
+    "filename": "character-female-civil-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Civil Engineering character. mid-length voluminous brown hair with side fringe. Outfit and prop: orange high-vis vest, white hard hat, blueprint roll. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 22,
+    "slug": "mechanical-engineering",
+    "name": "Mechanical Engineering",
+    "gender": "male",
+    "filename": "character-male-mechanical-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Mechanical Engineering character. short neat brown hair. Outfit and prop: blue work shirt, safety glasses, gear cog prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 22,
+    "slug": "mechanical-engineering",
+    "name": "Mechanical Engineering",
+    "gender": "female",
+    "filename": "character-female-mechanical-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Mechanical Engineering character. mid-length voluminous brown hair with side fringe. Outfit and prop: blue work shirt, safety glasses, gear cog prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 23,
+    "slug": "electrical-and-electronic-engineering",
+    "name": "Electrical and Electronic Engineering",
+    "gender": "male",
+    "filename": "character-male-electrical-and-electronic-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Electrical and Electronic Engineering character. short neat brown hair. Outfit and prop: navy polo, ESD strap, circuit board prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 23,
+    "slug": "electrical-and-electronic-engineering",
+    "name": "Electrical and Electronic Engineering",
+    "gender": "female",
+    "filename": "character-female-electrical-and-electronic-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Electrical and Electronic Engineering character. mid-length voluminous brown hair with side fringe. Outfit and prop: navy polo, ESD strap, circuit board prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 24,
+    "slug": "mechatronic-engineering",
+    "name": "Mechatronic Engineering",
+    "gender": "male",
+    "filename": "character-male-mechatronic-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Mechatronic Engineering character. short neat brown hair. Outfit and prop: gray tech hoodie, tool belt, small robot arm prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 24,
+    "slug": "mechatronic-engineering",
+    "name": "Mechatronic Engineering",
+    "gender": "female",
+    "filename": "character-female-mechatronic-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Mechatronic Engineering character. mid-length voluminous brown hair with side fringe. Outfit and prop: gray tech hoodie, tool belt, small robot arm prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 25,
+    "slug": "chemical-engineering",
+    "name": "Chemical Engineering",
+    "gender": "male",
+    "filename": "character-male-chemical-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Chemical Engineering character. short neat brown hair. Outfit and prop: white lab coat, goggles, flask with colored liquid. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 25,
+    "slug": "chemical-engineering",
+    "name": "Chemical Engineering",
+    "gender": "female",
+    "filename": "character-female-chemical-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Chemical Engineering character. mid-length voluminous brown hair with side fringe. Outfit and prop: white lab coat, goggles, flask with colored liquid. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 26,
+    "slug": "aerospace-engineering",
+    "name": "Aerospace Engineering",
+    "gender": "male",
+    "filename": "character-male-aerospace-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Aerospace Engineering character. short neat brown hair. Outfit and prop: blue flight-style jacket, headset, model rocket prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 26,
+    "slug": "aerospace-engineering",
+    "name": "Aerospace Engineering",
+    "gender": "female",
+    "filename": "character-female-aerospace-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Aerospace Engineering character. mid-length voluminous brown hair with side fringe. Outfit and prop: blue flight-style jacket, headset, model rocket prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 27,
+    "slug": "petroleum-engineering",
+    "name": "Petroleum Engineering",
+    "gender": "male",
+    "filename": "character-male-petroleum-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Petroleum Engineering character. short neat brown hair. Outfit and prop: red high-vis shirt, hard hat, oil drop gauge prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 27,
+    "slug": "petroleum-engineering",
+    "name": "Petroleum Engineering",
+    "gender": "female",
+    "filename": "character-female-petroleum-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Petroleum Engineering character. mid-length voluminous brown hair with side fringe. Outfit and prop: red high-vis shirt, hard hat, oil drop gauge prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 28,
+    "slug": "environment-engineering",
+    "name": "Environment Engineering",
+    "gender": "male",
+    "filename": "character-male-environment-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Environment Engineering character. short neat brown hair. Outfit and prop: green high-vis vest, hard hat, recycling symbol badge. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 28,
+    "slug": "environment-engineering",
+    "name": "Environment Engineering",
+    "gender": "female",
+    "filename": "character-female-environment-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Environment Engineering character. mid-length voluminous brown hair with side fringe. Outfit and prop: green high-vis vest, hard hat, recycling symbol badge. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 30,
+    "slug": "counselling",
+    "name": "Counselling",
+    "gender": "male",
+    "filename": "character-male-counselling.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Counselling character. short neat brown hair. Outfit and prop: soft pastel cardigan, warm smile, tissue box prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 30,
+    "slug": "counselling",
+    "name": "Counselling",
+    "gender": "female",
+    "filename": "character-female-counselling.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Counselling character. mid-length voluminous brown hair with side fringe. Outfit and prop: soft pastel cardigan, warm smile, tissue box prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 31,
+    "slug": "psychology",
+    "name": "Psychology",
+    "gender": "male",
+    "filename": "character-male-psychology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Psychology character. short neat brown hair. Outfit and prop: smart sweater, notebook, brain diagram prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 31,
+    "slug": "psychology",
+    "name": "Psychology",
+    "gender": "female",
+    "filename": "character-female-psychology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Psychology character. mid-length voluminous brown hair with side fringe. Outfit and prop: smart sweater, notebook, brain diagram prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 32,
+    "slug": "international-relations",
+    "name": "International Relations",
+    "gender": "male",
+    "filename": "character-male-international-relations.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male International Relations character. short neat brown hair. Outfit and prop: formal blazer, scarf, miniature globe prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 32,
+    "slug": "international-relations",
+    "name": "International Relations",
+    "gender": "female",
+    "filename": "character-female-international-relations.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female International Relations character. mid-length voluminous brown hair with side fringe. Outfit and prop: formal blazer, scarf, miniature globe prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 33,
+    "slug": "english",
+    "name": "English",
+    "gender": "male",
+    "filename": "character-male-english.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male English character. short neat brown hair. Outfit and prop: tweedy jacket, round glasses, open book prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 33,
+    "slug": "english",
+    "name": "English",
+    "gender": "female",
+    "filename": "character-female-english.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female English character. mid-length voluminous brown hair with side fringe. Outfit and prop: tweedy jacket, round glasses, open book prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 34,
+    "slug": "education",
+    "name": "Education",
+    "gender": "male",
+    "filename": "character-male-education.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Education character. short neat brown hair. Outfit and prop: smart casual shirt, lanyard, chalkboard pointer. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 34,
+    "slug": "education",
+    "name": "Education",
+    "gender": "female",
+    "filename": "character-female-education.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Education character. mid-length voluminous brown hair with side fringe. Outfit and prop: smart casual shirt, lanyard, chalkboard pointer. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 35,
+    "slug": "chinese-studies",
+    "name": "Chinese Studies",
+    "gender": "male",
+    "filename": "character-male-chinese-studies.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Chinese Studies character. short neat brown hair. Outfit and prop: elegant mandarin-collar shirt, scroll prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 35,
+    "slug": "chinese-studies",
+    "name": "Chinese Studies",
+    "gender": "female",
+    "filename": "character-female-chinese-studies.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Chinese Studies character. mid-length voluminous brown hair with side fringe. Outfit and prop: elegant mandarin-collar shirt, scroll prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 36,
+    "slug": "special-education",
+    "name": "Special Education",
+    "gender": "male",
+    "filename": "character-male-special-education.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Special Education character. short neat brown hair. Outfit and prop: colorful cardigan, heart badge, puzzle piece prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 36,
+    "slug": "special-education",
+    "name": "Special Education",
+    "gender": "female",
+    "filename": "character-female-special-education.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Special Education character. mid-length voluminous brown hair with side fringe. Outfit and prop: colorful cardigan, heart badge, puzzle piece prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 37,
+    "slug": "early-childhood-education",
+    "name": "Early Childhood Education",
+    "gender": "male",
+    "filename": "character-male-early-childhood-education.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Early Childhood Education character. short neat brown hair. Outfit and prop: bright playful polo, star badge, alphabet block prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 37,
+    "slug": "early-childhood-education",
+    "name": "Early Childhood Education",
+    "gender": "female",
+    "filename": "character-female-early-childhood-education.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Early Childhood Education character. mid-length voluminous brown hair with side fringe. Outfit and prop: bright playful polo, star badge, alphabet block prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 39,
+    "slug": "computer-science",
+    "name": "Computer Science",
+    "gender": "male",
+    "filename": "character-male-computer-science.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Computer Science character. short neat brown hair. Outfit and prop: hoodie with code pattern, laptop prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 39,
+    "slug": "computer-science",
+    "name": "Computer Science",
+    "gender": "female",
+    "filename": "character-female-computer-science.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Computer Science character. mid-length voluminous brown hair with side fringe. Outfit and prop: hoodie with code pattern, laptop prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 40,
+    "slug": "information-technology",
+    "name": "Information Technology",
+    "gender": "male",
+    "filename": "character-male-information-technology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Information Technology character. short neat brown hair. Outfit and prop: polo shirt, headset, server rack mini prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 40,
+    "slug": "information-technology",
+    "name": "Information Technology",
+    "gender": "female",
+    "filename": "character-female-information-technology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Information Technology character. mid-length voluminous brown hair with side fringe. Outfit and prop: polo shirt, headset, server rack mini prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 41,
+    "slug": "software-engineering",
+    "name": "Software Engineering",
+    "gender": "male",
+    "filename": "character-male-software-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Software Engineering character. short neat brown hair. Outfit and prop: dev hoodie, mechanical keyboard prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 41,
+    "slug": "software-engineering",
+    "name": "Software Engineering",
+    "gender": "female",
+    "filename": "character-female-software-engineering.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Software Engineering character. mid-length voluminous brown hair with side fringe. Outfit and prop: dev hoodie, mechanical keyboard prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 42,
+    "slug": "cyber-security",
+    "name": "Cyber Security",
+    "gender": "male",
+    "filename": "character-male-cyber-security.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Cyber Security character. short neat brown hair. Outfit and prop: dark hoodie, padlock shield badge prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 42,
+    "slug": "cyber-security",
+    "name": "Cyber Security",
+    "gender": "female",
+    "filename": "character-female-cyber-security.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Cyber Security character. mid-length voluminous brown hair with side fringe. Outfit and prop: dark hoodie, padlock shield badge prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 43,
+    "slug": "cloud-computing",
+    "name": "Cloud Computing",
+    "gender": "male",
+    "filename": "character-male-cloud-computing.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Cloud Computing character. short neat brown hair. Outfit and prop: sky-blue tech tee, cloud icon badge prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 43,
+    "slug": "cloud-computing",
+    "name": "Cloud Computing",
+    "gender": "female",
+    "filename": "character-female-cloud-computing.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Cloud Computing character. mid-length voluminous brown hair with side fringe. Outfit and prop: sky-blue tech tee, cloud icon badge prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 44,
+    "slug": "mobile-technology",
+    "name": "Mobile Technology",
+    "gender": "male",
+    "filename": "character-male-mobile-technology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Mobile Technology character. short neat brown hair. Outfit and prop: casual jacket, smartphone prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 44,
+    "slug": "mobile-technology",
+    "name": "Mobile Technology",
+    "gender": "female",
+    "filename": "character-female-mobile-technology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Mobile Technology character. mid-length voluminous brown hair with side fringe. Outfit and prop: casual jacket, smartphone prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 45,
+    "slug": "artificial-intelligence",
+    "name": "Artificial Intelligence",
+    "gender": "male",
+    "filename": "character-male-artificial-intelligence.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Artificial Intelligence character. short neat brown hair. Outfit and prop: futuristic jacket, glowing AI chip prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 45,
+    "slug": "artificial-intelligence",
+    "name": "Artificial Intelligence",
+    "gender": "female",
+    "filename": "character-female-artificial-intelligence.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Artificial Intelligence character. mid-length voluminous brown hair with side fringe. Outfit and prop: futuristic jacket, glowing AI chip prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 46,
+    "slug": "multimedia-technology",
+    "name": "Multimedia Technology",
+    "gender": "male",
+    "filename": "character-male-multimedia-technology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Multimedia Technology character. short neat brown hair. Outfit and prop: creative tee, camera and headphones props. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 46,
+    "slug": "multimedia-technology",
+    "name": "Multimedia Technology",
+    "gender": "female",
+    "filename": "character-female-multimedia-technology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Multimedia Technology character. mid-length voluminous brown hair with side fringe. Outfit and prop: creative tee, camera and headphones props. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 47,
+    "slug": "data-science-analytics",
+    "name": "Data Science & Analytics",
+    "gender": "male",
+    "filename": "character-male-data-science-analytics.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Data Science & Analytics character. short neat brown hair. Outfit and prop: smart shirt, chart hologram prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 47,
+    "slug": "data-science-analytics",
+    "name": "Data Science & Analytics",
+    "gender": "female",
+    "filename": "character-female-data-science-analytics.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Data Science & Analytics character. mid-length voluminous brown hair with side fringe. Outfit and prop: smart shirt, chart hologram prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 49,
+    "slug": "architecture",
+    "name": "Architecture",
+    "gender": "male",
+    "filename": "character-male-architecture.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Architecture character. short neat brown hair. Outfit and prop: black turtleneck, scale ruler, building model prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 49,
+    "slug": "architecture",
+    "name": "Architecture",
+    "gender": "female",
+    "filename": "character-female-architecture.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Architecture character. mid-length voluminous brown hair with side fringe. Outfit and prop: black turtleneck, scale ruler, building model prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 50,
+    "slug": "quantity-surveying",
+    "name": "Quantity Surveying",
+    "gender": "male",
+    "filename": "character-male-quantity-surveying.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Quantity Surveying character. short neat brown hair. Outfit and prop: shirt and vest, measuring tape, clipboard. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 50,
+    "slug": "quantity-surveying",
+    "name": "Quantity Surveying",
+    "gender": "female",
+    "filename": "character-female-quantity-surveying.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Quantity Surveying character. mid-length voluminous brown hair with side fringe. Outfit and prop: shirt and vest, measuring tape, clipboard. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 51,
+    "slug": "real-estate-management",
+    "name": "Real Estate Management",
+    "gender": "male",
+    "filename": "character-male-real-estate-management.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Real Estate Management character. short neat brown hair. Outfit and prop: blazer, name badge, house key prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 51,
+    "slug": "real-estate-management",
+    "name": "Real Estate Management",
+    "gender": "female",
+    "filename": "character-female-real-estate-management.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Real Estate Management character. mid-length voluminous brown hair with side fringe. Outfit and prop: blazer, name badge, house key prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 53,
+    "slug": "advertising",
+    "name": "Advertising",
+    "gender": "male",
+    "filename": "character-male-advertising.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Advertising character. short neat brown hair. Outfit and prop: trendy blazer, megaphone prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 53,
+    "slug": "advertising",
+    "name": "Advertising",
+    "gender": "female",
+    "filename": "character-female-advertising.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Advertising character. mid-length voluminous brown hair with side fringe. Outfit and prop: trendy blazer, megaphone prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 54,
+    "slug": "broadcasting",
+    "name": "Broadcasting",
+    "gender": "male",
+    "filename": "character-male-broadcasting.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Broadcasting character. short neat brown hair. Outfit and prop: on-air headset, boom mic prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 54,
+    "slug": "broadcasting",
+    "name": "Broadcasting",
+    "gender": "female",
+    "filename": "character-female-broadcasting.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Broadcasting character. mid-length voluminous brown hair with side fringe. Outfit and prop: on-air headset, boom mic prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 55,
+    "slug": "journalism",
+    "name": "Journalism",
+    "gender": "male",
+    "filename": "character-male-journalism.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Journalism character. short neat brown hair. Outfit and prop: press vest, notepad, camera prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 55,
+    "slug": "journalism",
+    "name": "Journalism",
+    "gender": "female",
+    "filename": "character-female-journalism.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Journalism character. mid-length voluminous brown hair with side fringe. Outfit and prop: press vest, notepad, camera prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 56,
+    "slug": "public-relations",
+    "name": "Public Relations",
+    "gender": "male",
+    "filename": "character-male-public-relations.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Public Relations character. short neat brown hair. Outfit and prop: smart blazer, PR badge, smartphone prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 56,
+    "slug": "public-relations",
+    "name": "Public Relations",
+    "gender": "female",
+    "filename": "character-female-public-relations.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Public Relations character. mid-length voluminous brown hair with side fringe. Outfit and prop: smart blazer, PR badge, smartphone prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 57,
+    "slug": "law",
+    "name": "Law",
+    "gender": "male",
+    "filename": "character-male-law.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Law character. short neat brown hair. Outfit and prop: black lawyer gown, white collar bands, law book prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 57,
+    "slug": "law",
+    "name": "Law",
+    "gender": "female",
+    "filename": "character-female-law.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Law character. mid-length voluminous brown hair with side fringe. Outfit and prop: black lawyer gown, white collar bands, law book prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 59,
+    "slug": "actuarial-science",
+    "name": "Actuarial Science",
+    "gender": "male",
+    "filename": "character-male-actuarial-science.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Actuarial Science character. short neat brown hair. Outfit and prop: shirt and tie, calculator, graph chart prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 59,
+    "slug": "actuarial-science",
+    "name": "Actuarial Science",
+    "gender": "female",
+    "filename": "character-female-actuarial-science.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Actuarial Science character. mid-length voluminous brown hair with side fringe. Outfit and prop: shirt and tie, calculator, graph chart prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 60,
+    "slug": "accounting",
+    "name": "Accounting",
+    "gender": "male",
+    "filename": "character-male-accounting.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Accounting character. short neat brown hair. Outfit and prop: dress shirt, calculator, ledger book prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 60,
+    "slug": "accounting",
+    "name": "Accounting",
+    "gender": "female",
+    "filename": "character-female-accounting.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Accounting character. mid-length voluminous brown hair with side fringe. Outfit and prop: dress shirt, calculator, ledger book prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 61,
+    "slug": "finance",
+    "name": "Finance",
+    "gender": "male",
+    "filename": "character-male-finance.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Finance character. short neat brown hair. Outfit and prop: business suit jacket, coin stack prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 61,
+    "slug": "finance",
+    "name": "Finance",
+    "gender": "female",
+    "filename": "character-female-finance.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Finance character. mid-length voluminous brown hair with side fringe. Outfit and prop: business suit jacket, coin stack prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 62,
+    "slug": "economic",
+    "name": "Economic",
+    "gender": "male",
+    "filename": "character-male-economic.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Economic character. short neat brown hair. Outfit and prop: smart blazer, demand-supply chart prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 62,
+    "slug": "economic",
+    "name": "Economic",
+    "gender": "female",
+    "filename": "character-female-economic.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Economic character. mid-length voluminous brown hair with side fringe. Outfit and prop: smart blazer, demand-supply chart prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 63,
+    "slug": "marketing",
+    "name": "Marketing",
+    "gender": "male",
+    "filename": "character-male-marketing.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Marketing character. short neat brown hair. Outfit and prop: bright blazer, target bullseye prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 63,
+    "slug": "marketing",
+    "name": "Marketing",
+    "gender": "female",
+    "filename": "character-female-marketing.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Marketing character. mid-length voluminous brown hair with side fringe. Outfit and prop: bright blazer, target bullseye prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 64,
+    "slug": "logistic",
+    "name": "Logistic",
+    "gender": "male",
+    "filename": "character-male-logistic.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Logistic character. short neat brown hair. Outfit and prop: polo and vest, barcode scanner, package prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 64,
+    "slug": "logistic",
+    "name": "Logistic",
+    "gender": "female",
+    "filename": "character-female-logistic.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Logistic character. mid-length voluminous brown hair with side fringe. Outfit and prop: polo and vest, barcode scanner, package prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 65,
+    "slug": "international-business",
+    "name": "International Business",
+    "gender": "male",
+    "filename": "character-male-international-business.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male International Business character. short neat brown hair. Outfit and prop: business suit, passport and globe prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 65,
+    "slug": "international-business",
+    "name": "International Business",
+    "gender": "female",
+    "filename": "character-female-international-business.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female International Business character. mid-length voluminous brown hair with side fringe. Outfit and prop: business suit, passport and globe prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 66,
+    "slug": "business-psychology",
+    "name": "Business Psychology",
+    "gender": "male",
+    "filename": "character-male-business-psychology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Business Psychology character. short neat brown hair. Outfit and prop: smart casual blazer, people-network diagram prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 66,
+    "slug": "business-psychology",
+    "name": "Business Psychology",
+    "gender": "female",
+    "filename": "character-female-business-psychology.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Business Psychology character. mid-length voluminous brown hair with side fringe. Outfit and prop: smart casual blazer, people-network diagram prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 67,
+    "slug": "e-commerce-e-business",
+    "name": "E-commerce/E-Business",
+    "gender": "male",
+    "filename": "character-male-e-commerce-e-business.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male E-commerce/E-Business character. short neat brown hair. Outfit and prop: casual blazer, shopping bag and phone prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 67,
+    "slug": "e-commerce-e-business",
+    "name": "E-commerce/E-Business",
+    "gender": "female",
+    "filename": "character-female-e-commerce-e-business.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female E-commerce/E-Business character. mid-length voluminous brown hair with side fringe. Outfit and prop: casual blazer, shopping bag and phone prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 68,
+    "slug": "human-resource-management",
+    "name": "Human Resource Management",
+    "gender": "male",
+    "filename": "character-male-human-resource-management.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Human Resource Management character. short neat brown hair. Outfit and prop: friendly blazer, people icon badge prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 68,
+    "slug": "human-resource-management",
+    "name": "Human Resource Management",
+    "gender": "female",
+    "filename": "character-female-human-resource-management.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Human Resource Management character. mid-length voluminous brown hair with side fringe. Outfit and prop: friendly blazer, people icon badge prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 69,
+    "slug": "business-management-administration",
+    "name": "Business Management/ Administration",
+    "gender": "male",
+    "filename": "character-male-business-management-administration.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Business Management/ Administration character. short neat brown hair. Outfit and prop: executive blazer, briefcase prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 69,
+    "slug": "business-management-administration",
+    "name": "Business Management/ Administration",
+    "gender": "female",
+    "filename": "character-female-business-management-administration.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Business Management/ Administration character. mid-length voluminous brown hair with side fringe. Outfit and prop: executive blazer, briefcase prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 71,
+    "slug": "fine-art",
+    "name": "Fine Art",
+    "gender": "male",
+    "filename": "character-male-fine-art.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Fine Art character. short neat brown hair. Outfit and prop: paint-splattered apron, palette and brush prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 71,
+    "slug": "fine-art",
+    "name": "Fine Art",
+    "gender": "female",
+    "filename": "character-female-fine-art.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Fine Art character. mid-length voluminous brown hair with side fringe. Outfit and prop: paint-splattered apron, palette and brush prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 72,
+    "slug": "illustration",
+    "name": "Illustration",
+    "gender": "male",
+    "filename": "character-male-illustration.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Illustration character. short neat brown hair. Outfit and prop: creative hoodie, sketchbook and pen prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 72,
+    "slug": "illustration",
+    "name": "Illustration",
+    "gender": "female",
+    "filename": "character-female-illustration.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Illustration character. mid-length voluminous brown hair with side fringe. Outfit and prop: creative hoodie, sketchbook and pen prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 73,
+    "slug": "animation",
+    "name": "Animation",
+    "gender": "male",
+    "filename": "character-male-animation.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Animation character. short neat brown hair. Outfit and prop: graphic tee, flipbook and stylus prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 73,
+    "slug": "animation",
+    "name": "Animation",
+    "gender": "female",
+    "filename": "character-female-animation.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Animation character. mid-length voluminous brown hair with side fringe. Outfit and prop: graphic tee, flipbook and stylus prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 74,
+    "slug": "game-design",
+    "name": "Game Design",
+    "gender": "male",
+    "filename": "character-male-game-design.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Game Design character. short neat brown hair. Outfit and prop: gamer hoodie, game controller prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 74,
+    "slug": "game-design",
+    "name": "Game Design",
+    "gender": "female",
+    "filename": "character-female-game-design.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Game Design character. mid-length voluminous brown hair with side fringe. Outfit and prop: gamer hoodie, game controller prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 75,
+    "slug": "graphic-design",
+    "name": "Graphic Design",
+    "gender": "male",
+    "filename": "character-male-graphic-design.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Graphic Design character. short neat brown hair. Outfit and prop: black turtleneck, color wheel prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 75,
+    "slug": "graphic-design",
+    "name": "Graphic Design",
+    "gender": "female",
+    "filename": "character-female-graphic-design.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Graphic Design character. mid-length voluminous brown hair with side fringe. Outfit and prop: black turtleneck, color wheel prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 76,
+    "slug": "fashion-design",
+    "name": "Fashion Design",
+    "gender": "male",
+    "filename": "character-male-fashion-design.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Fashion Design character. short neat brown hair. Outfit and prop: stylish jacket, measuring tape, fabric swatch prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 76,
+    "slug": "fashion-design",
+    "name": "Fashion Design",
+    "gender": "female",
+    "filename": "character-female-fashion-design.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Fashion Design character. mid-length voluminous brown hair with side fringe. Outfit and prop: stylish jacket, measuring tape, fabric swatch prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 77,
+    "slug": "multimedia-design",
+    "name": "Multimedia Design",
+    "gender": "male",
+    "filename": "character-male-multimedia-design.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Multimedia Design character. short neat brown hair. Outfit and prop: creative jacket, tablet and stylus prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 77,
+    "slug": "multimedia-design",
+    "name": "Multimedia Design",
+    "gender": "female",
+    "filename": "character-female-multimedia-design.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Multimedia Design character. mid-length voluminous brown hair with side fringe. Outfit and prop: creative jacket, tablet and stylus prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 78,
+    "slug": "interior-design",
+    "name": "Interior Design",
+    "gender": "male",
+    "filename": "character-male-interior-design.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Interior Design character. short neat brown hair. Outfit and prop: chic blouse/shirt, color samples, mini chair prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 78,
+    "slug": "interior-design",
+    "name": "Interior Design",
+    "gender": "female",
+    "filename": "character-female-interior-design.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Interior Design character. mid-length voluminous brown hair with side fringe. Outfit and prop: chic blouse/shirt, color samples, mini chair prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 80,
+    "slug": "culinary-arts",
+    "name": "Culinary Arts",
+    "gender": "male",
+    "filename": "character-male-culinary-arts.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Culinary Arts character. short neat brown hair. Outfit and prop: chef coat, toque hat, frying pan prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 80,
+    "slug": "culinary-arts",
+    "name": "Culinary Arts",
+    "gender": "female",
+    "filename": "character-female-culinary-arts.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Culinary Arts character. mid-length voluminous brown hair with side fringe. Outfit and prop: chef coat, toque hat, frying pan prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 81,
+    "slug": "bakery",
+    "name": "Bakery",
+    "gender": "male",
+    "filename": "character-male-bakery.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Bakery character. short neat brown hair. Outfit and prop: baker apron, chef hat, cupcake prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 81,
+    "slug": "bakery",
+    "name": "Bakery",
+    "gender": "female",
+    "filename": "character-female-bakery.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Bakery character. mid-length voluminous brown hair with side fringe. Outfit and prop: baker apron, chef hat, cupcake prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 82,
+    "slug": "hotel-management",
+    "name": "Hotel Management",
+    "gender": "male",
+    "filename": "character-male-hotel-management.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Hotel Management character. short neat brown hair. Outfit and prop: hotel uniform blazer, keycard prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 82,
+    "slug": "hotel-management",
+    "name": "Hotel Management",
+    "gender": "female",
+    "filename": "character-female-hotel-management.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Hotel Management character. mid-length voluminous brown hair with side fringe. Outfit and prop: hotel uniform blazer, keycard prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 83,
+    "slug": "tourism-management",
+    "name": "Tourism Management",
+    "gender": "male",
+    "filename": "character-male-tourism-management.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Tourism Management character. short neat brown hair. Outfit and prop: travel vest, camera, suitcase prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 83,
+    "slug": "tourism-management",
+    "name": "Tourism Management",
+    "gender": "female",
+    "filename": "character-female-tourism-management.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Tourism Management character. mid-length voluminous brown hair with side fringe. Outfit and prop: travel vest, camera, suitcase prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 84,
+    "slug": "event-management",
+    "name": "Event Management",
+    "gender": "male",
+    "filename": "character-male-event-management.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Event Management character. short neat brown hair. Outfit and prop: smart event blazer, headset, confetti prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 84,
+    "slug": "event-management",
+    "name": "Event Management",
+    "gender": "female",
+    "filename": "character-female-event-management.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Event Management character. mid-length voluminous brown hair with side fringe. Outfit and prop: smart event blazer, headset, confetti prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 85,
+    "slug": "music",
+    "name": "Music",
+    "gender": "male",
+    "filename": "character-male-music.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Music character. short neat brown hair. Outfit and prop: stylish shirt, headphones, music note prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 85,
+    "slug": "music",
+    "name": "Music",
+    "gender": "female",
+    "filename": "character-female-music.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Music character. mid-length voluminous brown hair with side fringe. Outfit and prop: stylish shirt, headphones, music note prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 86,
+    "slug": "mass-communication",
+    "name": "Mass Communication",
+    "gender": "male",
+    "filename": "character-male-mass-communication.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Male Mass Communication character. short neat brown hair. Outfit and prop: media jacket, microphone prop. Same joyful expression and proportions as the reference."
+  },
+  {
+    "id": 86,
+    "slug": "mass-communication",
+    "name": "Mass Communication",
+    "gender": "female",
+    "filename": "character-female-mass-communication.png",
+    "prompt": "Match the reference exactly: 3D Pixar chibi, soft matte toy-like textures, large head, joyful closed U-shaped smiling eyes with lashes, wide open laugh mouth, pink blush, soft cinematic lighting, waist-up portrait, solid pure black background, no text, no logo, no ground/base, no extra scene props beyond the outfit and one role prop. Female Mass Communication character. mid-length voluminous brown hair with side fringe. Outfit and prop: media jacket, microphone prop. Same joyful expression and proportions as the reference."
+  }
+]

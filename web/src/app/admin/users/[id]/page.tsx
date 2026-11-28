@@ -75,6 +75,7 @@ const INCOME_LABELS: Record<number, string> = {
 };
 
 const BUDGET_LABELS: Record<number, string> = {
+  7: "No budget",
   1: "Below MYR 20,000",
   2: "MYR 20,001 - MYR 40,000",
   3: "MYR 40,001 - MYR 60,000",
@@ -93,6 +94,7 @@ const PATHWAY_LABELS: Record<number, string> = {
 };
 
 const START_DATE_LABELS: Record<number, string> = {
+  5: "Flexible",
   1: "Jan - Mar",
   2: "Apr - Jun",
   3: "Jul - Sep",
@@ -100,6 +102,7 @@ const START_DATE_LABELS: Record<number, string> = {
 };
 
 const LOCATION_LABELS: Record<number, string> = {
+  4: "Flexible",
   1: "Malaysia, for my entire studies",
   2: "Malaysia, but I plan to go overseas later",
   3: "Overseas, for my entire studies",

@@ -18,11 +18,13 @@ export default async function BlogPage() {
   const blogs = rawBlogs ?? [];
   return (
     <main className="blog-page">
-      <header className="blog-page-heading">
-        <h1>{t("edu4uBlog")}</h1>
-        <p>{t("blogIntro")}</p>
-      </header>
-      <BlogListing blogs={blogs} />
+      <div className="blog-page-shell">
+        <header className="blog-page-heading">
+          <h1>{t("edu4uBlog")}</h1>
+          <p>{t("blogIntro")}</p>
+        </header>
+        <BlogListing blogs={blogs} />
+      </div>
     </main>
   );
 }

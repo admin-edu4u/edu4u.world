@@ -37,9 +37,11 @@ export type PtptnCourse = {
 // https://www2.mqa.gov.my/mqr/english/eakrbyiptskolej.cfm
 // Grouped brands with an unidentified campus or awarding institution still require confirmation.
 const PRIVATE_CATALOGUE_INSTITUTIONS = new Set([
-  "aimst-uni", "atc", "curtin-malaysia", "equator", "hcuc", "imu", "inti",
-  "manipal-uc", "mckl-pykett-campus", "mdis-malaysia", "mmu", "monash-malaysia",
-  "newcastle-university-medicine-malaysia", "nilai-university", "nottingham-malaysia", "peninsula-college", "segi",
+  "aimst-uni", "atc", "bac-iact-reliance", "claz-room-college", "curtin-malaysia", "equator",
+  "hcuc", "imu", "inti", "le-cordon-bleu-malaysia", "manipal-uc", "mckl-pykett-campus",
+  "mdis-malaysia", "mmu", "monash-malaysia", "mttc-college-tvet",
+  "newcastle-university-medicine-malaysia", "nilai-university", "nottingham-malaysia",
+  "peninsula-college", "raffles", "rosewood-international-college", "segi",
   "sunway-college-ipoh", "sunway-college-johor-bahru", "sunway-kl", "swinburne-sarawak",
   "the-one-academy", "the-one-academy-penang", "ucsi-college", "university-of-reading-malaysia",
   "university-of-southampton-malaysia", "xiamen-malaysia",
@@ -183,6 +185,8 @@ export type PtptnQuizProfile = {
   levelId?: number;
   resultType?: number;
   grades?: string[];
+  /** subject_grades.sg_id values from Pathway360 / member results */
+  gradeIds?: number[];
   cgpa?: number;
 };
 
@@ -294,11 +298,15 @@ export function ptptnPathwayLoanBands(
   return bands;
 }
 
-/** Income-band tier index into published [100%, 75%, 50%] annual amounts. */
+/**
+ * Income-band tier index into published [100%, 75%, 50%] annual amounts.
+ * Pathway360 does not ask about STR, so the three household income options map 1:1:
+ * below RM5,000 → maximum, RM5,000 to RM8,000 → 75%, above RM8,000 → 50%.
+ */
 export function ptptnIncomeTier(income?: number) {
-  const low = ptptnIncomeBand(income);
-  if (low === true) return 1;
-  if (low === false) return 2;
+  if (income === 1) return 0;
+  if (income === 2) return 1;
+  if (income === 3) return 2;
   return null;
 }
 

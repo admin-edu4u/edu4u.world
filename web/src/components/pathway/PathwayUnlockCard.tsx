@@ -231,12 +231,54 @@ export const pathwayUnlockCardStyles = `
     outline-offset: 4px;
     border-radius: 28px;
   }
+  @media (max-width: 900px) {
+    .character-cards-row {
+      gap: 14px;
+      margin-top: 40px;
+    }
+    .pathway-unlock-card {
+      width: min(100%, 240px);
+    }
+    .pathway-unlock-card.is-active {
+      transform: translateY(-6px) scale(1.03);
+    }
+    .pathway-unlock-card__panel {
+      min-height: 360px;
+      padding: 48px 16px 20px;
+      border-radius: 20px;
+    }
+    .pathway-unlock-card__avatar {
+      width: 168px;
+      height: 168px;
+    }
+    .pathway-unlock-card__avatar-wrap {
+      min-height: 168px;
+    }
+    .pathway-unlock-card__name {
+      min-height: 44px;
+      font-size: 18px;
+    }
+  }
   @media (max-width: 767px) {
     .character-cards-row {
+      --card-width: min(280px, 72vw);
       justify-content: flex-start;
+      align-items: flex-end;
+      gap: 14px;
       overflow-x: auto;
-      padding: 0 16px 20px;
+      overflow-y: visible;
+      margin-top: 40px;
+      /* Bleed past page padding so side cards reach the screen edges. */
+      width: 100vw;
+      max-width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      /* Extra top padding so the active card glow / rank badge are not cropped
+         (overflow-x: auto forces vertical clipping even with overflow-y: visible). */
+      padding: 56px max(12px, calc(50vw - (var(--card-width) / 2))) 40px;
       scroll-snap-type: x mandatory;
+      scroll-padding-inline: max(12px, calc(50vw - (var(--card-width) / 2)));
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
     .character-cards-row::-webkit-scrollbar {
@@ -244,12 +286,67 @@ export const pathwayUnlockCardStyles = `
     }
     .pathway-unlock-card {
       scroll-snap-align: center;
-      width: 260px;
+      scroll-snap-stop: always;
+      width: var(--card-width);
+      max-width: var(--card-width);
       opacity: 1;
       filter: none;
+      flex: 0 0 var(--card-width);
+    }
+    .pathway-unlock-card.is-active {
+      transform: none;
+      z-index: 3;
+    }
+    .pathway-unlock-card--rank-1:not(.is-active) {
+      transform: none;
+      opacity: 0.72;
     }
     .pathway-unlock-card:not(.is-active) {
-      opacity: 0.75;
+      opacity: 0.72;
+    }
+    .pathway-unlock-card__panel {
+      /* Match desktop portrait proportion (~280 x 400). */
+      min-height: 400px;
+      padding: 52px 18px 22px;
+      border-radius: 24px;
+    }
+    .pathway-unlock-card__rank {
+      width: 36px;
+      height: 36px;
+      top: -14px;
+      font-size: 14px;
+    }
+    .pathway-unlock-card__name {
+      min-height: 48px;
+      font-size: 18px;
+    }
+    .pathway-unlock-card__avatar-wrap {
+      min-height: 200px;
+      margin: 8px 0 12px;
+    }
+    .pathway-unlock-card__avatar {
+      width: 180px;
+      height: 180px;
+    }
+    .pathway-unlock-card__match {
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 380px) {
+    .character-cards-row {
+      --card-width: min(260px, 74vw);
+    }
+    .pathway-unlock-card__panel {
+      min-height: 380px;
+      padding: 48px 16px 20px;
+    }
+    .pathway-unlock-card__avatar {
+      width: 160px;
+      height: 160px;
+    }
+    .pathway-unlock-card__avatar-wrap {
+      min-height: 170px;
     }
   }
 `;

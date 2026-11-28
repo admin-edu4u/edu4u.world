@@ -69,7 +69,9 @@ export default async function K12ScholarshipDetailsPage({ params }: { params: Pr
 
   const logo = scholarship.s_is_corporate
     ? scholarship.s_c_logo
-      ? `${CDN}/images/corporate/${scholarship.s_c_logo}`
+      ? scholarship.s_c_logo.includes("/")
+        ? `${CDN}/images/${scholarship.s_c_logo}`
+        : `${CDN}/images/scholarships/${scholarship.s_c_logo}`
       : null
     : school?.int_logo
     ? `${CDN}/images/internationalschool/logo/${school.int_logo}`

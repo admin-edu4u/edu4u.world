@@ -86,6 +86,7 @@ export default async function Page() {
             <AdminField label="Amount intl" span={6}>
               <input name="c_amount_international" type="number" className="form-control" defaultValue={0} />
             </AdminField>
+            <AdminYesNoSelect name="c_is_bumiputra" label="Bumiputra pricing" value={0} />
             <CourseFixedFeesFields />
             <AdminField label="Main category" span={6}>
               <AdminSelect

@@ -14,7 +14,11 @@ export const PATHWAY_STEP_LABEL_KEYS = [
   "pathwayNavMatched",
 ] as const;
 
+/** 0 = flexible / any Malaysian state in Pathway360 location prefs. */
+export const PATHWAY_STATE_FLEXIBLE_ID = 0;
+
 export const PATHWAY_STATE_KEYS: Record<number, string> = {
+  [PATHWAY_STATE_FLEXIBLE_ID]: "pathwayLocationFlexible",
   1: "johor",
   2: "kedah",
   3: "kelantan",
@@ -87,11 +91,12 @@ export const PATHWAY_ROLE_KEYS = [
 
 export const PATHWAY_INCOME_OPTIONS = [
   { id: 1, key: "incomeBelow5000" },
-  { id: 2, key: "incomeBelow8000" },
+  { id: 2, key: "income5000to8000" },
   { id: 3, key: "incomeAbove8000" },
 ] as const;
 
 export const PATHWAY_BUDGET_OPTIONS = [
+  { id: 7, key: "pathwayBudgetNone" },
   { id: 1, key: "exploreFeeBelow20k" },
   { id: 2, key: "exploreFee20to40k" },
   { id: 3, key: "exploreFee40to60k" },
@@ -101,6 +106,7 @@ export const PATHWAY_BUDGET_OPTIONS = [
 ] as const;
 
 export const PATHWAY_JOIN_OPTIONS = [
+  { id: 5, key: "pathwayJoinFlexible" },
   { id: 1, key: "plan1" },
   { id: 2, key: "plan2" },
   { id: 3, key: "plan3" },
@@ -108,12 +114,17 @@ export const PATHWAY_JOIN_OPTIONS = [
 ] as const;
 
 export const PATHWAY_STUDY_PLAN_OPTIONS = [
+  { id: 4, key: "pathwayLocationFlexible" },
   { id: 1, key: "planAt1" },
   { id: 2, key: "planAt2" },
   { id: 3, key: "planAt3" },
 ] as const;
 
+/** 0 = flexible / any overseas country in Pathway360 location prefs. */
+export const PATHWAY_ABROAD_FLEXIBLE_ID = 0;
+
 export const PATHWAY_ABROAD_COUNTRY_OPTIONS = [
+  { id: PATHWAY_ABROAD_FLEXIBLE_ID, key: "pathwayLocationFlexible" },
   { id: 192, key: "singapore" },
   { id: 13, key: "australia" },
   { id: 826, key: "unitedKingdom" },

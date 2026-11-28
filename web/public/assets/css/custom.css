@@ -2163,8 +2163,10 @@ tr.no-border th {
 }
 
 .blog-details-img {
-  width: 488px;
-  height: 274px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
 }
 
 .blog-details-desc {

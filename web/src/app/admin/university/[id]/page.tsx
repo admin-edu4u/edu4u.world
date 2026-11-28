@@ -16,21 +16,40 @@ import {
   AdminYesNoSelect,
 } from "@/components/admin/AdminUi";
 import { UniversityLocationFields } from "@/components/admin/UniversityLocationFields";
+import { UniversityIntakesEditor } from "@/components/admin/UniversityIntakesEditor";
 import { SubmitButton } from "@/components/admin/DeleteButton";
 import { i18nFieldValue } from "@/lib/i18n/cms";
+import { STATUS } from "@/lib/admin/status";
 import { saveUniversity } from "../actions";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
   const supabase = createServiceClient();
-  const [{ data: row }, { data: types }, { data: states }] = await Promise.all([
+  const [{ data: row }, { data: types }, { data: states }, { data: intakes }] = await Promise.all([
     supabase.from("universities").select("*").eq("u_id", Number(id)).maybeSingle(),
-    supabase.from("university_type").select("ut_id,ut_name").order("ut_id"),
+    supabase
+      .from("university_type")
+      .select("ut_id,ut_name,ut_status")
+      .order("ut_name"),
     supabase.from("states").select("state_id,state_name,state_country_id").eq("state_status", 1).order("state_name"),
+    supabase
+      .from("university_intakes")
+      .select("ui_id,ui_month,ui_status")
+      .eq("ui_uni_id", Number(id))
+      .neq("ui_status", 0)
+      .order("ui_id"),
   ]);
   if (!row) notFound();
   const hours = String(row.u_hours || "").split("~");
+  const currentTypeId = Number(row.u_type) || 0;
+  const typeOptions = (types || [])
+    .filter((type) => Number(type.ut_status) === STATUS.ACTIVE || Number(type.ut_id) === currentTypeId)
+    .map((type) => ({
+      value: String(type.ut_id),
+      label: String(type.ut_name || "").trim(),
+    }))
+    .filter((type) => type.label);
   return (
     <>
       <AdminPageHeader title="Edit university" />
@@ -51,13 +70,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <AdminSelect
                 name="u_type"
                 placeholder="Search type..."
-                defaultValue={row.u_type || ""}
-                options={(types || [])
-                  .map((t) => ({
-                    value: String(t.ut_id),
-                    label: String(t.ut_name || "").trim(),
-                  }))
-                  .filter((t) => t.label)}
+                defaultValue={currentTypeId || ""}
+                options={typeOptions}
               />
             </AdminField>
             <AdminStatusSelect name="u_status" value={row.u_status} />
@@ -74,10 +88,22 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               defaultValueBm={i18nFieldValue(row, "u_ranking", "bm")}
             />
             <AdminField label="Students" span={6}>
-              <input name="u_student" className="form-control" defaultValue={row.u_student || ""} />
+              <input
+                name="u_student"
+                className="form-control"
+                type="number"
+                min={0}
+                defaultValue={row.u_student ?? 0}
+              />
             </AdminField>
             <AdminField label="Staff" span={6}>
-              <input name="u_staff" className="form-control" defaultValue={row.u_staff || ""} />
+              <input
+                name="u_staff"
+                className="form-control"
+                type="number"
+                min={0}
+                defaultValue={row.u_staff ?? 0}
+              />
             </AdminField>
             <AdminLocalizedField
               name="u_year"
@@ -115,7 +141,26 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <input name="hours2" className="form-control" defaultValue={hours[1] || ""} />
             </AdminField>
             <AdminYesNoSelect name="u_has_branch" label="Has branch" value={row.u_has_branch} />
+            <AdminLocalizedField
+              name="u_branch"
+              label="Branch details"
+              span={12}
+              kind="textarea"
+              rows={2}
+              defaultValue={row.u_branch || ""}
+              defaultValueCh={i18nFieldValue(row, "u_branch", "ch")}
+              defaultValueBm={i18nFieldValue(row, "u_branch", "bm")}
+            />
           </AdminFormSection>
+
+            <AdminFormSection
+              title="Intake calendars"
+              description="Year calendars shown on the public university page for catalogue records."
+            >
+              <AdminField span={12}>
+                <UniversityIntakesEditor initialRows={intakes || []} />
+              </AdminField>
+            </AdminFormSection>
 
             <AdminFormSection title="Content & media" description="Description and images.">
             <AdminLocalizedField

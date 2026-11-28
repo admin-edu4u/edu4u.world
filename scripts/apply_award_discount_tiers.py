@@ -1,34 +1,13 @@
 #!/usr/bin/env python3
-"""Create scholarship_discount tiers from Awards sheet amount/percentage text."""
+"""Create scholarship_discount tiers from Awards sheet eligibility text."""
 import argparse
 import json
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from award_tier_parse import IMPORT_MAX_DESC, IMPORT_TIER_DESC, parse_award_tiers, build_cgpa_bands
 from prepare_programme_catalogue import SUPPORTING_AWARD, documents, read_workbook
 from replace_programme_catalogue import CatalogueDatabase
-
-AMOUNT_RE = re.compile(
-    r"(?:RM|MYR)\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)",
-    re.I,
-)
-PERCENT_RE = re.compile(r"(?<![A-Za-z0-9])(\d{1,3}(?:\.\d+)?)\s*%")
-IMPORT_DESC = "workbook-award-max"
-
-
-def parse_award_caps(text: str) -> tuple[float, float]:
-    amounts = [
-        float(match.replace(",", ""))
-        for match in AMOUNT_RE.findall(text or "")
-        if 100 <= float(match.replace(",", "")) <= 200_000
-    ]
-    percentages = [
-        float(match)
-        for match in PERCENT_RE.findall(text or "")
-        if 0 < float(match) <= 100
-    ]
-    return (max(amounts) if amounts else 0.0, max(percentages) if percentages else 0.0)
 
 
 def award_text(parts: list[dict]) -> str:
@@ -60,9 +39,19 @@ def main():
         if (row.get("i18n") or {}).get("catalogue", {}).get("key")
     }
     discounts = database.read_all("scholarship_discount", "sd_id")
+    subject_grades = [
+        row for row in database.read_all("subject_grades", "sg_id")
+        if str(row.get("sg_status")) == "1"
+    ]
+    cgpa_bands = build_cgpa_bands(subject_grades)
     existing_import = [
         row for row in discounts
-        if row.get("sd_desc") == IMPORT_DESC and row.get("sd_status") == 1
+        if row.get("sd_status") == 1
+        and (
+            str(row.get("sd_desc") or "") == IMPORT_MAX_DESC
+            or str(row.get("sd_desc") or "").startswith(f"{IMPORT_TIER_DESC}|")
+            or str(row.get("sd_desc") or "").startswith(f"{IMPORT_TIER_DESC}:")
+        )
     ]
 
     planned = []
@@ -76,26 +65,42 @@ def main():
         if scholarship is None:
             skipped.append({"title": title, "reason": "no-active-scholarship"})
             continue
-        amount, percentage = parse_award_caps(award_text(parts))
-        if amount <= 0 and percentage <= 0:
-            skipped.append({"title": title, "reason": "no-amount-or-percentage", "scholarshipId": scholarship["s_id"]})
+        parsed = parse_award_tiers(award_text(parts), cgpa_bands)
+        if parsed.amount_cap <= 0 and parsed.percentage_cap <= 0 and not parsed.tiers:
+            skipped.append({
+                "title": title,
+                "reason": "no-amount-percentage-or-tier",
+                "scholarshipId": scholarship["s_id"],
+            })
             continue
         planned.append({
             "scholarshipId": scholarship["s_id"],
             "title": scholarship["s_title"],
             "uni": parts[0]["Uni"],
-            "amount": amount,
-            "percentage": percentage,
+            "amount": parsed.amount_cap,
+            "percentage": parsed.percentage_cap,
+            "tiers": list(parsed.tiers),
         })
 
     print(json.dumps({
         "workbookAwardDocuments": len(grouped),
         "matchedScholarships": len(by_key),
         "planned": len(planned),
+        "tierRows": sum(len(item["tiers"]) for item in planned),
         "skipped": skipped,
-        "sample": planned[:8],
+        "sample": [
+            {
+                "uni": item["uni"],
+                "title": item["title"][:80],
+                "amount": item["amount"],
+                "percentage": item["percentage"],
+                "tiers": item["tiers"][:5],
+                "tierCount": len(item["tiers"]),
+            }
+            for item in planned[:8]
+        ],
         "existingImportRows": len(existing_import),
-    }, indent=2))
+    }, indent=2, ensure_ascii=False))
 
     if not args.apply:
         return
@@ -129,7 +134,7 @@ def main():
                 "sd_percentage": 0,
                 "sd_is_amt": 1,
                 "sd_is_manual": 0,
-                "sd_desc": IMPORT_DESC,
+                "sd_desc": IMPORT_MAX_DESC,
                 "sd_status": 1,
                 "created_at": now,
                 "updated_at": now,
@@ -147,7 +152,17 @@ def main():
                 "sd_percentage": item["percentage"],
                 "sd_is_amt": 0,
                 "sd_is_manual": 0,
-                "sd_desc": IMPORT_DESC,
+                "sd_desc": IMPORT_MAX_DESC,
+                "sd_status": 1,
+                "created_at": now,
+                "updated_at": now,
+            })
+            next_id += 1
+        for tier in item["tiers"]:
+            rows.append({
+                "sd_id": next_id,
+                "sd_s_id": item["scholarshipId"],
+                **tier,
                 "sd_status": 1,
                 "created_at": now,
                 "updated_at": now,
@@ -158,6 +173,7 @@ def main():
     print(json.dumps({
         "inserted": len(rows),
         "scholarshipsUpdated": len(planned),
+        "tierRows": sum(len(item["tiers"]) for item in planned),
         "backup": str(backup),
     }, indent=2))
 

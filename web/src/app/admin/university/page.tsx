@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
@@ -14,7 +15,9 @@ import {
   formatAdminDateTime,
   labelFromMap,
 } from "@/components/admin/AdminUi";
+import { AdminListSearch } from "@/components/admin/AdminListSearch";
 import { pageRange, parsePagination } from "@/lib/admin/pagination";
+import { listSearchOrFilter, parseListSearchQuery } from "@/lib/admin/listSearch";
 import { applyStatusFilter, countStatusTabs, parseStatusTab, statusLabel } from "@/lib/admin/status";
 import {
   activateUniversity,
@@ -29,20 +32,26 @@ import { formatUniversityLocation, universityCountryName } from "@/lib/universit
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; page?: string; perPage?: string }>;
+  searchParams: Promise<{ status?: string; page?: string; perPage?: string; q?: string }>;
 }) {
   await requireAdmin();
   const sp = await searchParams;
   const tab = parseStatusTab(sp.status);
   const { page, perPage } = parsePagination(sp);
+  const q = parseListSearchQuery(sp.q);
   const { from, to } = pageRange(page, perPage);
-  const keep = { status: tab === "active" ? undefined : tab };
+  const keep = {
+    status: tab === "active" ? undefined : tab,
+    q: q || undefined,
+  };
   const supabase = createServiceClient();
   let query = supabase
     .from("universities")
     .select("u_id,u_name,u_type,u_status,u_country,u_state,u_logo,created_at", { count: "exact" })
     .order("u_id", { ascending: false });
   query = applyStatusFilter(query, "u_status", tab);
+  const searchFilter = listSearchOrFilter(["u_name"], q, "u_id");
+  if (searchFilter) query = query.or(searchFilter);
   const [{ data: rows, count }, { data: types }, { data: states }, counts] = await Promise.all([
     query.range(from, to),
     supabase.from("university_type").select("ut_id,ut_name"),
@@ -56,12 +65,34 @@ export default async function Page({
 
   return (
     <>
-      <AdminPageHeader title="Universities" actions={<AdminBtn href="/admin/university/new">Add university</AdminBtn>} />
-      <AdminStatusTabs basePath="/admin/university" current={tab} keep={{ perPage }} counts={counts} />
+      <AdminPageHeader
+        title="Universities"
+        actions={
+          <div className="admin-actions admin-page-header-tools">
+            <Suspense fallback={null}>
+              <AdminListSearch
+                basePath="/admin/university"
+                placeholder="Search university name or id…"
+                keep={{
+                  status: tab === "active" ? undefined : tab,
+                  perPage: perPage !== 25 ? perPage : undefined,
+                }}
+              />
+            </Suspense>
+            <AdminBtn href="/admin/university/new">Add university</AdminBtn>
+          </div>
+        }
+      />
+      <AdminStatusTabs
+        basePath="/admin/university"
+        current={tab}
+        keep={{ perPage, q: q || undefined }}
+        counts={counts}
+      />
       <AdminCard>
         <div className="card-body p-0">
           {!rows?.length ? (
-            <EmptyState message="No universities in this view." />
+            <EmptyState message={q ? "No universities match your search." : "No universities in this view."} />
           ) : (
             <AdminTable headers={["Name", "Type", "Location", "Status", "Created", ""]}>
               {rows.map((r) => {

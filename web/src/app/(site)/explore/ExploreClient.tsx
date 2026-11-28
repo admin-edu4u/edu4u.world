@@ -6,6 +6,7 @@ import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import { useT } from "@/components/LocaleProvider";
 import { keepFacetOptions, type ExploreFilterFacets } from "@/lib/exploreFilterFacets";
 import { translateCourseFeeLabel } from "@/lib/courseFeeLabels";
+import { appendScholarshipAwardQuery } from "@/lib/clientScholarshipAward";
 
 // -- Types --
 interface StudyField { c_id: number; c_name: string; }
@@ -24,6 +25,7 @@ interface CourseItem {
   duration: string; intake: string;
   ttl_fees: string; deals: string; scholarship: string; ttl_amt: string;
   ttl_original?: string;
+  scholarship_eligible?: boolean;
   campus?: string; fee_basis?: string; fee_year?: number | null; fee_label?: string;
   fee_items?: { name: string; amount: number }[];
 }
@@ -410,10 +412,18 @@ function CourseCard({ item }: { item: CourseItem }) {
               ))}
               {item.scholarship.startsWith("-") && (
                 <div className="d-flex justify-content-between course-card-scholarship">
-                  <span className="uni-location">{t("courseScholarshipUpTo")}</span>
+                  <span className="uni-location">
+                    {item.scholarship_eligible
+                      ? t("courseScholarshipDiscount")
+                      : t("courseScholarshipUpTo")}
+                  </span>
                   <span
                     className="course-card-scholarship-value"
-                    title={t("exploreScholarshipDiscountHint")}
+                    title={
+                      item.scholarship_eligible
+                        ? t("exploreScholarshipEligibleHint")
+                        : t("exploreScholarshipDiscountHint")
+                    }
                   >
                     {item.scholarship}
                   </span>
@@ -521,10 +531,12 @@ export default function ExploreClient({
       type === "scholarship"
         ? [
           { value: "1", label: t("exploreLevelFoundation") },
-          { value: "2", label: t("exploreLevelDiploma") },
-          { value: "3", label: t("exploreLevelDegree") },
-          { value: "4", label: t("exploreLevelMasters") },
-          { value: "5", label: t("exploreLevelPhd") },
+          { value: "2", label: t("levelPreU") },
+          { value: "3", label: t("exploreLevelDiploma") },
+          { value: "4", label: t("exploreLevelDegree") },
+          { value: "5", label: t("exploreLevelMasters") },
+          { value: "6", label: t("exploreLevelPhd") },
+          { value: "7", label: t("levelProfessional") },
         ]
         : [
           { value: "1", label: t("exploreLevelFoundation") },
@@ -731,8 +743,10 @@ export default function ExploreClient({
       setCourseHasMore(false);
     }
     try {
-      const qs = `${courseQuery}${courseQuery ? "&" : ""}page=${page}`;
-      const res = await fetch(`/api/explore/courses?${qs}`);
+      const params = new URLSearchParams(courseQuery);
+      params.set("page", String(page));
+      appendScholarshipAwardQuery(params);
+      const res = await fetch(`/api/explore/courses?${params.toString()}`);
       const data = await res.json();
       if (requestId !== courseRequestId.current) return;
       if (!data.status) {

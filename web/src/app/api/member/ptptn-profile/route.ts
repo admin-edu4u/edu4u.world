@@ -42,11 +42,13 @@ export async function GET() {
         }
       }
       if (bySubject.size > 0) {
+        const gradeIds = [...new Set(bySubject.values())];
+        profile.gradeIds = gradeIds;
         const { data: grades, error } = await db.from("subject_grades").select("sg_id,sg_grade")
-          .eq("sg_s_id", levelId).in("sg_id", [...new Set(bySubject.values())]);
+          .eq("sg_s_id", levelId).in("sg_id", gradeIds);
         if (error) return NextResponse.json({ status: false }, { status: 500 });
         const byId = new Map((grades ?? []).map((row) => [row.sg_id, row.sg_grade]));
-        profile.grades = [...bySubject.values()].flatMap((id) => byId.get(id) == null ? [] : [String(byId.get(id))]);
+        profile.grades = gradeIds.flatMap((id) => byId.get(id) == null ? [] : [String(byId.get(id))]);
       }
     }
   }

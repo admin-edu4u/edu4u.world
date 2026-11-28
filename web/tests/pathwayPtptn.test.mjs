@@ -5,7 +5,9 @@ import {
   ptptnCourseFeePreview,
   ptptnFeeBalance,
   ptptnEntryCheck,
+  ptptnIncomeTier,
   ptptnInstitution,
+  ptptnPathwayLoanBands,
   ptptnRateOptions,
   ptptnSemesterStatus,
   ptptnStudyMode,
@@ -20,6 +22,26 @@ const applicant = {
   hasSemesterRemaining: true, priorLoan: "none", localStudy: true,
 };
 const estimate = (selected, changes = {}) => estimatePtptn({ ...applicant, ...changes, course: selected });
+
+test("maps Pathway360 income options onto the three published loan tiers", () => {
+  assert.equal(ptptnIncomeTier(1), 0);
+  assert.equal(ptptnIncomeTier(2), 1);
+  assert.equal(ptptnIncomeTier(3), 2);
+  assert.equal(ptptnIncomeTier(undefined), null);
+  const diploma = ptptnPathwayLoanBands(3, 3);
+  assert.deepEqual(
+    diploma.map((band) => band.annual[ptptnIncomeTier(1)]),
+    [6800, 4750],
+  );
+  assert.deepEqual(
+    diploma.map((band) => band.annual[ptptnIncomeTier(2)]),
+    [5100, 3560],
+  );
+  assert.deepEqual(
+    diploma.map((band) => band.annual[ptptnIncomeTier(3)]),
+    [3400, 2380],
+  );
+});
 
 test("uses the published amounts across all full-time tiers", () => {
   const rows = [
@@ -83,7 +105,7 @@ test("checks personal and programme requirements independently of the rate", () 
 
 test("recognizes catalogue institutions and checks the private institution restrictions", () => {
   assert.deepEqual([12, 13, 14, 17, 18, 0].map(ptptnInstitution), ["communityCollege", "polytechnic", "university", "private", "private", "unknown"]);
-  assert.equal(ptptnRateOptions(course(1), "fullTime").status, "unsupportedCourse");
+  assert.equal(ptptnRateOptions(course(1), "fullTime").status, "fullTime");
   assert.equal(ptptnRateOptions(course(1, "private", "Foundation", "UNITAR International University"), "fullTime").status, "fullTime");
   const oom = course(4, "private", "Bachelor's degree", "Universiti Terbuka Malaysia (OUM)");
   assert.deepEqual(ptptnRateOptions(oom, "partTime"), { status: "ceiling", amount: 5470 });
@@ -137,9 +159,10 @@ test("keeps part-time ceilings and unconfirmed courses from producing a programm
   assert.equal(ptptnStudyMode(degree.title, "4 years (part-time)"), "partTime");
   assert.equal(ptptnStudyMode("Bachelor's degree (ODL)"), "distance");
   assert.deepEqual(ptptnCourseFeePreview(degree, "partTime"), { status: "ceiling", amount: 5470 });
-  assert.deepEqual(ptptnCourseFeePreview(degree, "fullTime"), { status: "awaitingRate" });
+  assert.deepEqual(ptptnCourseFeePreview(degree, "fullTime"), { status: "fullTime", annual: [17000, 17000, 17000] });
   assert.deepEqual(ptptnCourseFeePreview({ ...degree, domestic: false }, "fullTime"), { status: "overseas" });
   assert.equal(ptptnInstitution(0, "mmu"), "private");
-  assert.equal(ptptnInstitution(0, "raffles"), "unknown");
+  assert.equal(ptptnInstitution(0, "raffles"), "private");
+  assert.equal(ptptnInstitution(0, "bac-iact-reliance"), "private");
   assert.equal(ptptnInstitution(14, "mmu"), "university");
 });

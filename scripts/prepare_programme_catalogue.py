@@ -12,6 +12,8 @@ from zipfile import ZipFile
 from programme_fee_matching import ITEMISED_FEES, price, reconcile_fees, years
 from programme_catalogue_facts import linked_quote, verified_curriculum, verified_facts
 from award_study_scope import infer_award_scope
+from award_content_parse import build_award_content, clean_title
+from award_tier_parse import build_cgpa_bands
 
 SHEETS = ("Institutions", "Programmes", "Curriculum", "Fees", "Awards", "Intakes",
           "Source comparison", "Documents", "Read me")
@@ -369,6 +371,10 @@ def build_catalogue(book, existing):
     courses_by_uni = defaultdict(list)
     for course in courses:
         courses_by_uni[course["c_uni"]].append(course)
+    cgpa_bands = build_cgpa_bands([
+        row for row in existing.get("subject_grades", [])
+        if str(row.get("sg_status")) == "1"
+    ])
     for identifier, parts in documents(book["Awards"], "Award / offer document").items():
         row = parts[0]
         title = row["Award / offer document"]
@@ -382,23 +388,25 @@ def build_catalogue(book, existing):
         )
         scope = infer_award_scope(title, details_text, active_subcategories, courses_by_uni.get(uni_id, []))
         publishable = bool(scope["s_study_field"]) or bool(scope["all_fields"])
+        content = build_award_content(
+            details_text,
+            row.get("Year / intake limitation") or "",
+            cgpa_bands,
+        )
         awards.append({
             "s_id": previous["s_id"] if previous else award_id(),
-            "s_url_code": "award-" + identifier, "s_title": title.rsplit(".", 1)[0] if re.search(r"\.(?:pdf|docx?)$", title, re.I) else title,
+            "s_url_code": "award-" + identifier,
+            "s_title": clean_title(title),
             "s_uni_id": uni_id, "s_type": "0", "s_coverage": "0",
             "s_is_corporate": 0, "s_c_name": None, "s_c_logo": None, "s_has_interview": 0,
             "s_level_id": scope["s_level_id"] or "",
             "s_study_field": scope["s_study_field"],
-            "s_criteria": None, "s_award": None, "s_application": None,
-            "s_requirement": row["Year / intake limitation"], "s_highlights": paragraph(row["Year / intake limitation"]),
-            # Keep each workbook cell as its own labelled block. This makes the
-            # import rerunnable and lets the public page preserve document order
-            # when a source spans several Awards rows.
-            "s_details": "".join(
-                f"<h3>Part {int(part['Part'])}</h3>"
-                + paragraph(part["Detailed eligibility, amount and conditions"])
-                for part in parts
-            ),
+            "s_criteria": content["s_criteria"] or None,
+            "s_award": content["s_award"] or None,
+            "s_application": content["s_application"] or None,
+            "s_requirement": row["Year / intake limitation"],
+            "s_highlights": content["s_highlights"] or None,
+            "s_details": content["s_details"] or None,
             # Keep unclear awards inactive (draft) until study fields are confirmed.
             "s_status": 1 if publishable else 98,
             "i18n": {

@@ -10,7 +10,12 @@ import type { Locale } from "@/lib/i18n/config";
 import { isValidEmail } from "@/lib/email";
 import { signupPasswordErrorKey } from "@/lib/password";
 import { PasswordInput } from "@/components/ui/PasswordInput";
-import { ACCOUNT_ROUTES } from "@/lib/member/accountSections";
+import {
+  buildPathwaySaveBody,
+  clearPathwayPendingAuth,
+  loadPathwayPendingAuth,
+  persistPathwayProfile,
+} from "@/lib/pathwayPersistClient";
 
 type ModalKind = "login" | "signup" | "pathway" | "language" | null;
 
@@ -171,6 +176,26 @@ export function SiteModals() {
     if (modal !== "login") setLoginError("");
   }, [modal]);
 
+  const finishPathwayPendingAuth = useCallback(async () => {
+    const pending = loadPathwayPendingAuth();
+    const local = buildPathwaySaveBody({ preferredCourseId: pending?.preferredCourseId });
+    const hasPathway =
+      local.describe.length > 0
+      || local.interest.length > 0
+      || local.characters.length > 0;
+    if (pending) clearPathwayPendingAuth();
+    if (hasPathway) {
+      try {
+        await persistPathwayProfile({ preferredCourseId: pending?.preferredCourseId });
+      } catch {
+        // Account is still created/logged in even if Pathway sync fails.
+      }
+    }
+    if (pending?.redirect) {
+      router.push(pending.redirect);
+    }
+  }, [router]);
+
   const onLoginSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoginError("");
@@ -220,12 +245,13 @@ export function SiteModals() {
       }
       form.reset();
       closeModal();
-      router.refresh();
       window.dispatchEvent(
         new CustomEvent("edu4u:member-login", {
           detail: { userId: data.userId, email: data.email ?? email },
         }),
       );
+      await finishPathwayPendingAuth();
+      router.refresh();
     } catch {
       setLoginError(t("networkError"));
     } finally {
@@ -276,7 +302,30 @@ export function SiteModals() {
         return;
       }
       form.reset();
-      setModal("login");
+      // Auto-login after signup so Pathway360 can save onto the new account.
+      const loginRes = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email, password }),
+      });
+      const loginData = (await loginRes.json()) as {
+        status?: boolean;
+        userId?: number;
+        email?: string;
+      };
+      if (loginData.status && loginData.userId) {
+        closeModal();
+        window.dispatchEvent(
+          new CustomEvent("edu4u:member-login", {
+            detail: { userId: loginData.userId, email: loginData.email ?? email },
+          }),
+        );
+        await finishPathwayPendingAuth();
+        router.refresh();
+      } else {
+        setModal("login");
+      }
     } catch {
       setSignupError(t("networkError"));
     } finally {
@@ -618,17 +667,19 @@ export function SiteModals() {
           transform: drawerOpen ? "translateX(0)" : "translateX(100%)",
           transition: "transform 0.3s ease",
           overflowY: "auto",
+          display: "flex",
+          flexDirection: "column",
         }}
       >
-        <div className="col-12">
-          <div>
-            <div className="d-flex justify-content-between">
+        <div className="col-12 d-flex flex-column flex-grow-1" style={{ minHeight: 0 }}>
+          <div className="d-flex flex-column flex-grow-1" style={{ minHeight: 0 }}>
+            <div className="d-flex justify-content-between flex-shrink-0">
               <div className="text-start mt-6" />
               <div className="text-end mt-9 me-8" data-kt-drawer-dismiss="true" role="button" tabIndex={0}>
                 <X weight="light" size={24} color="#9C9C9C" data-kt-drawer-dismiss="true" />
               </div>
             </div>
-            <div className="drawer-menu-content mt-5 text-center pb-10">
+            <div className="drawer-menu-content mt-5 text-center pb-10 flex-grow-1">
               {[
                 { href: "/explore/university", label: "uni" },
                 { href: "/explore/course", label: "courses" },
@@ -648,51 +699,22 @@ export function SiteModals() {
               <a className="mobile-sidebar-option mt-5 text-start cursor" style={{ fontWeight: 500 }} id="pathway">{t("pathway360")}</a>
               <Link className="mobile-sidebar-option mt-5 text-start cursor" style={{ fontWeight: 500 }} href="/contact-us" onClick={() => setDrawerOpen(false)}>{t("enquireNow")}</Link>
 
-              <div className={`drawer-account-actions mt-10${member ? " is-member" : ""}`} id="mobile-sidebar-login">
-                {member ? (
-                  <div className="text-start">
-                    <p className="mb-3" style={{ fontSize: 14, color: "#666" }}>
-                      {member.email}
-                    </p>
-                    <Link
-                      className="sidebar-login d-block text-center w-100 mb-2"
-                      href={ACCOUNT_ROUTES.account}
-                      onClick={() => setDrawerOpen(false)}
-                    >
-                      {t("myAccount")}
-                    </Link>
-                    <Link
-                      className="sidebar-login d-block text-center w-100 mb-2"
-                      href={ACCOUNT_ROUTES["student-profile"]}
-                      onClick={() => setDrawerOpen(false)}
-                    >
-                      {t("studentProfile")}
-                    </Link>
-                    <Link
-                      className="sidebar-login d-block text-center w-100 mb-3"
-                      href={ACCOUNT_ROUTES.documents}
-                      onClick={() => setDrawerOpen(false)}
-                    >
-                      {t("myDocument")}
-                    </Link>
-                    <button type="button" className="sidebar-login d-block text-center w-100" onClick={onLogout}>
-                      {t("logOut")}
-                    </button>
+              {!member ? (
+                <div className="drawer-account-actions mt-10" id="mobile-sidebar-login">
+                  <div>
+                    <a className="sidebar-login d-block text-center w-100" id="login_btn">{t("logIn")}</a>
                   </div>
-                ) : (
-                  <>
-                    <div>
-                      <a className="sidebar-login d-block text-center w-100" id="login_btn">{t("logIn")}</a>
-                    </div>
-                    <div>
-                      <a className="sidebar-get-started d-block w-100" id="pathway_start">{t("homeGetStarted")}</a>
-                    </div>
-                  </>
-                )}
-              </div>
-              <div>
-                <Link className="d-block w-100 sidebar-apply-now mt-5" href="/explore/course" onClick={() => setDrawerOpen(false)}>{t("applyNowUncap")}</Link>
-              </div>
+                  <div>
+                    <a className="sidebar-get-started d-block w-100" id="pathway_start">{t("homeGetStarted")}</a>
+                  </div>
+                </div>
+              ) : (
+                <div className="drawer-logout-footer mt-auto pt-8" id="mobile-sidebar-login">
+                  <button type="button" className="sidebar-login d-block text-center w-100" onClick={onLogout}>
+                    {t("logOut")}
+                  </button>
+                </div>
+              )}
               {/* Language selector lives in the header next to the hamburger (globe icon) */}
             </div>
           </div>

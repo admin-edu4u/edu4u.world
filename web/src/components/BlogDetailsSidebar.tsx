@@ -1,71 +1,128 @@
 "use client";
 
+import Link from "next/link";
 import { CDN } from "@/lib/cdn";
-import { BlogDetailsShare } from "@/components/BlogDetailsShare";
-import { FacebookLogo, TwitterLogo, UserCircle } from "@phosphor-icons/react/dist/ssr";
+import { BlogDetailsShareBar } from "@/components/BlogDetailsShare";
+import { GraduationCap, ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { useT } from "@/components/LocaleProvider";
+
+type RelatedPost = {
+  b_id: number;
+  b_url_code: string;
+  b_title: string;
+  b_img: string;
+  created_at: string;
+};
 
 type Props = {
   pageUrl: string;
+  related?: RelatedPost[];
+  variant?: "full" | "cta";
 };
 
-export function BlogDetailsSidebar({ pageUrl }: Props) {
+function formatDate(dateStr: string): string {
+  const d = new Date(dateStr);
+  const day = d.getDate().toString().padStart(2, "0");
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${day} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function openPathwayModal() {
+  window.dispatchEvent(new CustomEvent("edu4u:open-modal", { detail: { kind: "pathway" } }));
+}
+
+export function BlogDetailsSidebar({ pageUrl, related = [], variant = "full" }: Props) {
   const t = useT();
-  function openPathwayModal() {
-    window.dispatchEvent(new CustomEvent("edu4u:open-modal", { detail: { kind: "pathway" } }));
-  }
 
   return (
-    <div className="blog-share">
-      <div className="blog-share-div text-center">
-        <UserCircle
-          weight="fill"
-          size={24}
-          color="#1F1F1F"
-          style={{ display: "block", margin: "0 auto" }}
-        />
-        <span className="d-block">{t("blogDesc")}</span>
-        <button type="button" onClick={openPathwayModal}>
+    <div className={`blog-details-rail${variant === "cta" ? " blog-details-rail--cta-only" : ""}`}>
+      <div className="blog-details-cta-card">
+        <div className="blog-details-cta-icon" aria-hidden>
+          <GraduationCap size={22} weight="fill" />
+        </div>
+        <p>{t("blogDesc")}</p>
+        <button type="button" className="blog-details-cta-btn" onClick={openPathwayModal}>
           {t("registerNow")}
         </button>
       </div>
-      <span className="share-post-text d-block">{t("sharePost")}</span>
-      <div className="d-flex">
-        <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X">
-          <TwitterLogo size={22} weight="fill" color="#999999" />
-        </a>
-        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}&display=popup`} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">
-          <FacebookLogo size={22} weight="fill" color="#999999" />
-        </a>
-        <BlogDetailsShare />
-      </div>
+
+      {variant === "full" && (
+        <>
+          <div className="blog-details-aside-share">
+            <BlogDetailsShareBar pageUrl={pageUrl} />
+          </div>
+
+          {related.length > 0 && (
+            <div className="blog-details-aside-related">
+              <h2>{t("relatedPosts", "More from the journal")}</h2>
+              <ul>
+                {related.map((post) => (
+                  <li key={post.b_id}>
+                    <Link href={`/blog-details/${post.b_url_code}`} className="blog-details-aside-related-link">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`${CDN}/images/blogs/${post.b_img}`}
+                        alt=""
+                        width={72}
+                        height={54}
+                      />
+                      <span>
+                        <time dateTime={post.created_at}>{formatDate(post.created_at)}</time>
+                        <strong>{post.b_title}</strong>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function BlogDetailsRelated({ posts }: { posts: RelatedPost[] }) {
+  return (
+    <div className="blog-details-related-grid">
+      {posts.map((post) => (
+        <article key={post.b_id} className="blog-details-related-card">
+          <Link href={`/blog-details/${post.b_url_code}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${CDN}/images/blogs/${post.b_img}`}
+              alt={post.b_title}
+              width={640}
+              height={400}
+              loading="lazy"
+            />
+            <time dateTime={post.created_at}>{formatDate(post.created_at)}</time>
+            <h3>{post.b_title}</h3>
+          </Link>
+        </article>
+      ))}
     </div>
   );
 }
 
 export function BlogDetailsPathwayCTA({ imgSrc }: { imgSrc: string }) {
   const t = useT();
-  function openPathwayModal() {
-    window.dispatchEvent(new CustomEvent("edu4u:open-modal", { detail: { kind: "pathway" } }));
-  }
 
   return (
-    <div className="mt-20">
-      <div className="mw-1024 mx-auto">
-        <div className="col-12 m-0 row pt-20 pb-lg-20 align-items-center">
-          <div className="col-lg-7 col-12 order-2 order-lg-1 mt-lg-0 mt-20">
-            <span className="d-block text-center text-lg-start home-title-3 mb-3">
-              {t("blogDesc")}
-            </span>
-            <a className="home-btn-get-started-2" style={{ cursor: "pointer" }} onClick={openPathwayModal}>
-              {t("registerNow")}
-            </a>
-          </div>
-          <div className="col-lg-5 col-12 d-flex justify-lg-content-end justify-content-center order-1 order-lg-2">
-            <img src={imgSrc} alt="Register" />
-          </div>
+    <section className="blog-details-pathway">
+      <div className="blog-details-shell blog-details-pathway-inner">
+        <div className="blog-details-pathway-copy">
+          <h2>{t("blogDesc")}</h2>
+          <button type="button" className="blog-details-pathway-btn" onClick={openPathwayModal}>
+            {t("registerNow")}
+            <ArrowRight size={18} weight="bold" aria-hidden />
+          </button>
+        </div>
+        <div className="blog-details-pathway-media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={imgSrc} alt="" />
         </div>
       </div>
-    </div>
+    </section>
   );
 }

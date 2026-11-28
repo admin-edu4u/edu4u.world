@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useT } from "@/components/LocaleProvider";
 import { formatMoney, formatMoneyRange } from "@/lib/money";
 import {
-  estimatePtptn, ptptnCourseFeePreview, ptptnEntryCheck, ptptnFeeBalance, ptptnIncomeBand,
+  estimatePtptn, ptptnCourseFeePreview, ptptnEntryCheck, ptptnFeeBalance, ptptnIncomeTier,
   type PtptnCourse, type PtptnMode,
 } from "@/lib/pathwayPtptn";
 import { loadPathwayMatchInput, type PathwayMatchInput } from "@/lib/pathwayQuizStorage";
@@ -64,18 +64,18 @@ function PathwayEstimate({ pathway, maximum, ...props }: CourseLoanProps & {
 }) {
   const t = useT();
   const { course, mode } = props;
-  const incomeAtMost8000 = ptptnIncomeBand(pathway.income);
+  const tier = ptptnIncomeTier(pathway.income);
   const malaysian = pathway.malaysian === 1 ? true : pathway.malaysian === 2 ? false : undefined;
   const entry = ptptnEntryCheck(course.level, pathway.ptptn);
-  // Pathway360 captures income, not STR. Use the income band for an exact published tier.
+  // Pathway360 maps the three income options onto published tiers (STR is not collected).
   const estimate = estimatePtptn({
     course,
     mode,
     verifiedRate: "",
     age: pathway.ptptn?.age,
     malaysian,
-    incomeAtMost8000,
-    str: incomeAtMost8000 == null ? undefined : false,
+    incomeAtMost8000: tier === 0 || tier === 1 ? true : tier === 2 ? false : undefined,
+    str: tier === 0 ? true : tier != null ? false : undefined,
     localStudy: true,
     priorLoan: "unknown",
   });

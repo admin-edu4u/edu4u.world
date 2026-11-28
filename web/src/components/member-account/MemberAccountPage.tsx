@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "@phosphor-icons/react/dist/ssr";
+import { Camera, PencilSimple, X } from "@phosphor-icons/react/dist/ssr";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,6 +20,32 @@ const CloseSvg = () => (
   <X weight="light" size={24} color="white" />
 );
 
+const SECTION_META: Record<
+  AccountSection,
+  { titleKey: "myAccount" | "studentProfile" | "myDocument"; leadKey: string; leadFallback: string }
+> = {
+  account: {
+    titleKey: "myAccount",
+    leadKey: "accountLead",
+    leadFallback: "Update your photo, contact details, and password.",
+  },
+  "student-profile": {
+    titleKey: "studentProfile",
+    leadKey: "studentProfileLead",
+    leadFallback: "Your academic results and Pathway360 character profile.",
+  },
+  documents: {
+    titleKey: "myDocument",
+    leadKey: "documentsLead",
+    leadFallback: "Upload verification documents, transcripts, and your resume.",
+  },
+};
+
+function translateText(t: (key: string) => string, key: string, fallback: string): string {
+  const value = t(key);
+  return value !== key ? value : fallback;
+}
+
 type Props = {
   /** @deprecated Section is derived from the URL when using account layout. */
   section?: AccountSection;
@@ -31,13 +57,16 @@ export function MemberAccountPage({ section: sectionProp }: Props = {}) {
   const pathname = usePathname();
   const section =
     sectionProp ?? accountSectionFromPath(pathname ?? "") ?? "account";
+  const meta = SECTION_META[section];
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [data, setData] = useState<MemberProfilePayload | null>(null);
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
   const [saveMsg, setSaveMsg] = useState("");
+  const [saveError, setSaveError] = useState(false);
   const [pwdOpen, setPwdOpen] = useState(false);
   const [pwdError, setPwdError] = useState("");
   const [pwdSaving, setPwdSaving] = useState(false);
@@ -51,6 +80,7 @@ export function MemberAccountPage({ section: sectionProp }: Props = {}) {
 
   const loadProfile = useCallback(async () => {
     setSaveMsg("");
+    setSaveError(false);
     try {
       const res = await fetch("/api/member/profile", { credentials: "include" });
       const json = (await res.json()) as MemberProfilePayload | { status: false };
@@ -62,6 +92,8 @@ export function MemberAccountPage({ section: sectionProp }: Props = {}) {
       }
     } catch {
       /* profile fetch failed; shell stays visible */
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -73,6 +105,7 @@ export function MemberAccountPage({ section: sectionProp }: Props = {}) {
     e.preventDefault();
     setSaving(true);
     setSaveMsg("");
+    setSaveError(false);
     try {
       const form = new FormData();
       form.set("name", name);
@@ -90,9 +123,11 @@ export function MemberAccountPage({ section: sectionProp }: Props = {}) {
         router.refresh();
         await loadProfile();
       } else {
+        setSaveError(true);
         setSaveMsg(json.msg && t(json.msg) !== json.msg ? t(json.msg) : t("errSystem"));
       }
     } catch {
+      setSaveError(true);
       setSaveMsg(t("networkError"));
     } finally {
       setSaving(false);
@@ -194,158 +229,278 @@ export function MemberAccountPage({ section: sectionProp }: Props = {}) {
     }
   };
 
+  const blankAvatar = "/assets/media/svg/avatars/blank_1.svg";
+
   return (
     <>
       <div className="edu-member-account-page">
         <div className="container edu-member-account-container">
-          <h1 className="edu-member-account-title">{t("account")}</h1>
+          <header className="edu-member-account-header">
+            <p className="edu-member-account-eyebrow">{t("account")}</p>
+            <h1 className="edu-member-account-title">{t(meta.titleKey)}</h1>
+            <p className="edu-member-account-lead">
+              {translateText(t, meta.leadKey, meta.leadFallback)}
+            </p>
+          </header>
+
           <div className="edu-member-account-layout edu-profile-modal-layout">
             <MemberAccountMobileNav active={section} />
             <MemberAccountSidebar active={section} />
             <div className="edu-profile-main edu-member-account-main">
-                    {section === "account" && (
-                      <div className="edu-profile-panel" id="my_account">
-                        <form id="update_user_form" onSubmit={onSaveAccount}>
-                          <div
-                            className="d-flex align-items-center image-input image-input-outline"
-                            style={{
-                              backgroundImage: "url('/assets/media/svg/avatars/blank_1.svg')",
-                            }}
-                          >
-                            <div
-                              className="image-input-wrapper w-100px h-100px modal-profile-img"
-                              style={{
-                                backgroundImage: `url('${photoPreview || "/assets/media/svg/avatars/blank_1.svg"}')`,
+              {section === "account" && (
+                <div className="edu-profile-panel edu-account-settings" id="my_account">
+                  <form id="update_user_form" className="edu-account-settings-form" onSubmit={onSaveAccount}>
+                    <section className="edu-account-settings-section">
+                      <div className="edu-account-photo-row">
+                        <div
+                          className="edu-account-avatar"
+                          style={{
+                            backgroundImage: `url('${photoPreview || blankAvatar}')`,
+                          }}
+                          role="img"
+                          aria-label={t("name")}
+                        />
+                        <div className="edu-account-photo-copy">
+                          <span className="edu-account-section-title">
+                            {translateText(t, "profilePhoto", "Profile photo")}
+                          </span>
+                          <p className="edu-account-section-desc">
+                            {translateText(
+                              t,
+                              "profilePhotoHint",
+                              "JPG or PNG, ideally square.",
+                            )}
+                          </p>
+                          <label className="edu-account-secondary-btn">
+                            <Camera size={16} weight="regular" aria-hidden />
+                            <span>
+                              {t("uploadPhoto") !== "uploadPhoto" ? t("uploadPhoto") : "Upload photo"}
+                            </span>
+                            <input
+                              type="file"
+                              name="profile_pic"
+                              accept=".png,.jpg,.jpeg"
+                              className="edu-account-docs-input-hidden"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (!f) return;
+                                setPhotoFile(f);
+                                setPhotoPreview(URL.createObjectURL(f));
                               }}
                             />
-                            <div className="ms-5 modal-upload-img">
-                              <label>
-                                <span>{t("uploadPhoto") !== "uploadPhoto" ? t("uploadPhoto") : "Upload photo"}</span>
-                                <input
-                                  type="file"
-                                  name="profile_pic"
-                                  accept=".png,.jpg,.jpeg"
-                                  className="d-none"
-                                  onChange={(e) => {
-                                    const f = e.target.files?.[0];
-                                    if (!f) return;
-                                    setPhotoFile(f);
-                                    setPhotoPreview(URL.createObjectURL(f));
-                                  }}
-                                />
-                              </label>
-                            </div>
-                          </div>
-                          <div className="mt-10">
-                            <div className="mb-8">
-                              <label className="form-label modal-profile-title" htmlFor="profile_name">
-                                {t("name")}
-                              </label>
-                              <input
-                                type="text"
-                                id="profile_name"
-                                className="form-control form-control-solid"
-                                name="name"
-                                value={name}
-                                placeholder={t("enterFullname")}
-                                onChange={(e) => setName(e.target.value)}
-                              />
-                            </div>
-                            <div className="mb-8">
-                              <label className="form-label modal-profile-title" htmlFor="profile_contact">
-                                {t("phoneNumber")}
-                              </label>
-                              <input
-                                type="tel"
-                                id="profile_contact"
-                                className="form-control form-control-solid"
-                                name="contact_no"
-                                value={contact}
-                                placeholder={t("enterPhoneNum")}
-                                onChange={(e) => setContact(e.target.value)}
-                              />
-                            </div>
-                            <div className="mb-8">
-                              <span className="modal-profile-title d-block">{t("emailPassword")}</span>
-                              <span className="modal-email-desc d-block">
-                                {t("youCanLogin")}
-                                <a href={`mailto:${data?.details.email ?? ""}`}>{data?.details.email}</a>
-                                {t("andYourPassword")}
-                              </span>
-                              <button
-                                type="button"
-                                className="modal-upload-img mt-3 chnage-pwd-btn"
-                                onClick={() => setPwdOpen(true)}
-                              >
-                                {t("changePassword")}
-                              </button>
-                            </div>
-                          </div>
-                          {saveMsg ? <p className="text-success small">{saveMsg}</p> : null}
-                          <button type="submit" className="btn-submit-contact-us float-end" disabled={saving}>
-                            {saving ? t("loading") : t("save")}
-                          </button>
-                        </form>
+                          </label>
+                          {photoFile ? (
+                            <span className="edu-account-file-chip">{photoFile.name}</span>
+                          ) : null}
+                        </div>
                       </div>
-                    )}
+                    </section>
 
-                    {section === "student-profile" && data && (
-                      <div className="edu-profile-panel" id="student_profile">
-                        <span className="modal-profile-title">{t("myAcademicResult")}</span>
-                        <div id="academic_result_list" className="mt-3">
+                    <section className="edu-account-settings-section">
+                      <h2 className="edu-account-section-title">
+                        {translateText(t, "accountYourDetails", "Your details")}
+                      </h2>
+                      <div className="edu-account-field">
+                        <label className="edu-account-label" htmlFor="profile_name">
+                          {t("name")}
+                        </label>
+                        <input
+                          type="text"
+                          id="profile_name"
+                          className="edu-account-input"
+                          name="name"
+                          value={name}
+                          placeholder={t("enterFullname")}
+                          onChange={(e) => setName(e.target.value)}
+                          autoComplete="name"
+                        />
+                      </div>
+                      <div className="edu-account-field">
+                        <label className="edu-account-label" htmlFor="profile_contact">
+                          {t("phoneNumber")}
+                        </label>
+                        <input
+                          type="tel"
+                          id="profile_contact"
+                          className="edu-account-input"
+                          name="contact_no"
+                          value={contact}
+                          placeholder={t("enterPhoneNum")}
+                          onChange={(e) => setContact(e.target.value)}
+                          autoComplete="tel"
+                        />
+                      </div>
+                    </section>
+
+                    <section className="edu-account-settings-section">
+                      <h2 className="edu-account-section-title">{t("emailPassword")}</h2>
+                      <div className="edu-account-security-card">
+                        <div className="edu-account-security-copy">
+                          <span className="edu-account-security-label">
+                            {translateText(t, "signInEmail", "Sign-in email")}
+                          </span>
+                          <span className="edu-account-security-value">
+                            {data?.details.email ? (
+                              <a href={`mailto:${data.details.email}`}>{data.details.email}</a>
+                            ) : (
+                              <span className="edu-account-muted">
+                                {translateText(t, "notSet", "Not set")}
+                              </span>
+                            )}
+                          </span>
+                          <p className="edu-account-section-desc">
+                            {translateText(
+                              t,
+                              "passwordSecurityHint",
+                              "Use a strong password you do not reuse elsewhere.",
+                            )}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          className="edu-account-secondary-btn"
+                          onClick={() => setPwdOpen(true)}
+                        >
+                          {t("changePassword")}
+                        </button>
+                      </div>
+                    </section>
+
+                    <div className="edu-account-form-footer">
+                      {saveMsg ? (
+                        <p
+                          className={`edu-account-feedback${saveError ? " edu-account-feedback--error" : " edu-account-feedback--success"}`}
+                          role="status"
+                        >
+                          {saveMsg}
+                        </p>
+                      ) : (
+                        <span className="edu-account-footer-spacer" aria-hidden />
+                      )}
+                      <button
+                        type="submit"
+                        className="btn-submit-contact-us edu-account-save"
+                        disabled={saving}
+                      >
+                        {saving ? t("loading") : t("save")}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              {section === "student-profile" && (
+                <div className="edu-profile-panel edu-account-student" id="student_profile">
+                  {loading ? (
+                    <div className="edu-account-skeleton" aria-busy="true" aria-label={t("loading")}>
+                      <div className="edu-account-skeleton-line" />
+                      <div className="edu-account-skeleton-line edu-account-skeleton-line--short" />
+                      <div className="edu-account-skeleton-block" />
+                    </div>
+                  ) : !data ? (
+                    <p className="edu-account-empty" role="alert">
+                      {translateText(t, "profileLoadError", "Could not load your profile. Please refresh.")}
+                    </p>
+                  ) : (
+                    <>
+                      <section className="edu-account-settings-section">
+                        <h2 className="edu-account-section-title">{t("myAcademicResult")}</h2>
+                        <div id="academic_result_list" className="edu-account-result-list">
                           {data.result.length === 0 ? (
-                            <p className="profile-character-desc">{t("noData") !== "noData" ? t("noData") : "—"}</p>
+                            <p className="edu-account-empty">
+                              {t("noData") !== "noData" ? t("noData") : "No academic results yet."}
+                            </p>
                           ) : (
-                            <ul className="list-unstyled">
+                            <ul className="edu-account-result-ul">
                               {data.result.map((r) => (
-                                <li key={r.id} className="profile-character-desc">
-                                  {r.name}: {r.grade}
+                                <li key={r.id} className="edu-account-result-row">
+                                  <span className="edu-account-result-name">{r.name}</span>
+                                  <span className="edu-account-result-grade">{r.grade}</span>
                                 </li>
                               ))}
                             </ul>
                           )}
                         </div>
-                        <span className="modal-profile-title d-block pt-10">{t("top3Characters")}</span>
-                        <span className="d-block profile-character-desc pt-2">{t("selectCharacter")}</span>
-                        <div className="mt-5 row g-3">
-                          {data.character.map((c) => (
-                            <div key={c.id} className="col-4 text-center">
-                              {c.img ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img src={c.img} alt="" className="character-img w-100" />
-                              ) : null}
-                              <span className="character-profile-title d-block mt-2">{c.name}</span>
-                            </div>
-                          ))}
-                        </div>
-                        <Link className="text-edit-pathway d-block pt-10" href="/characters">
-                          {t("editProfile")}
-                        </Link>
-                      </div>
-                    )}
+                      </section>
 
-                    {section === "documents" && data ? (
-                      <MemberAccountDocumentsPanel
-                        data={data}
-                        t={t}
-                        documentStatusLabel={documentStatusLabel}
-                        icFrontFile={icFrontFile}
-                        icBackFile={icBackFile}
-                        resultFiles={resultFiles}
-                        resumeFiles={resumeFiles}
-                        onIcFrontChange={setIcFrontFile}
-                        onIcBackChange={setIcBackFile}
-                        onResultChange={setResultFiles}
-                        onResumeChange={setResumeFiles}
-                        onRemoveDocument={(id) => void onRemoveDocument(id)}
-                        onSubmit={onSaveDocuments}
-                        docMsg={docMsg}
-                        docError={docError}
-                        docSaving={docSaving}
-                      />
-                    ) : null}
+                      <section className="edu-account-settings-section">
+                        <div className="edu-account-section-head">
+                          <div>
+                            <h2 className="edu-account-section-title">{t("top3Characters")}</h2>
+                            <p className="edu-account-section-desc">{t("selectCharacter")}</p>
+                          </div>
+                          <Link className="edu-account-text-link" href="/characters">
+                            <PencilSimple size={14} weight="bold" aria-hidden />
+                            {t("editProfile")}
+                          </Link>
+                        </div>
+                        {data.character.length === 0 ? (
+                          <p className="edu-account-empty">
+                            {translateText(
+                              t,
+                              "noCharactersYet",
+                              "Take Pathway360 to discover your top characters.",
+                            )}
+                          </p>
+                        ) : (
+                          <div className="edu-account-character-grid">
+                            {data.character.map((c) => (
+                              <div key={c.id} className="edu-account-character-card">
+                                {c.img ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img src={c.img} alt="" className="edu-account-character-img" />
+                                ) : (
+                                  <div className="edu-account-character-img edu-account-character-img--empty" />
+                                )}
+                                <span className="edu-account-character-name">{c.name}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </section>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {section === "documents" &&
+                (loading ? (
+                  <div className="edu-profile-panel" aria-busy="true" aria-label={t("loading")}>
+                    <div className="edu-account-skeleton">
+                      <div className="edu-account-skeleton-line" />
+                      <div className="edu-account-skeleton-line edu-account-skeleton-line--short" />
+                      <div className="edu-account-skeleton-block" />
+                      <div className="edu-account-skeleton-block" />
+                    </div>
                   </div>
+                ) : !data ? (
+                  <div className="edu-profile-panel">
+                    <p className="edu-account-empty" role="alert">
+                      {translateText(t, "profileLoadError", "Could not load your profile. Please refresh.")}
+                    </p>
+                  </div>
+                ) : (
+                  <MemberAccountDocumentsPanel
+                    data={data}
+                    t={t}
+                    documentStatusLabel={documentStatusLabel}
+                    icFrontFile={icFrontFile}
+                    icBackFile={icBackFile}
+                    resultFiles={resultFiles}
+                    resumeFiles={resumeFiles}
+                    onIcFrontChange={setIcFrontFile}
+                    onIcBackChange={setIcBackFile}
+                    onResultChange={setResultFiles}
+                    onResumeChange={setResumeFiles}
+                    onRemoveDocument={(id) => void onRemoveDocument(id)}
+                    onSubmit={onSaveDocuments}
+                    docMsg={docMsg}
+                    docError={docError}
+                    docSaving={docSaving}
+                  />
+                ))}
             </div>
+          </div>
         </div>
       </div>
 

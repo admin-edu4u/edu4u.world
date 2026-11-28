@@ -229,6 +229,9 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    // Drop awards with no published amount or percentage (never show RM0).
+    list = list.filter((s) => Boolean(s.max_discount));
+
     const clean = list.map(({ s_study_field, s_level, s_uni_id: _uniId, ...rest }) => rest);
     const pageList = clean.slice(offset, offset + limit);
     const hasMore = offset + limit < clean.length;

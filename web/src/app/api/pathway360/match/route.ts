@@ -6,8 +6,8 @@ import { pickLocalizedFields } from "@/lib/i18n/cms";
 import { CMS_I18N_FIELDS } from "@/lib/admin/cmsFields";
 import {
   matchPercentagesForVotes,
-  tallyCharacterVotes,
-  type CharacterVote,
+  pickTopCharacterVotes,
+  tallyWeightedCharacterVotes,
 } from "@/lib/pathwayCharacterMatch";
 
 type Body = {
@@ -24,37 +24,65 @@ function isActivePersonality(status: unknown): boolean {
   return String(status) === "1";
 }
 
-async function countCoursesForCharacter(supabase: ReturnType<typeof createPublicClient>, characterId: number) {
-  const { data: subCats } = await supabase.from("sub_cats").select("sc_id, sc_character").eq("sc_status", 1);
+async function countCoursesForCharacters(
+  supabase: ReturnType<typeof createPublicClient>,
+  characterIds: number[],
+) {
+  const counts = new Map<number, { courseCount: number; universityCount: number }>();
+  for (const id of characterIds) counts.set(id, { courseCount: 0, universityCount: 0 });
+  if (!characterIds.length) return counts;
 
-  const subCatIds = (subCats ?? [])
-    .filter((row) => Number(row.sc_character) === characterId || String(row.sc_character) === String(characterId))
-    .map((r) => r.sc_id);
+  const { data: subCats } = await supabase
+    .from("sub_cats")
+    .select("sc_id, sc_character")
+    .eq("sc_status", 1);
 
-  if (subCatIds.length === 0) {
-    return { courseCount: 0, universityCount: 0 };
+  const wanted = new Set(characterIds);
+  const subCatToCharacters = new Map<number, number[]>();
+  for (const row of subCats ?? []) {
+    const raw = row.sc_character;
+    if (raw == null || raw === "") continue;
+    const characterId = Number(raw);
+    if (!Number.isFinite(characterId) || !wanted.has(characterId)) continue;
+    const list = subCatToCharacters.get(row.sc_id) || [];
+    list.push(characterId);
+    subCatToCharacters.set(row.sc_id, list);
   }
+
+  const subCatIds = [...subCatToCharacters.keys()];
+  if (!subCatIds.length) return counts;
 
   const { data: courses } = await supabase
     .from("courses")
-    .select("c_id, c_uni")
+    .select("c_id, c_uni, c_sub_cat, c_amount")
     .eq("c_status", 1)
+    .gt("c_amount", 0)
     .in("c_sub_cat", subCatIds);
 
-  const rows = courses ?? [];
-  const uniIds = new Set(rows.map((c) => c.c_uni).filter((id) => typeof id === "number"));
-  return { courseCount: rows.length, universityCount: uniIds.size };
-}
+  const courseSets = new Map<number, Set<number>>();
+  const uniSets = new Map<number, Set<number>>();
+  for (const id of characterIds) {
+    courseSets.set(id, new Set());
+    uniSets.set(id, new Set());
+  }
 
-function pickTopActiveVotes(allVotes: CharacterVote[], activeIds: Set<number>, limit: number) {
-  const eligible = allVotes.filter((v) => activeIds.has(v.characterId)).slice(0, limit);
-  const percentages = matchPercentagesForVotes(eligible);
-  return eligible.map((vote, i) => ({
-    characterId: vote.characterId,
-    count: vote.count,
-    percentage: percentages[i] ?? 75,
-    rank: i + 1,
-  }));
+  for (const course of courses ?? []) {
+    const linked = subCatToCharacters.get(course.c_sub_cat) || [];
+    for (const characterId of linked) {
+      courseSets.get(characterId)?.add(course.c_id);
+      if (typeof course.c_uni === "number" && course.c_uni > 0) {
+        uniSets.get(characterId)?.add(course.c_uni);
+      }
+    }
+  }
+
+  for (const id of characterIds) {
+    counts.set(id, {
+      courseCount: courseSets.get(id)?.size ?? 0,
+      universityCount: uniSets.get(id)?.size ?? 0,
+    });
+  }
+  return counts;
 }
 
 export async function POST(request: Request) {
@@ -86,7 +114,7 @@ export async function POST(request: Request) {
       personalityMap.set(row.p_id, row.p_character ?? "");
     }
 
-    const allVotes = tallyCharacterVotes(personalityIds, personalityMap);
+    const allVotes = tallyWeightedCharacterVotes(describe, interest, personalityMap);
     if (allVotes.length === 0) {
       return NextResponse.json({ status: true, cards: [] });
     }
@@ -101,7 +129,25 @@ export async function POST(request: Request) {
     }
 
     const activeIds = new Set((activeCharacters ?? []).map((c) => c.c_id));
-    const ranked = pickTopActiveVotes(allVotes, activeIds, 3);
+    const candidateIds = allVotes
+      .filter((vote) => activeIds.has(vote.characterId))
+      .slice(0, 12)
+      .map((vote) => vote.characterId);
+
+    const courseCounts = await countCoursesForCharacters(supabase, candidateIds);
+    const courseCountMap = new Map(
+      [...courseCounts.entries()].map(([id, value]) => [id, value.courseCount] as const),
+    );
+    const topVotes = pickTopCharacterVotes(allVotes, activeIds, courseCountMap, 3);
+    // Percentages use the full vote tally so rates reflect the real quiz mix.
+    const percentages = matchPercentagesForVotes(topVotes, allVotes);
+    const ranked = topVotes.map((vote, i) => ({
+      characterId: vote.characterId,
+      count: vote.count,
+      percentage: percentages[i] ?? 0,
+      rank: i + 1,
+    }));
+
     if (ranked.length === 0) {
       return NextResponse.json({ status: true, cards: [] });
     }
@@ -120,7 +166,7 @@ export async function POST(request: Request) {
       const c = byId.get(match.characterId);
       if (!c) continue;
       const img = gender === 2 ? c.c_img_female : c.c_img_male;
-      const { courseCount, universityCount } = await countCoursesForCharacter(supabase, match.characterId);
+      const counts = courseCounts.get(match.characterId) || { courseCount: 0, universityCount: 0 };
       cards.push({
         id: c.c_id,
         name: c.c_name,
@@ -130,8 +176,8 @@ export async function POST(request: Request) {
         avatar: img ? mediaUrl("characters", img) : "",
         percentage: match.percentage,
         rank: match.rank,
-        courseCount,
-        universityCount,
+        courseCount: counts.courseCount,
+        universityCount: counts.universityCount,
       });
     }
 

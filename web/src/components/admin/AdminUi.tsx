@@ -72,12 +72,14 @@ export function AdminThumb({
   const raw = filename?.split(",")[0]?.trim() || "";
   let src = "";
   if (raw) {
-    if (raw.startsWith("http://") || raw.startsWith("https://")) {
+    // Always resolve through mediaUrl when a folder is known so character
+    // avatars use same-origin transparent assets instead of stale CDN/Supabase URLs.
+    if (folder) {
+      src = mediaUrl(folder, raw);
+    } else if (raw.startsWith("http://") || raw.startsWith("https://")) {
       src = raw;
     } else if (raw.includes("/")) {
       src = `https://edu4u.world/${raw.replace(/^\/+/, "")}`;
-    } else if (folder) {
-      src = mediaUrl(folder, raw);
     } else {
       src = `https://edu4u.world/images/${raw}`;
     }

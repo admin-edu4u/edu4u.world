@@ -137,13 +137,7 @@ async function HomeContent() {
       <HomeEffects images={[`${CDN}/images/assets/home-1.png`]} />
       {/* ===== Hero banner carousel (below the fixed header) ===== */}
       <section className="home-hero" aria-label="Explore your study options">
-      <HeroBanner slides={heroSlides.map((slide, index) => index === 0
-        ? { ...slide, right_image: "/images/hero/ubie-lets-start.webp" }
-        : index === 1
-          ? { ...slide, right_image: "/images/hero/edu4u-presenter-v2.webp" }
-          : index === 2
-            ? { ...slide, right_image: "/images/hero/edu4u-bright-idea-v2.webp" }
-            : slide)} />
+      <HeroBanner slides={heroSlides} />
 
       {/* Category marquee bar */}
       <div className="home-marquee-wrap">

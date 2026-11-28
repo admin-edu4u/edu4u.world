@@ -165,6 +165,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 defaultValue={row.c_amount_international || 0}
               />
             </AdminField>
+            <AdminYesNoSelect name="c_is_bumiputra" label="Bumiputra pricing" value={row.c_is_bumiputra} />
             <CourseFixedFeesFields fees={courseFees || []} />
             <AdminField label="Main category" span={6}>
               <AdminSelect

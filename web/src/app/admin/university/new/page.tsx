@@ -14,14 +14,20 @@ import {
   AdminYesNoSelect,
 } from "@/components/admin/AdminUi";
 import { UniversityLocationFields } from "@/components/admin/UniversityLocationFields";
+import { UniversityIntakesEditor } from "@/components/admin/UniversityIntakesEditor";
 import { SubmitButton } from "@/components/admin/DeleteButton";
+import { STATUS } from "@/lib/admin/status";
 import { saveUniversity } from "../actions";
 
 export default async function Page() {
   await requireAdmin();
   const supabase = createServiceClient();
   const [{ data: types }, { data: states }] = await Promise.all([
-    supabase.from("university_type").select("ut_id,ut_name").order("ut_id"),
+    supabase
+      .from("university_type")
+      .select("ut_id,ut_name")
+      .eq("ut_status", STATUS.ACTIVE)
+      .order("ut_name"),
     supabase.from("states").select("state_id,state_name,state_country_id").eq("state_status", 1).order("state_name"),
   ]);
   return (
@@ -49,10 +55,10 @@ export default async function Page() {
             <AdminFormSection title="Stats & location" description="Ranking, size, and address.">
             <AdminLocalizedField name="u_ranking" label="Ranking" span={12} />
             <AdminField label="Students" span={6}>
-              <input name="u_student" className="form-control" />
+              <input name="u_student" className="form-control" type="number" min={0} defaultValue={0} />
             </AdminField>
             <AdminField label="Staff" span={6}>
-              <input name="u_staff" className="form-control" />
+              <input name="u_staff" className="form-control" type="number" min={0} defaultValue={0} />
             </AdminField>
             <AdminLocalizedField name="u_year" label="Year" span={12} />
             <AdminLocalizedField name="u_addr" label="Address" span={12} />
@@ -75,7 +81,17 @@ export default async function Page() {
               <input name="hours2" className="form-control" />
             </AdminField>
             <AdminYesNoSelect name="u_has_branch" label="Has branch" value={0} />
+            <AdminLocalizedField name="u_branch" label="Branch details" span={12} kind="textarea" rows={2} />
           </AdminFormSection>
+
+            <AdminFormSection
+              title="Intake calendars"
+              description="Year calendars shown on the public university page for catalogue records."
+            >
+              <AdminField span={12}>
+                <UniversityIntakesEditor />
+              </AdminField>
+            </AdminFormSection>
 
             <AdminFormSection title="Content & media" description="Description and images.">
             <AdminLocalizedField name="u_desc" label="Description" span={12} kind="textarea" rows={4} />

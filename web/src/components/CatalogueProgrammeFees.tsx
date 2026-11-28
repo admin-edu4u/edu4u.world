@@ -6,12 +6,13 @@ import "./CatalogueProgrammeFees.css";
 type FeeLine = { label: string; amount: number };
 type CatalogueFees = NonNullable<ReturnType<typeof catalogueMetadata>>;
 
-export function CourseFeeBreakdown({ lines, total, discount, t, totalLabel }: {
+export function CourseFeeBreakdown({ lines, total, discount, t, totalLabel, discountLabel }: {
   lines: FeeLine[];
   total: number;
   discount: number;
   t: (key: string) => string;
   totalLabel?: string;
+  discountLabel?: string;
 }) {
   const deduction = Math.min(total, Math.max(0, discount));
   const net = Math.max(0, total - deduction);
@@ -24,7 +25,7 @@ export function CourseFeeBreakdown({ lines, total, discount, t, totalLabel }: {
       ))}
       {deduction > 0 && (
         <div className="course-fee-saving">
-          <dt>{t("courseScholarshipUpTo")}</dt>
+          <dt>{discountLabel ?? t("courseScholarshipUpTo")}</dt>
           <dd>−{formatMoney(deduction)}</dd>
         </div>
       )}
@@ -103,12 +104,13 @@ export function ProgrammeFeeSchedule({ option, inline = false, t }: {
   );
 }
 
-export function CatalogueProgrammeFees({ catalogue, amount, total, fees, discount, hasAdditionalMmuCharges, children, t }: {
+export function CatalogueProgrammeFees({ catalogue, amount, total, fees, discount, discountLabel, hasAdditionalMmuCharges, children, t }: {
   catalogue: CatalogueFees;
   amount: number;
   total: number;
   fees: FeeLine[];
   discount: number;
+  discountLabel?: string;
   hasAdditionalMmuCharges: boolean;
   children?: ReactNode;
   t: (key: string) => string;
@@ -139,6 +141,7 @@ export function CatalogueProgrammeFees({ catalogue, amount, total, fees, discoun
           lines={lines}
           total={total}
           discount={discount}
+          discountLabel={discountLabel}
           totalLabel={kind === "estimate" ? t("courseEstimatedFees") : undefined}
           t={t}
         />

@@ -6,9 +6,9 @@ import { mediaUrl } from "@/lib/admin/media";
 import { AdminField } from "./AdminForm";
 
 function resolveImageSrc(folder: string | undefined, filename: string) {
+  if (folder) return mediaUrl(folder, filename);
   if (filename.startsWith("http://") || filename.startsWith("https://")) return filename;
   if (filename.includes("/")) return `https://edu4u.world/${filename.replace(/^\/+/, "")}`;
-  if (folder) return mediaUrl(folder, filename);
   return `https://edu4u.world/images/${filename}`;
 }
 

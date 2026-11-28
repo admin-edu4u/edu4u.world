@@ -17,7 +17,7 @@ export const HERO_BANNER_SLIDES: HeroBannerSlide[] = [
       "Answer a few quick questions and our AI Ubie will match your personality to courses, then suggest the universities that offer them.",
     button_text: "Start Pathway360",
     button_url: "/personality",
-    right_image: "assets/ubie_sitting_down_with_arrow.png",
+    right_image: "/images/hero/ubie-lets-start.webp",
     background_image: "home/home-65f97947ab623.png",
   },
   {
@@ -26,7 +26,7 @@ export const HERO_BANNER_SLIDES: HeroBannerSlide[] = [
       "Browse funding options tailored to your qualifications and background so you can study with confidence.",
     button_text: "See scholarships",
     button_url: "/explore?tab=scholarship",
-    right_image: "assets/girl_mass_com_1.png",
+    right_image: "/images/hero/edu4u-presenter-v2.webp",
     background_image: "home/home-65f97947ab66f.jpeg",
   },
   {
@@ -35,7 +35,7 @@ export const HERO_BANNER_SLIDES: HeroBannerSlide[] = [
       "We are an official partner of 100+ local and international institutions. Enquire, book counselling, or arrange a campus tour.",
     button_text: "See universities",
     button_url: "/explore?tab=university",
-    right_image: "assets/girl_light_bulb.png",
+    right_image: "/images/hero/edu4u-bright-idea-v2.webp",
     background_image: "home/home-65f97947ab687.jpg",
   },
 ];

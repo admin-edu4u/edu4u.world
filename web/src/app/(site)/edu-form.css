@@ -1,4 +1,4 @@
-/* Shared public form system: application, visit, interest, counsellor */
+/* Shared public form system: application, visit, counsellor */
 
 .edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) {
   --form-ink: var(--edu-navy, #21194d);
@@ -20,7 +20,6 @@
 .edu-site .submission-form.edu-application,
 .edu-site .submission-form.visit-campus-form,
 .edu-site .submission-form.counsellor-form-shell,
-.edu-site .register-interest-form,
 .edu-site .edu-form-flow {
   width: min(440px, 100%);
   margin-inline: auto;
@@ -427,18 +426,6 @@
   text-align: left;
 }
 
-.edu-site .register-interest-form {
-  margin-top: 28px;
-}
-
-.edu-site .banner-register {
-  display: block;
-  width: min(1120px, 100%);
-  max-width: 100%;
-  height: auto;
-  margin: 88px auto 0;
-}
-
 @media (max-width: 760px) {
   .edu-site .edu-form-page {
     width: min(1120px, calc(100% - 40px));
@@ -470,9 +457,5 @@
 
   .edu-site .submission-div > div {
     grid-template-columns: 1fr;
-  }
-
-  .edu-site .banner-register {
-    margin-top: 72px;
   }
 }

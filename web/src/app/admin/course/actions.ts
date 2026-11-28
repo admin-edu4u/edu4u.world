@@ -16,7 +16,17 @@ import { FIXED_COURSE_FEES, isFixedCourseFeeName } from "@/lib/courseFeeLabels";
 async function setCourseStatus(id: number, status: number) {
   await requireAdmin();
   const supabase = createServiceClient();
-  const { error } = await supabase.from("courses").update({ c_status: status, updated_at: new Date().toISOString() }).eq("c_id", id);
+  let nextStatus = status;
+  if (status === STATUS.ACTIVE) {
+    const { data, error: readError } = await supabase
+      .from("courses")
+      .select("c_amount")
+      .eq("c_id", id)
+      .maybeSingle();
+    if (readError) throw new Error(readError.message);
+    if (!(Number(data?.c_amount) > 0)) nextStatus = STATUS.DRAFT;
+  }
+  const { error } = await supabase.from("courses").update({ c_status: nextStatus, updated_at: new Date().toISOString() }).eq("c_id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/admin/course");
 }
@@ -51,7 +61,6 @@ export async function saveCourse(formData: FormData) {
     c_amount: Number(formData.get("c_amount") || 0),
     c_amount_bumi: Number(formData.get("c_amount_bumi") || 0),
     c_amount_international: Number(formData.get("c_amount_international") || 0),
-    c_is_bumiputra: Number(formData.get("c_is_bumiputra") || 0),
     c_main_cat: Number(formData.get("c_main_cat") || 0),
     c_sub_cat: Number(formData.get("c_sub_cat") || 0),
     c_english_required: String(formData.get("c_english_required") || ""),
@@ -62,6 +71,10 @@ export async function saveCourse(formData: FormData) {
     c_status: Number(formData.get("c_status") || STATUS.ACTIVE),
     updated_at: new Date().toISOString(),
   };
+  // Published catalogue fees must be set; RM0 stays draft.
+  if (!(Number(row.c_amount) > 0)) row.c_status = STATUS.DRAFT;
+  const bumiRaw = formData.get("c_is_bumiputra");
+  if (bumiRaw !== null) row.c_is_bumiputra = Number(bumiRaw || 0);
   // Preserve namespaced metadata and the structure when saving from an older form.
   let previousI18n: Record<string, unknown> = {};
   let previousUrl = "";

@@ -22,8 +22,24 @@ const FEE_LABEL_KEYS: Record<string, string> = {
 
 /** Admin-toggleable fixed fees written with these canonical English names. */
 export const FIXED_COURSE_FEES = [
+  { key: "application", name: "Application Fee", labelKey: "feeApplication" },
   { key: "registration", name: "Registration Fee", labelKey: "feeRegistration" },
   { key: "resource", name: "Resource Fee", labelKey: "feeResource" },
+  { key: "deposit", name: "Deposit", labelKey: "feeDeposit" },
+  { key: "library_deposit", name: "Library Deposit", labelKey: "feeLibraryDeposit" },
+  { key: "caution", name: "Caution Fee", labelKey: "feeCaution" },
+  { key: "admission", name: "Admission Fee", labelKey: "feeAdmission" },
+  { key: "security_deposit", name: "Security Deposit", labelKey: "feeSecurityDeposit" },
+  { key: "insurance", name: "Insurance", labelKey: "feeInsurance" },
+  { key: "orientation", name: "Orientation Fee", labelKey: "feeOrientation" },
+  { key: "miscellaneous", name: "Miscellaneous Fee", labelKey: "feeMiscellaneous" },
+  { key: "exam", name: "Exam Fee", labelKey: "feeExam" },
+  { key: "administrative", name: "Administrative Fee", labelKey: "feeAdministrative" },
+  { key: "lab", name: "Lab Fee", labelKey: "feeLab" },
+  { key: "lab_studio", name: "Lab/Studio Fee", labelKey: "feeLabStudio" },
+  { key: "science_lab", name: "Science Lab Fee", labelKey: "feeScienceLab" },
+  { key: "material", name: "Material Fee", labelKey: "feeMaterial" },
+  { key: "tuition_deposit", name: "Tuition Deposit", labelKey: "feeTuitionDeposit" },
 ] as const;
 
 export type FixedCourseFeeKey = (typeof FIXED_COURSE_FEES)[number]["key"];

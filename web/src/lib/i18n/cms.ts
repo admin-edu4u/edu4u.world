@@ -85,3 +85,12 @@ export function i18nFieldValue(
   if (!row) return "";
   return parseCmsI18n(row.i18n)[locale]?.[field] || "";
 }
+
+/** Merge form translations into previous i18n while keeping catalogue/other metadata. */
+export function mergeCmsI18n(previous: unknown, translations: CmsI18n): Record<string, unknown> {
+  const prev =
+    previous && typeof previous === "object" && !Array.isArray(previous)
+      ? { ...(previous as Record<string, unknown>) }
+      : {};
+  return { ...prev, ch: {}, bm: {}, ...translations };
+}

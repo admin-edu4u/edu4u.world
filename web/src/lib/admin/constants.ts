@@ -147,3 +147,15 @@ export function joinCsvIds(formData: FormData, name: string, fallbackName?: stri
   if (fallbackName) return String(formData.get(fallbackName) || "");
   return "";
 }
+
+/** Combine open/close hour inputs without wiping a single-sided or non-~ value. */
+export function combineHours(from: string, to: string, previous = ""): string {
+  const a = from.trim();
+  const b = to.trim();
+  if (a && b) return `${a}~${b}`;
+  if (a || b) return a || b;
+  return previous;
+}
+
+/** Import marker used for max award caps on scholarship discount rows. */
+export const SCHOLARSHIP_AWARD_MAX_DESC = "workbook-award-max";

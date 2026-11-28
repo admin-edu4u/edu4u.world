@@ -8,9 +8,9 @@ import { CDN } from "@/lib/cdn";
 import { getLocale } from "@/lib/i18n/locale";
 import { pickLocalizedFields } from "@/lib/i18n/cms";
 import { CMS_I18N_FIELDS } from "@/lib/admin/cmsFields";
-import { CatalogueProgrammeFees, CourseFeeBreakdown } from "@/components/CatalogueProgrammeFees";
 import { CatalogueProgrammeNotes } from "@/components/CatalogueProgrammeNotes";
 import { CoursePtptnFees } from "@/components/CoursePtptnFees";
+import { CourseScholarshipFeeBlock } from "@/components/CourseScholarshipFeeBlock";
 import { catalogueMetadata } from "@/lib/programmeCatalogue";
 import { translateCourseFeeLabel } from "@/lib/courseFeeLabels";
 import { readProgrammeSourceDetails } from "@/lib/programmeSourceDetails";
@@ -18,6 +18,7 @@ import { ProgrammeSourceDetails } from "@/components/ProgrammeSourceDetails";
 import { ptptnInstitution, ptptnStudyMode } from "@/lib/pathwayPtptn";
 import { COURSE_LEVELS } from "@/lib/admin/constants";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
+import { resolveScholarshipAward } from "@/lib/scholarshipAward";
 import "../../public-detail.css";
 import "./course-detail.css";
 
@@ -107,28 +108,22 @@ export default async function CourseDetailsPage({ params }: { params: Promise<Pa
 
   const { data: discounts } = scholarships.length && amount > 0 && !catalogue?.options().length
     ? await supabase.from("scholarship_discount")
-        .select("sd_s_id,sd_percentage,sd_amt,sd_is_amt,sd_is_manual")
+        .select("sd_s_id,sd_level_id,sd_count,sd_grade,sd_is_above,sd_percentage,sd_amt,sd_is_amt,sd_is_manual,sd_desc")
         .eq("sd_status", 1)
         .in("sd_s_id", scholarships.map((scholarship) => scholarship.s_id))
     : { data: [] };
-  // Compare fixed awards and percentages on the same tuition basis; awards do not stack.
   const tuition = catalogue ? catalogue.amount("tuition") ?? (feeKind === "tuition" ? amount : 0) : amount;
-  const awards = (discounts || []).filter((discount) => !Number(discount.sd_is_manual)).flatMap((discount) => {
-    const value = Number(discount.sd_is_amt)
-      ? Number(discount.sd_amt)
-      : tuition * Math.min(100, Number(discount.sd_percentage)) / 100;
-    return Number.isFinite(value) && value > 0 ? [{ id: discount.sd_s_id, value: Math.min(totalFees, Math.round(value * 100) / 100) }] : [];
+  // Anonymous "up to" estimate for PTPTN helper copy; the fee block personalises client-side.
+  const maxAward = resolveScholarshipAward(tuition, discounts || [], {
+    mode: "max",
+    conditionalNet: catalogue?.amount("conditionalNet"),
+    grossTotal: totalFees,
   });
-  const scholarshipOffers = scholarships.flatMap((scholarship) => {
-    const value = awards.reduce((max, award) => award.id === scholarship.s_id ? Math.max(max, award.value) : max, 0);
-    return value > 0 ? [{ scholarship, value }] : [];
-  }).sort((a, b) => b.value - a.value);
-  const bestOffer = scholarshipOffers[0];
-  const scholarshipDeduction = bestOffer?.value ?? 0;
+  const scholarshipDeduction = maxAward.scholarshipDiscount;
   const ptptnMode = ptptnStudyMode(ptptnCourse.title, durationLabel);
   const funding = (
     <>
-      {scholarshipDeduction > 0 && <p className="course-award-note">{t("scholarshipEligibilityNote")}</p>}
+      {scholarships.length > 0 && <p className="course-award-note">{t("scholarshipEligibilityNote")}</p>}
       {Number(course.c_is_malaysian) !== 0 &&
         <CoursePtptnFees course={ptptnCourse} mode={ptptnMode} listedFees={scholarshipDeduction > 0 ? undefined : ptptnListedFees} />}
     </>
@@ -210,17 +205,17 @@ export default async function CourseDetailsPage({ params }: { params: Promise<Pa
           <aside className="course-cost-column" aria-labelledby="course-fees-heading">
             <section id="programme-fees" className="course-cost-sheet">
               <h2 id="course-fees-heading">{t("courseFeesAndFunding")}</h2>
-              {catalogue ? (
-                <CatalogueProgrammeFees catalogue={catalogue} amount={amount} total={totalFees} fees={feeLines} discount={scholarshipDeduction} hasAdditionalMmuCharges={mmuPublishedFees} t={t}>
-                  {funding}
-                </CatalogueProgrammeFees>
-              ) : (
-                <>
-                  {amount > 0 ? <CourseFeeBreakdown lines={[{ label: t("tuitionFees"), amount }, ...feeLines]} total={totalFees} discount={scholarshipDeduction} t={t} />
-                    : <p>{t("contactForFees")}</p>}
-                  {funding}
-                </>
-              )}
+              <CourseScholarshipFeeBlock
+                catalogue={catalogue}
+                amount={amount}
+                totalFees={totalFees}
+                feeLines={feeLines}
+                discounts={discounts || []}
+                hasAdditionalMmuCharges={mmuPublishedFees}
+                t={t}
+              >
+                {funding}
+              </CourseScholarshipFeeBlock>
               <div className="course-apply">
                 <Link href={`/course-application/${courseCode}`} className="public-detail-primary course-detail-button-primary">{t("applyNowUncap")}</Link>
                 {(official || hasEntryDetails) && <Link href={`/consult-counsellor/${courseCode}`} className="course-help-link">{t("consultOurCounsellor")}</Link>}

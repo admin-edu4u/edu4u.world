@@ -3,9 +3,9 @@
 import { usePathname } from "next/navigation";
 import { SiteFooter } from "./SiteFooter";
 
-/** Pages that use a full-bleed dark results layout without the site footer. */
+/** Pages that use a full-bleed quiz/results layout without the site footer. */
 function hideFooter(pathname: string) {
-  return pathname === "/characters";
+  return pathname === "/characters" || pathname === "/personality";
 }
 
 export function FooterWrapper() {

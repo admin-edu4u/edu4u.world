@@ -38,7 +38,7 @@ function formatChosenFiles(file: File | null, files: File[]): string {
   if (file) return file.name;
   if (files.length === 1) return files[0].name;
   if (files.length > 1) return `${files.length} files selected`;
-  return "No file chosen";
+  return "No file chosen yet";
 }
 
 function DocumentFileField({
@@ -60,12 +60,17 @@ function DocumentFileField({
 }) {
   return (
     <div className="edu-account-docs-field">
-      {visibleLabel ? <span className="edu-account-docs-meta">{visibleLabel}</span> : null}
+      {visibleLabel ? (
+        <span className="edu-account-docs-meta edu-account-docs-field-label">{visibleLabel}</span>
+      ) : null}
       <div className="edu-account-docs-upload">
         <label htmlFor={id} className="edu-account-docs-upload-btn">
           {multiple ? "Choose files" : "Choose file"}
         </label>
-        <span className="edu-account-docs-file-name" title={chosenLabel}>
+        <span
+          className={`edu-account-docs-file-name${chosenLabel === "No file chosen yet" ? "" : " edu-account-docs-file-name--selected"}`}
+          title={chosenLabel}
+        >
           {chosenLabel}
         </span>
         <input

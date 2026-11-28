@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createPublicClient } from "@/lib/supabase/server";
 import { CDN } from "@/lib/cdn";
 import { getLocale } from "@/lib/i18n/locale";
 import { getLocalized, parseCmsI18n, type CmsI18n } from "@/lib/i18n/cms";
 import { formatMoney } from "@/lib/money";
 import { catalogueFeeSummary, catalogueMetadata } from "@/lib/programmeCatalogue";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
+import {
+  gradeIdFromCgpa,
+  resolveScholarshipAward,
+  type ScholarshipAwardMode,
+  type ScholarshipAwardProfile,
+  type ScholarshipDiscountTier,
+} from "@/lib/scholarshipAward";
+import { requireMemberUserId } from "@/lib/member/requireMember";
+import { createPublicClient, createServiceClient } from "@/lib/supabase/server";
 
 const PAGE_SIZE = 6;
 const SCAN_BATCH = 48;
@@ -63,18 +71,74 @@ function matchesScholarshipScope(value: unknown, id: unknown) {
   return ids.length === 0 || ids.includes(String(id));
 }
 
-function scholarshipAwardValue(
-  tuition: number,
-  discount: { sd_percentage: number | null; sd_amt: number | null; sd_is_amt: number | null; sd_is_manual: number | null },
-) {
-  if (Number(discount.sd_is_manual)) return 0;
-  const value = Number(discount.sd_is_amt)
-    ? Number(discount.sd_amt)
-    : tuition > 0
-      ? tuition * Math.min(100, Number(discount.sd_percentage) || 0) / 100
-      : 0;
-  if (!Number.isFinite(value) || value <= 0) return 0;
-  return tuition > 0 ? Math.min(tuition, Math.round(value * 100) / 100) : Math.round(value * 100) / 100;
+function parseAwardProfile(searchParams: URLSearchParams): ScholarshipAwardProfile | null {
+  const levelIdRaw = searchParams.get("levelId");
+  const levelId = levelIdRaw ? Number(levelIdRaw) : undefined;
+  const cgpaRaw = searchParams.get("cgpa");
+  const cgpa = cgpaRaw ? Number(cgpaRaw) : undefined;
+  const gradeIds = searchParams
+    .getAll("gradeId")
+    .map((value) => Number(value))
+    .filter((id) => Number.isFinite(id) && id > 0);
+  if (!(Number.isFinite(levelId) && levelId) && !gradeIds.length && !(Number.isFinite(cgpa) && cgpa != null)) {
+    return null;
+  }
+  return {
+    levelId: Number.isFinite(levelId) && levelId ? levelId : undefined,
+    gradeIds: gradeIds.length ? gradeIds : undefined,
+    cgpa: Number.isFinite(cgpa) ? cgpa : undefined,
+  };
+}
+
+async function memberAwardProfile(): Promise<ScholarshipAwardProfile | null> {
+  const userId = await requireMemberUserId();
+  if (!userId) return null;
+  const db = createServiceClient();
+  const [academic, results] = await Promise.all([
+    db.from("academics").select("a_qualification").eq("a_user_id", userId).order("a_id", { ascending: false }).limit(1).maybeSingle(),
+    db.from("results").select("r_grade_type,r_subject_id,r_type,r_grade,r_cgpa").eq("r_user_id", userId).eq("r_status", 1).order("r_id", { ascending: false }),
+  ]);
+  if (academic.error || results.error) return { };
+  const levelId = Number(academic.data?.a_qualification) || undefined;
+  const profile: ScholarshipAwardProfile = { levelId };
+  const rows = results.data ?? [];
+  const latest = rows[0];
+  if (!levelId || !latest) return profile;
+  if (latest.r_grade_type === 2 && latest.r_cgpa != null && String(latest.r_cgpa).trim()) {
+    const cgpa = Number(latest.r_cgpa);
+    if (cgpa >= 0 && cgpa <= 4) profile.cgpa = cgpa;
+  } else {
+    const bySubject = new Map<number, number>();
+    for (const row of rows) {
+      if (row.r_grade_type === 1 && row.r_type === latest.r_type && row.r_subject_id > 0 && row.r_grade > 0 && !bySubject.has(row.r_subject_id)) {
+        bySubject.set(row.r_subject_id, row.r_grade);
+      }
+    }
+    if (bySubject.size > 0) profile.gradeIds = [...new Set(bySubject.values())];
+  }
+  return profile;
+}
+
+async function enrichAwardProfile(
+  supabase: ReturnType<typeof createPublicClient>,
+  profile: ScholarshipAwardProfile | null,
+): Promise<ScholarshipAwardProfile | null> {
+  if (!profile) return null;
+  const next: ScholarshipAwardProfile = {
+    levelId: profile.levelId,
+    gradeIds: [...(profile.gradeIds || [])],
+    cgpa: profile.cgpa,
+  };
+  if ((!next.gradeIds || next.gradeIds.length === 0) && next.cgpa != null && next.levelId) {
+    const { data } = await supabase
+      .from("subject_grades")
+      .select("sg_id,sg_grade")
+      .eq("sg_s_id", next.levelId)
+      .eq("sg_status", 1);
+    const mapped = gradeIdFromCgpa(next.cgpa, data || []);
+    if (mapped) next.gradeIds = [mapped];
+  }
+  return next;
 }
 
 function matchesIntakeMonths(intake: string | null, months: string[]) {
@@ -97,6 +161,18 @@ export async function GET(req: NextRequest) {
   const sort = searchParams.get("sort") || "1";
   const page = Math.max(1, Number(searchParams.get("page") || 1) || 1);
   const limit = Math.min(24, Math.max(1, Number(searchParams.get("limit") || PAGE_SIZE) || PAGE_SIZE));
+  const requestedMode = searchParams.get("awardMode") === "eligible" ? "eligible" : "max";
+  const queryProfile = parseAwardProfile(searchParams);
+  const memberId = await requireMemberUserId();
+  const loggedInProfile = memberId ? await memberAwardProfile() : null;
+  const awardMode: ScholarshipAwardMode =
+    requestedMode === "eligible" || memberId
+      ? "eligible"
+      : "max";
+  const awardProfile = await enrichAwardProfile(
+    supabase,
+    queryProfile || loggedInProfile,
+  );
   const level = searchParams.getAll("level[]");
   const country = searchParams.getAll("country[]");
   const state = searchParams.getAll("state[]");
@@ -167,8 +243,8 @@ export async function GET(req: NextRequest) {
         );
       }
 
-      // Lowest-first skips unknown prices so zero-amount rows do not lead the list.
-      if (sort !== "2") query = query.gt("c_amount", 0);
+      // Never list courses without a published fee (RM0 stubs).
+      query = query.gt("c_amount", 0);
       return query
         .order("c_amount", { ascending: sort !== "2", nullsFirst: false })
         .order("c_id", { ascending: true });
@@ -253,10 +329,7 @@ export async function GET(req: NextRequest) {
       number,
       { s_id: number; s_level_id: string | null; s_study_field: string | null }[]
     > = {};
-    const discountsByScholarship: Record<
-      number,
-      { sd_percentage: number | null; sd_amt: number | null; sd_is_amt: number | null; sd_is_manual: number | null }[]
-    > = {};
+    const discountsByScholarship: Record<number, ScholarshipDiscountTier[]> = {};
     if (pageUniIds.length) {
       const { data: scholarships, error: scholarshipError } = await supabase
         .from("scholarships")
@@ -271,7 +344,7 @@ export async function GET(req: NextRequest) {
       if (scholarshipIds.length) {
         const { data: discounts, error: discountError } = await supabase
           .from("scholarship_discount")
-          .select("sd_s_id,sd_percentage,sd_amt,sd_is_amt,sd_is_manual")
+          .select("sd_s_id,sd_level_id,sd_count,sd_grade,sd_is_above,sd_percentage,sd_amt,sd_is_amt,sd_is_manual,sd_desc")
           .eq("sd_status", 1)
           .in("sd_s_id", scholarshipIds);
         if (discountError) throw discountError;
@@ -291,24 +364,22 @@ export async function GET(req: NextRequest) {
       );
       const extrasTotal = extras.reduce((sum, fee) => sum + fee.amount, 0);
       const tuition = programme?.amount("tuition") ?? mainAmount;
-      let scholarshipUpTo = 0;
-      const conditionalNet = programme?.amount("conditionalNet");
-      if (conditionalNet != null && tuition > conditionalNet) {
-        scholarshipUpTo = Math.max(scholarshipUpTo, tuition - conditionalNet);
-      }
+      const discounts: ScholarshipDiscountTier[] = [];
       for (const scholarship of scholarshipsByUni[course.c_uni] || []) {
         if (!matchesScholarshipScope(scholarship.s_level_id, course.c_level)) continue;
         if (
           !matchesScholarshipScope(scholarship.s_study_field, course.c_sub_cat) &&
           !matchesScholarshipScope(scholarship.s_study_field, course.c_main_cat)
         ) continue;
-        for (const discount of discountsByScholarship[scholarship.s_id] || []) {
-          scholarshipUpTo = Math.max(scholarshipUpTo, scholarshipAwardValue(tuition, discount));
-        }
+        discounts.push(...(discountsByScholarship[scholarship.s_id] || []));
       }
       const grossTotal = mainAmount > 0 ? mainAmount + extrasTotal : 0;
-      const scholarshipDiscount = Math.min(scholarshipUpTo, grossTotal);
-      const netTotal = Math.max(0, grossTotal - scholarshipDiscount);
+      const award = resolveScholarshipAward(tuition, discounts, {
+        mode: awardMode,
+        profile: awardProfile,
+        conditionalNet: programme?.amount("conditionalNet"),
+        grossTotal,
+      });
       return {
         id: course.c_id,
         url_code: course.c_url_code || String(course.c_id),
@@ -325,14 +396,15 @@ export async function GET(req: NextRequest) {
         fee_label: programme ? quote.label : undefined,
         fee_items: extras,
         ttl_fees: quote.value,
-        deals: programme ? formatMoney(programme.amount("conditionalNet")) : "0",
-        scholarship: scholarshipDiscount > 0 ? `-${formatMoney(scholarshipDiscount)}` : "—",
-        ttl_amt: grossTotal > 0 ? formatMoney(netTotal) : quote.value,
-        ttl_original: scholarshipDiscount > 0 && grossTotal > 0 ? formatMoney(grossTotal) : "",
+        deals: programme ? formatMoney(programme.amount("conditionalNet")) : "—",
+        scholarship: award.scholarshipDiscount > 0 ? `-${formatMoney(award.scholarshipDiscount)}` : "—",
+        scholarship_eligible: award.eligible,
+        ttl_amt: grossTotal > 0 ? formatMoney(award.netTotal) : quote.value,
+        ttl_original: award.scholarshipDiscount > 0 && grossTotal > 0 ? formatMoney(grossTotal) : "",
       };
     });
 
-    return NextResponse.json({ status: true, list, page, limit, hasMore });
+    return NextResponse.json({ status: true, list, page, limit, hasMore, awardMode });
   } catch (e) {
     console.error("Courses API error:", e);
     return NextResponse.json({ status: false, list: [], hasMore: false }, { status: 500 });
