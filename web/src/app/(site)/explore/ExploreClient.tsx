@@ -607,6 +607,7 @@ export default function ExploreClient({
   const [uniCountry, setUniCountry] = useState<string[]>([]);
   const [uniState, setUniState] = useState<string[]>([]);
   const [uniList, setUniList] = useState<UniItem[] | null>(null);
+  const [uniError, setUniError] = useState(false);
   const [uniLoading, setUniLoading] = useState(false);
   const [uniLoadingMore, setUniLoadingMore] = useState(false);
   const [uniPage, setUniPage] = useState(1);
@@ -626,6 +627,7 @@ export default function ExploreClient({
   const [courseCountry, setCourseCountry] = useState<string[]>([]);
   const [courseState, setCourseState] = useState<string[]>([]);
   const [courseList, setCourseList] = useState<CourseItem[] | null>(null);
+  const [courseError, setCourseError] = useState(false);
   const [courseLoading, setCourseLoading] = useState(false);
   const [courseLoadingMore, setCourseLoadingMore] = useState(false);
   const [coursePage, setCoursePage] = useState(1);
@@ -641,6 +643,7 @@ export default function ExploreClient({
   const [schStudyField, setSchStudyField] = useState<string[]>([]);
   const [schLevel, setSchLevel] = useState<string[]>([]);
   const [schList, setSchList] = useState<ScholarshipItem[] | null>(null);
+  const [schError, setSchError] = useState(false);
   const [schLoading, setSchLoading] = useState(false);
   const [schLoadingMore, setSchLoadingMore] = useState(false);
   const [schPage, setSchPage] = useState(1);
@@ -665,6 +668,7 @@ export default function ExploreClient({
     if (append) setUniLoadingMore(true);
     else {
       setUniLoading(true);
+      setUniError(false);
       setUniHasMore(false);
     }
     try {
@@ -672,17 +676,29 @@ export default function ExploreClient({
       const res = await fetch(`/api/explore/universities?${qs}`);
       const data = await res.json();
       if (requestId !== uniRequestId.current) return;
-      const nextList: UniItem[] = data.status ? data.list || [] : [];
+      if (!data.status) {
+        if (!append) {
+          setUniList([]);
+          setUniError(true);
+        }
+        setUniHasMore(false);
+        return;
+      }
+      const nextList: UniItem[] = data.list || [];
+      setUniError(false);
       setUniList((current) => {
         if (!append || !current) return nextList;
         const seen = new Set(current.map((item) => item.id));
         return [...current, ...nextList.filter((item) => !seen.has(item.id))];
       });
       setUniPage(page);
-      setUniHasMore(Boolean(data.status && data.hasMore));
+      setUniHasMore(Boolean(data.hasMore));
     } catch {
       if (requestId !== uniRequestId.current) return;
-      if (!append) setUniList([]);
+      if (!append) {
+        setUniList([]);
+        setUniError(true);
+      }
       setUniHasMore(false);
     } finally {
       if (requestId === uniRequestId.current) {
@@ -711,6 +727,7 @@ export default function ExploreClient({
     if (append) setCourseLoadingMore(true);
     else {
       setCourseLoading(true);
+      setCourseError(false);
       setCourseHasMore(false);
     }
     try {
@@ -718,17 +735,29 @@ export default function ExploreClient({
       const res = await fetch(`/api/explore/courses?${qs}`);
       const data = await res.json();
       if (requestId !== courseRequestId.current) return;
-      const nextList: CourseItem[] = data.status ? data.list || [] : [];
+      if (!data.status) {
+        if (!append) {
+          setCourseList([]);
+          setCourseError(true);
+        }
+        setCourseHasMore(false);
+        return;
+      }
+      const nextList: CourseItem[] = data.list || [];
+      setCourseError(false);
       setCourseList((current) => {
         if (!append || !current) return nextList;
         const seen = new Set(current.map((item) => item.id));
         return [...current, ...nextList.filter((item) => !seen.has(item.id))];
       });
       setCoursePage(page);
-      setCourseHasMore(Boolean(data.status && data.hasMore));
+      setCourseHasMore(Boolean(data.hasMore));
     } catch {
       if (requestId !== courseRequestId.current) return;
-      if (!append) setCourseList([]);
+      if (!append) {
+        setCourseList([]);
+        setCourseError(true);
+      }
       setCourseHasMore(false);
     } finally {
       if (requestId === courseRequestId.current) {
@@ -753,6 +782,7 @@ export default function ExploreClient({
     if (append) setSchLoadingMore(true);
     else {
       setSchLoading(true);
+      setSchError(false);
       setSchHasMore(false);
     }
     try {
@@ -760,17 +790,29 @@ export default function ExploreClient({
       const res = await fetch(`/api/explore/scholarships?${qs}`);
       const data = await res.json();
       if (requestId !== schRequestId.current) return;
-      const nextList: ScholarshipItem[] = data.status ? data.list || [] : [];
+      if (!data.status) {
+        if (!append) {
+          setSchList([]);
+          setSchError(true);
+        }
+        setSchHasMore(false);
+        return;
+      }
+      const nextList: ScholarshipItem[] = data.list || [];
+      setSchError(false);
       setSchList((current) => {
         if (!append || !current) return nextList;
         const seen = new Set(current.map((item) => item.id));
         return [...current, ...nextList.filter((item) => !seen.has(item.id))];
       });
       setSchPage(page);
-      setSchHasMore(Boolean(data.status && data.hasMore));
+      setSchHasMore(Boolean(data.hasMore));
     } catch {
       if (requestId !== schRequestId.current) return;
-      if (!append) setSchList([]);
+      if (!append) {
+        setSchList([]);
+        setSchError(true);
+      }
       setSchHasMore(false);
     } finally {
       if (requestId === schRequestId.current) {
@@ -988,7 +1030,7 @@ export default function ExploreClient({
                     </div>
                   ) : uniList.length === 0 ? (
                     <div className="col-12 row m-0">
-                      <EmptyState msg={t("noUniversitiesFound")} />
+                      <EmptyState msg={uniError ? t("networkError") : t("noUniversitiesFound")} />
                     </div>
                   ) : (
                     <>
@@ -1143,7 +1185,7 @@ export default function ExploreClient({
                     </div>
                   ) : courseList.length === 0 ? (
                     <div className="col-12 row justify-content-between m-0">
-                      <EmptyState msg={t("noCoursesFound")} />
+                      <EmptyState msg={courseError ? t("networkError") : t("noCoursesFound")} />
                     </div>
                   ) : (
                     <>
@@ -1271,7 +1313,7 @@ export default function ExploreClient({
                     </div>
                   ) : schList.length === 0 ? (
                     <div className="col-12 row justify-content-between m-0">
-                      <EmptyState msg={t("noScholarshipsFound")} />
+                      <EmptyState msg={schError ? t("networkError") : t("noScholarshipsFound")} />
                     </div>
                   ) : (
                     <>

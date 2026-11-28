@@ -14,12 +14,23 @@ export default async function CourseApplicationPage({ params }: Props) {
   const supabase = createPublicClient();
   const locale = await getLocale();
 
-  const { data: rawCourse } = await supabase
+  let { data: rawCourse } = await supabase
     .from("courses")
     .select("c_id, c_name, c_uni, c_url_code, i18n")
     .eq("c_url_code", url)
     .eq("c_status", 1)
-    .single();
+    .maybeSingle();
+
+  // Compare/university cards may link by numeric ID when c_url_code differs from c_id.
+  if (!rawCourse && /^\d+$/.test(url)) {
+    const { data } = await supabase
+      .from("courses")
+      .select("c_id, c_name, c_uni, c_url_code, i18n")
+      .eq("c_id", Number(url))
+      .eq("c_status", 1)
+      .maybeSingle();
+    rawCourse = data;
+  }
 
   if (!rawCourse) notFound();
   const course = pickLocalizedFields(rawCourse, CMS_I18N_FIELDS.course, locale);

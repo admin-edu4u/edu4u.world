@@ -5,12 +5,12 @@ export const PATHWAY_STEP_LABEL_KEYS = [
   "pathwayNavPersonality",
   "pathwayNavAcademic",
   "pathwayNavResults",
-  "pathwayNavPtptn",
   "pathwayNavRepresentation",
   "pathwayNavFamily",
   "pathwayNavPathway",
   "pathwayNavLocation",
   "pathwayNavUniversity",
+  "pathwayNavPtptn",
   "pathwayNavMatched",
 ] as const;
 

@@ -113,7 +113,7 @@ export function SiteModals() {
         setModal("signup");
         return;
       }
-      if (isActionTarget(target, "pathway")) {
+      if (isActionTarget(target, "pathway") || isActionTarget(target, "pathway_start")) {
         const anchor = (target as HTMLElement)?.closest?.("a[href]");
         if (anchor && (anchor as HTMLAnchorElement).getAttribute("href")?.startsWith("/")) {
           return;
@@ -685,7 +685,7 @@ export function SiteModals() {
                       <a className="sidebar-login d-block text-center w-100" id="login_btn">{t("logIn")}</a>
                     </div>
                     <div>
-                      <a className="sidebar-get-started d-block w-100" id="pathway">{t("homeGetStarted")}</a>
+                      <a className="sidebar-get-started d-block w-100" id="pathway_start">{t("homeGetStarted")}</a>
                     </div>
                   </>
                 )}

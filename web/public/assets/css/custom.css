@@ -619,13 +619,13 @@ input[type=number] {
   right: 0px;
 }
 
+/* Legacy footer title helpers (SiteFooter now uses .site-footer-* in globals.css) */
 .footer-title {
   color: rgba(255, 255, 255, 0.5);
   font-size: 12px;
   font-style: normal;
   font-weight: 700;
   line-height: normal;
-  text-transform: uppercase;
 }
 
 .footer-sub-title {

@@ -84,6 +84,17 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
     .eq("s_status", 1)
     .maybeSingle();
 
+  // University/explore cards fall back to s_id when s_url_code is missing.
+  if (!scholarship && /^\d+$/.test(url)) {
+    const { data } = await supabase
+      .from("scholarships")
+      .select("*")
+      .eq("s_id", Number(url))
+      .eq("s_status", 1)
+      .maybeSingle();
+    scholarship = data;
+  }
+
   if (!scholarship) notFound();
   const importedAward = catalogueMetadata(scholarship.i18n);
 
@@ -318,14 +329,16 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
                   )}
                 </dl>
               )}
-              <div className="scholarship-apply">
-                <Link
-                  href={`/scholarship-application/${scholarship.s_url_code || scholarship.s_id}`}
-                  className="public-detail-primary scholarship-detail-button-primary"
-                >
-                  {t("applyScholarship")}
-                </Link>
-              </div>
+              {scholarship.s_uni_id ? (
+                <div className="scholarship-apply">
+                  <Link
+                    href={`/scholarship-application/${scholarship.s_url_code || scholarship.s_id}`}
+                    className="public-detail-primary scholarship-detail-button-primary"
+                  >
+                    {t("applyScholarship")}
+                  </Link>
+                </div>
+              ) : null}
             </section>
           </aside>
 

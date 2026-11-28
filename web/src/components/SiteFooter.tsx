@@ -5,7 +5,7 @@ import { FacebookLogo, InstagramLogo } from "@phosphor-icons/react/dist/ssr";
 import { useSiteFlags, useT } from "@/components/LocaleProvider";
 
 const EduLogo = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="83" height="30" viewBox="0 0 83 30" fill="none">
+  <svg xmlns="http://www.w3.org/2000/svg" width="83" height="30" viewBox="0 0 83 30" fill="none" aria-hidden>
     <path d="M 0 4.79404 V 18.3666 H 9.2808 V 14.7999 H 4.52533 V 13.2467 H 8.68635 V 9.987 H 4.52533 V 8.51047 H 9.18495 V 4.94385 H 0 Z" fill="white"/>
     <path d="M 16.8742 13.9052 C 18.715 13.9052 19.712 12.9383 19.712 11.302 C 19.712 9.66567 18.715 8.69884 16.8742 8.69884 H 15.9729 V 14.3397 H 16.8742 Z M 11.4475 4.79404 H 17.2961 C 21.5913 4.79404 24.3908 7.50873 24.3908 11.302 C 24.3908 15.0952 21.5913 17.81 17.2961 17.81 H 11.4475 V 4.94385 Z" fill="white"/>
     <path d="M 26.2125 12.4177 V 4.94385 H 30.8528 V 12.8633 C 30.8528 13.5891 31.4665 14.1841 32.4254 14.1841 C 33.3841 14.1841 33.9977 13.5891 33.9977 12.4735 V 4.94385 H 38.638 V 12.8057 C 38.638 15.9878 36.3755 18.1818 32.4254 18.1818 C 28.4751 18.1818 26.2125 15.9878 26.2125 12.4177 Z" fill="white"/>
@@ -15,8 +15,8 @@ const EduLogo = () => (
 );
 
 export const XhsIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="2.25" y="2.46023" width="19.5" height="18.9091" rx="3" fill="white"/>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+    <rect x="2.25" y="2.46023" width="19.5" height="18.9091" rx="3" fill="currentColor"/>
     <path d="M 9.56693 13.7958 C 9.7542 13.853 10.1415 13.8786 10.8111 13.8644" stroke="#1A124E" strokeLinecap="round" strokeLinejoin="round"/>
     <path d="M 4.86538 10.9776 C 4.86538 11.8003 4.76038 12.8707 4.5 13.2759" stroke="#1A124E" strokeLinecap="round" strokeLinejoin="round"/>
     <path d="M 6.6673 9.82385 V 13.9639 C 6.66741 13.5883 6.65637 13.6354 6.63481 13.6794 C 6.61326 13.7233 6.58161 13.7633 6.54168 13.797 C 6.50176 13.8308 6.45432 13.8575 6.4021 13.8758 C 6.34987 13.894 6.29388 13.9035 6.23731 13.9036 H 5.84692" stroke="#1A124E" strokeLinecap="round" strokeLinejoin="round"/>
@@ -31,120 +31,109 @@ export const XhsIcon = () => (
   </svg>
 );
 
+function openPathwayModal() {
+  window.dispatchEvent(new CustomEvent("edu4u:open-modal", { detail: { kind: "pathway" } }));
+}
+
+type FooterLink =
+  | { label: string; href: string }
+  | { label: string; action: "pathway" };
+
 export function SiteFooter() {
   const t = useT();
   const { careersHidden } = useSiteFlags();
 
+  const groups: { title: string; links: FooterLink[] }[] = [
+    {
+      title: t("products"),
+      links: [
+        { label: t("uni"), href: "/explore/university" },
+        { label: t("scholarships"), href: "/explore/scholarship" },
+        { label: t("courses"), href: "/explore/course" },
+        { label: t("comparisonTool"), href: "/compare-course" },
+        { label: t("pathway360"), action: "pathway" },
+      ],
+    },
+    {
+      title: t("aboutUs"),
+      links: [
+        ...(!careersHidden ? [{ label: t("careers"), href: "/careers" } as FooterLink] : []),
+        { label: t("contactUs"), href: "/contact-us" },
+        { label: t("blog"), href: "/blog" },
+      ],
+    },
+    {
+      title: t("support"),
+      links: [
+        { label: t("terms"), href: "/terms" },
+        { label: t("privacy"), href: "/privacy" },
+      ],
+    },
+  ];
+
   return (
-    <footer className="site-footer bg-blue pt-20 pb-20">
-      <div className="mw-1024 mx-auto">
-        {/* Desktop layout */}
-        <div className="d-none d-md-flex">
-          {/* Products column */}
-          <div className="col-3">
-            <span className="footer-title">{t("products")}</span>
-            <div className="mt-5">
-              <span className="footer-sub-title d-block pt-5">
-                <Link href="/explore/university" style={{ color: "white" }}>{t("uni")}</Link>
-              </span>
-              <span className="footer-sub-title d-block pt-5">
-                <Link href="/explore/scholarship" style={{ color: "white" }}>{t("scholarships")}</Link>
-              </span>
-              <span className="footer-sub-title d-block pt-5">
-                <Link href="/explore/course" style={{ color: "white" }}>{t("courses")}</Link>
-              </span>
-              <span className="footer-sub-title d-block pt-5">
-                <Link href="/compare-course" style={{ color: "white" }}>{t("comparisonTool")}</Link>
-              </span>
-              <span className="footer-sub-title d-block pt-5" id="p a t h w a y" style={{ cursor: "pointer" }}>
-                {t("pathway360")}
-              </span>
-            </div>
-          </div>
-
-          {/* About us column */}
-          <div className="col-2">
-            <span className="footer-title">{t("aboutUs")}</span>
-            <div className="mt-5">
-              {!careersHidden ? (
-                <span className="footer-sub-title d-block pt-5">
-                  <Link href="/careers" style={{ color: "white" }}>{t("careers")}</Link>
-                </span>
-              ) : null}
-              <span className="footer-sub-title d-block pt-5">
-                <Link href="/contact-us" style={{ color: "white" }}>{t("contactUs")}</Link>
-              </span>
-              <span className="footer-sub-title d-block pt-5">
-                <Link href="/blog" style={{ color: "white" }}>{t("blog")}</Link>
-              </span>
-            </div>
-          </div>
-
-          {/* Support column */}
-          <div className="col-2">
-            <span className="footer-title">{t("support")}</span>
-            <div className="mt-5">
-              <span className="footer-sub-title d-block pt-5">
-                <Link href="/terms" style={{ color: "white" }}>{t("terms")}</Link>
-              </span>
-              <span className="footer-sub-title d-block pt-5">
-                <Link href="/privacy" style={{ color: "white" }}>{t("privacy")}</Link>
-              </span>
-            </div>
-          </div>
-
-          {/* Logo + social + copyright */}
-          <div className="col-5 d-flex flex-column align-items-end justify-content-between">
+    <footer className="site-footer">
+      <div className="site-footer-inner header-bar">
+        <div className="site-footer-top">
+          <Link href="/" className="site-footer-brand" aria-label="Edu4u home">
             <EduLogo />
-            <div className="d-flex flex-column align-items-end">
-              <div className="d-flex mb-3">
-                <Link className="me-5" href="https://www.facebook.com/edu4Uworld/">
-                  <FacebookLogo size={24} weight="fill" color="white" />
-                </Link>
-                <Link className="me-5" href="https://www.instagram.com/edu4u_/">
-                  <InstagramLogo size={24} weight="fill" color="white" />
-                </Link>
-                <Link href="https://www.xiaohongshu.com/user/profile/644e67d8000000002a00bf55">
-                  <XhsIcon />
-                </Link>
-              </div>
-              <div style={{ color: "#FFFFFF", opacity: 0.5, fontSize: 13, textAlign: "right", lineHeight: 1.4 }}>
-                Copyright &copy; 2024 EDU4U SDN. BHD.
-                <br />
-                202301019089 (1513011-U)
-              </div>
-            </div>
-          </div>
-        </div>
+          </Link>
 
-        <div className="mobile-footer d-md-none">
-          <Link href="/" aria-label="Edu4u home" className="mobile-footer-brand"><EduLogo /></Link>
-          <div className="mobile-footer-nav">
-            {[
-              { title: "products", links: [
-                ["uni", "/explore/university"], ["courses", "/explore/course"],
-                ["scholarships", "/explore/scholarship"], ["comparisonTool", "/compare-course"],
-                ["pathway360", "/personality"],
-              ] },
-              { title: "aboutUs", links: [
-                ...(!careersHidden ? [["careers", "/careers"]] : []),
-                ["contactUs", "/contact-us"], ["blog", "/blog"],
-              ] },
-              { title: "support", links: [["terms", "/terms"], ["privacy", "/privacy"]] },
-            ].map((group) => (
-              <nav key={group.title} aria-label={t(group.title)}>
-                <h3>{t(group.title)}</h3>
-                <ul>{group.links.map(([label, href]) => <li key={label}><Link href={href}>{t(label)}</Link></li>)}</ul>
+          <div className="site-footer-columns">
+            {groups.map((group) => (
+              <nav key={group.title} className="site-footer-col" aria-label={group.title}>
+                <h3 className="site-footer-heading">{group.title}</h3>
+                <ul className="site-footer-links">
+                  {group.links.map((link) => (
+                    <li key={link.label}>
+                      {"action" in link ? (
+                        <button
+                          type="button"
+                          className="site-footer-link"
+                          onClick={openPathwayModal}
+                        >
+                          {link.label}
+                        </button>
+                      ) : (
+                        <Link href={link.href} className="site-footer-link">
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </nav>
             ))}
           </div>
-          <div className="mobile-footer-bottom">
-            <div className="mobile-footer-socials">
-              <Link href="https://www.facebook.com/edu4Uworld/" aria-label="Facebook"><FacebookLogo size={24} weight="fill" /></Link>
-              <Link href="https://www.instagram.com/edu4u_/" aria-label="Instagram"><InstagramLogo size={24} weight="fill" /></Link>
-              <Link href="https://www.xiaohongshu.com/user/profile/644e67d8000000002a00bf55" aria-label="Xiaohongshu"><XhsIcon /></Link>
-            </div>
-            <p>© 2024 EDU4U SDN. BHD.<br />202301019089 (1513011-U)</p>
+        </div>
+
+        <div className="site-footer-bottom">
+          <p className="site-footer-copy">
+            Copyright © {new Date().getFullYear()} EDU4U SDN. BHD.
+            <span className="site-footer-reg">202301019089 (1513011-U)</span>
+          </p>
+          <div className="site-footer-socials">
+            <Link
+              href="https://www.facebook.com/edu4Uworld/"
+              aria-label="Facebook"
+              className="site-footer-social"
+            >
+              <FacebookLogo size={20} weight="fill" />
+            </Link>
+            <Link
+              href="https://www.instagram.com/edu4u_/"
+              aria-label="Instagram"
+              className="site-footer-social"
+            >
+              <InstagramLogo size={20} weight="fill" />
+            </Link>
+            <Link
+              href="https://www.xiaohongshu.com/user/profile/644e67d8000000002a00bf55"
+              aria-label="Xiaohongshu"
+              className="site-footer-social"
+            >
+              <XhsIcon />
+            </Link>
           </div>
         </div>
       </div>

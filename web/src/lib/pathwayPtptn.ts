@@ -196,6 +196,112 @@ export function ptptnIncomeBand(income: number | undefined) {
   return income === 3 ? false : undefined;
 }
 
+/** Map Pathway360 preferred pathway ids to PTPTN course levels used for entry checks. */
+export function ptptnCourseLevelFromPathway(studyLevel?: number) {
+  if (studyLevel === 1) return 1;
+  if (studyLevel === 3) return 3;
+  if (studyLevel === 4) return 4;
+  return null;
+}
+
+export type PtptnPathwayLoanBand = {
+  id: string;
+  sector: "private" | "public";
+  labelKey: string;
+  annual: readonly [number, number, number];
+};
+
+/** Published annual bands for the preferred pathway and university type preference. */
+export function ptptnPathwayLoanBands(
+  studyLevel?: number,
+  uniType?: number,
+): PtptnPathwayLoanBand[] {
+  const wantPrivate = uniType == null || uniType === 1 || uniType === 3;
+  const wantPublic = uniType == null || uniType === 2 || uniType === 3;
+  const bands: PtptnPathwayLoanBand[] = [];
+
+  if (studyLevel === 1) {
+    if (wantPrivate) {
+      bands.push({
+        id: "private-foundation",
+        sector: "private",
+        labelKey: "pathwayPtptnLoanPrivateFoundation",
+        annual: FULL_TIME_RATES.privateFoundation,
+      });
+    }
+  } else if (studyLevel === 3) {
+    if (wantPrivate) {
+      bands.push({
+        id: "private-diploma",
+        sector: "private",
+        labelKey: "pathwayPtptnLoanPrivateDiploma",
+        annual: FULL_TIME_RATES.privateDiploma,
+      });
+    }
+    if (wantPublic) {
+      bands.push({
+        id: "public-diploma",
+        sector: "public",
+        labelKey: "pathwayPtptnLoanPublicDiploma",
+        annual: FULL_TIME_RATES.publicDiploma,
+      });
+    }
+  } else if (studyLevel === 4) {
+    if (wantPrivate) {
+      bands.push({
+        id: "private-degree-arts",
+        sector: "private",
+        labelKey: "pathwayPtptnLoanPrivateDegreeArts",
+        annual: FULL_TIME_RATES.privateArts,
+      });
+      bands.push({
+        id: "private-degree-science",
+        sector: "private",
+        labelKey: "pathwayPtptnLoanPrivateDegreeScience",
+        annual: FULL_TIME_RATES.privateScience,
+      });
+    }
+    if (wantPublic) {
+      bands.push({
+        id: "public-degree-arts",
+        sector: "public",
+        labelKey: "pathwayPtptnLoanPublicDegreeArts",
+        annual: FULL_TIME_RATES.publicArts,
+      });
+      bands.push({
+        id: "public-degree-science",
+        sector: "public",
+        labelKey: "pathwayPtptnLoanPublicDegreeScience",
+        annual: FULL_TIME_RATES.publicScience,
+      });
+    }
+  } else if (studyLevel === 5 && wantPublic) {
+    bands.push({
+      id: "public-master",
+      sector: "public",
+      labelKey: "pathwayPtptnLoanPublicMaster",
+      annual: FULL_TIME_RATES.publicMaster,
+    });
+  } else if (studyLevel === 6 && wantPublic) {
+    bands.push({
+      id: "public-phd",
+      sector: "public",
+      labelKey: "pathwayPtptnLoanPublicPhd",
+      annual: FULL_TIME_RATES.publicPhd,
+    });
+  }
+
+  return bands;
+}
+
+/** Income-band tier index into published [100%, 75%, 50%] annual amounts. */
+export function ptptnIncomeTier(income?: number) {
+  const low = ptptnIncomeBand(income);
+  if (low === true) return 1;
+  if (low === false) return 2;
+  return null;
+}
+
 export function ptptnEntryCheck(courseLevel: number, profile: PtptnQuizProfile | undefined) {
   const level = profile?.levelId;
   const grades = profile?.grades ?? [];

@@ -17,12 +17,22 @@ export default async function K12ScholarshipDetailsPage({ params }: { params: Pr
   const dict = await getDictionary(locale);
   const t = (key: string) => translate(dict, key);
 
-  const { data: rawScholarship } = await supabase
+  let { data: rawScholarship } = await supabase
     .from("int_scholarship")
     .select("*")
     .eq("s_url_code", url)
     .eq("s_status", 1)
-    .single();
+    .maybeSingle();
+
+  if (!rawScholarship && /^\d+$/.test(url)) {
+    const { data } = await supabase
+      .from("int_scholarship")
+      .select("*")
+      .eq("s_id", Number(url))
+      .eq("s_status", 1)
+      .maybeSingle();
+    rawScholarship = data;
+  }
 
   if (!rawScholarship) notFound();
 

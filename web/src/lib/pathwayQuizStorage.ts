@@ -42,7 +42,7 @@ export type PathwayQuizFormState = {
 };
 
 type PersistedPayload = {
-  v: 1 | 2;
+  v: 1 | 2 | 3;
   tab: number;
   form: PathwayQuizFormState;
   savedAt: number;
@@ -51,10 +51,15 @@ type PersistedPayload = {
 const MAX_QUIZ_TAB = 10;
 
 function migrateSavedTab(version: number, tab: number) {
-  const clamped = Math.max(0, Math.floor(tab));
-  // v1 ended at tab 9 (loading). v2 inserts PTPTN eligibility after grades.
-  if (version === 1 && clamped >= 4) return Math.min(MAX_QUIZ_TAB, clamped + 1);
-  return Math.min(MAX_QUIZ_TAB, clamped);
+  let next = Math.max(0, Math.floor(tab));
+  // v1 ended at tab 9 (loading). v2 inserted PTPTN eligibility after grades.
+  if (version === 1 && next >= 4) next += 1;
+  // v3 moves PTPTN eligibility to after university preferences.
+  if (version < 3) {
+    if (next === 4) next = 9;
+    else if (next >= 5 && next <= 9) next -= 1;
+  }
+  return Math.min(MAX_QUIZ_TAB, next);
 }
 
 const STORAGE_KEY = "edu4u.pathway360.progress";
@@ -139,7 +144,7 @@ export function loadPathwayQuizProgress(
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const data = JSON.parse(raw) as PersistedPayload;
-    if ((data.v !== 1 && data.v !== 2) || typeof data.tab !== "number") return null;
+    if ((data.v !== 1 && data.v !== 2 && data.v !== 3) || typeof data.tab !== "number") return null;
     const tab = migrateSavedTab(data.v, data.tab);
     const form = parseForm(data.form, fallbackForm);
     if (!form) return null;
@@ -153,7 +158,7 @@ export function savePathwayQuizProgress(tab: number, form: PathwayQuizFormState)
   if (typeof window === "undefined") return;
   try {
     const payload: PersistedPayload = {
-      v: 2,
+      v: 3,
       tab: Math.min(MAX_QUIZ_TAB, Math.max(0, tab)),
       form,
       savedAt: Date.now(),

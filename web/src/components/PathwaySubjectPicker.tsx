@@ -1,8 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { X } from "@phosphor-icons/react/dist/ssr";
 import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import { useT } from "@/components/LocaleProvider";
+import {
+  PATHWAY_STREAM_SUBJECT_NAMES,
+  pickSubjectsForStream,
+} from "@/lib/pathwayStreamSubjects";
+
+const ALL_STREAM_SUBJECT_NAMES = new Set(
+  Object.values(PATHWAY_STREAM_SUBJECT_NAMES).flatMap((names) =>
+    names.map((name) => name.trim().toLowerCase().replace(/\s+/g, " ")),
+  ),
+);
+
+function isKnownStreamElective(name: string) {
+  return ALL_STREAM_SUBJECT_NAMES.has(name.trim().toLowerCase().replace(/\s+/g, " "));
+}
 
 export type PathwaySubjectSelection = {
   id: number;
@@ -24,6 +39,7 @@ type CatalogResponse = {
 
 type Props = {
   levelId?: number;
+  stream?: number;
   levelLabel: string;
   value: PathwaySubjectSelection[];
   onChange: (next: PathwaySubjectSelection[]) => void;
@@ -43,7 +59,13 @@ function mergeSelections(
   return [...byId.values()].filter((s) => pickedIds.has(s.id));
 }
 
-export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: Props) {
+function catalogItems(groups: SubjectPickerGroup[], preSelected: SubjectPickerItem[]) {
+  const items: SubjectPickerItem[] = [...preSelected];
+  for (const group of groups) items.push(...group.data);
+  return items;
+}
+
+export function PathwaySubjectPicker({ levelId, stream, levelLabel, value, onChange }: Props) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -51,7 +73,8 @@ export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: P
   const [preSelected, setPreSelected] = useState<SubjectPickerItem[]>([]);
   const [grades, setGrades] = useState<SubjectPickerGrade[]>([]);
   const [draftIds, setDraftIds] = useState<Set<number>>(new Set());
-  const preMergedForLevel = useRef<number | null>(null);
+  const appliedKey = useRef<string | null>(null);
+  const autoIdsRef = useRef<Set<number>>(new Set());
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
   useLayoutEffect(() => {
@@ -59,20 +82,38 @@ export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: P
     onChangeRef.current = onChange;
   }, [value, onChange]);
 
-  const applyCatalog = useCallback((data: CatalogResponse) => {
-    setGroups(data.list || []);
-    setPreSelected(data.preSelected || []);
+  const applyCatalog = useCallback((data: CatalogResponse, nextStream?: number) => {
+    const nextGroups = data.list || [];
+    const nextPre = data.preSelected || [];
+    setGroups(nextGroups);
+    setPreSelected(nextPre);
     setGrades(data.grade || []);
 
-    if (!levelId || preMergedForLevel.current === levelId) return;
-    preMergedForLevel.current = levelId;
+    if (!levelId) return;
+    const key = `${levelId}:${nextStream ?? "none"}`;
+    if (appliedKey.current === key) return;
+    appliedKey.current = key;
+
+    const streamItems = pickSubjectsForStream(catalogItems(nextGroups, nextPre), nextStream);
+    const autoItems = [...nextPre, ...streamItems.filter((item) => !nextPre.some((pre) => pre.id === item.id))];
+    const nextAutoIds = new Set(autoItems.map((item) => item.id));
+    const previousAutoIds = autoIdsRef.current;
+    autoIdsRef.current = nextAutoIds;
+
     const current = valueRef.current;
     const gradeLabels = new Map(data.grade?.map((option) => [option.sg_id, String(option.sg_grade)]));
     const withLabels = current.map((subject) => {
       const grade = subject.gradeId == null ? undefined : gradeLabels.get(subject.gradeId) ?? subject.grade;
       return grade === subject.grade ? subject : { ...subject, grade };
     });
-    const next = mergeSelections(withLabels, [...current, ...(data.preSelected ?? [])]);
+
+    // Keep manual picks. Swap stream electives when the stream changes (including remounts).
+    const preserved = withLabels.filter((subject) => {
+      if (nextAutoIds.has(subject.id)) return true;
+      if (previousAutoIds.size > 0) return !previousAutoIds.has(subject.id);
+      return !isKnownStreamElective(subject.name);
+    });
+    const next = mergeSelections(preserved, [...preserved, ...autoItems]);
     if (next.length !== current.length || next.some((subject, index) => subject !== current[index])) {
       onChangeRef.current(next);
     }
@@ -92,23 +133,24 @@ export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: P
           setGrades([]);
           return;
         }
-        applyCatalog(data);
+        applyCatalog(data, stream);
       } catch {
         // The picker can retry a failed request when opened again.
       } finally {
         if (!signal?.aborted) setLoading(false);
       }
     },
-    [applyCatalog, levelId],
+    [applyCatalog, levelId, stream],
   );
 
   useEffect(() => {
+    appliedKey.current = null;
     const request = new AbortController();
     queueMicrotask(() => {
       if (!request.signal.aborted) void fetchCatalog(request.signal);
     });
     return () => request.abort();
-  }, [levelId, fetchCatalog]);
+  }, [levelId, stream, fetchCatalog]);
 
   function openModal() {
     if (!levelId) return;
@@ -119,7 +161,10 @@ export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: P
     }
   }
 
+  const coreIds = useMemo(() => new Set(preSelected.map((item) => item.id)), [preSelected]);
+
   function toggleDraft(id: number) {
+    if (coreIds.has(id)) return;
     setDraftIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -135,11 +180,16 @@ export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: P
     }
     for (const item of preSelected) nameById.set(item.id, item.name);
 
+    const pickedIds = new Set(draftIds);
+    for (const id of coreIds) pickedIds.add(id);
+
     const picked: SubjectPickerItem[] = [];
-    for (const id of draftIds) {
+    for (const id of pickedIds) {
       const name = nameById.get(id);
       if (name) picked.push({ id, name });
     }
+    // Manual confirm replaces the auto-tracking set with whatever the user kept.
+    autoIdsRef.current = new Set(picked.map((item) => item.id));
     onChange(mergeSelections(value, picked));
     setOpen(false);
   }
@@ -147,6 +197,12 @@ export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: P
   function setGrade(subjectId: number, gradeId: number) {
     const grade = grades.find((option) => option.sg_id === gradeId)?.sg_grade;
     onChange(value.map((s) => (s.id === subjectId ? { ...s, gradeId, grade: grade == null ? undefined : String(grade) } : s)));
+  }
+
+  function removeSubject(subjectId: number) {
+    if (coreIds.has(subjectId)) return;
+    autoIdsRef.current.delete(subjectId);
+    onChange(value.filter((subject) => subject.id !== subjectId));
   }
 
   const gradeOptions = useMemo(
@@ -169,6 +225,18 @@ export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: P
                 onChange={(next) => setGrade(subject.id, Number(next))}
                 disabled={gradeOptions.length === 0}
               />
+              {coreIds.has(subject.id) ? (
+                <span className="pathway-subject-remove-spacer" aria-hidden />
+              ) : (
+                <button
+                  type="button"
+                  className="pathway-subject-remove"
+                  aria-label={`${t("remove")} ${subject.name}`}
+                  onClick={() => removeSubject(subject.id)}
+                >
+                  <X weight="bold" size={16} aria-hidden />
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -214,7 +282,8 @@ export function PathwaySubjectPicker({ levelId, levelLabel, value, onChange }: P
                     <button
                       key={item.id}
                       type="button"
-                      className={`pathway-choice pathway-choice--pill pathway-choice--compact${draftIds.has(item.id) ? " is-active" : ""}`}
+                      className="pathway-choice pathway-choice--pill pathway-choice--compact is-active"
+                      aria-disabled="true"
                       onClick={() => toggleDraft(item.id)}
                     >
                       {item.name}

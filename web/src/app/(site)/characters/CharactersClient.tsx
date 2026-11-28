@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { formatMoney } from "@/lib/money";
 import { useT } from "@/components/LocaleProvider";
+import { translateCourseFeeLabel } from "@/lib/courseFeeLabels";
 import type { RecommendedCourseRow } from "@/lib/pathwayRecommendedCourses";
+import { ptptnCourseFeePreview, ptptnStudyMode } from "@/lib/pathwayPtptn";
 import {
   loadPathwayMatchInput,
   loadPathwayMatchResults,
@@ -19,7 +21,7 @@ import {
 } from "@/components/pathway/PathwayUnlockCard";
 import { ConsultCounsellorModal } from "@/components/counsellor/ConsultCounsellorModal";
 import type { Qualification } from "@/components/counsellor/CounsellorRequestForm";
-import { PathwayPtptnCalculator } from "@/components/pathway/PathwayPtptnCalculator";
+
 function openSignupModal() {
   window.dispatchEvent(new CustomEvent("edu4u:open-modal", { detail: { kind: "signup" } }));
 }
@@ -264,46 +266,201 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
           margin-bottom: 20px;
           text-align: center;
         }
-        .pathway-course-list { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; }
+        .pathway-course-list { margin-top: 8px; display: flex; flex-direction: column; gap: 14px; }
         .pathway-course-row {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          padding: 20px;
-          border-radius: 12px;
-          border: 1px solid rgba(255,255,255,0.12);
+          display: grid;
+          grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+          gap: 20px 28px;
+          padding: 22px 22px 22px 20px;
+          border-radius: 16px;
+          border: 1px solid rgba(255,255,255,0.1);
           background: rgba(255,255,255,0.05);
           text-align: left;
         }
+        .pathway-course-row-programme {
+          display: grid;
+          grid-template-columns: 64px minmax(0, 1fr);
+          gap: 14px 16px;
+          align-content: start;
+        }
         .pathway-course-row-logo {
-          width: 56px;
-          height: 56px;
-          border-radius: 8px;
+          width: 64px;
+          height: 64px;
+          border-radius: 12px;
           object-fit: contain;
           background: #fff;
           flex-shrink: 0;
+          grid-row: 1 / span 2;
         }
-        .pathway-course-row-main { flex: 1; min-width: 0; }
-        .pathway-course-row-title { font-size: 16px; font-weight: 600; color: #fff; }
-        .pathway-course-row-uni { font-size: 13px; color: #9aa8ab; margin-top: 6px; }
-        .pathway-course-row-meta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 13px; color: #b8c4c7; }
-        .pathway-course-row-fee { text-align: right; flex-shrink: 0; }
-        .pathway-course-row-price { font-size: 16px; font-weight: 700; color: #fff; }
-        .pathway-course-row-price-label { font-size: 12px; color: #9aa8ab; margin-top: 4px; }
+        .pathway-course-row-copy { min-width: 0; }
+        .pathway-course-row-title {
+          font-size: 18px;
+          font-weight: 650;
+          line-height: 1.25;
+          color: #fff;
+          letter-spacing: -0.01em;
+        }
+        .pathway-course-row-uni {
+          margin-top: 6px;
+          font-size: 13px;
+          line-height: 1.35;
+          color: #9aa8ab;
+        }
+        .pathway-course-row-meta {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, max-content));
+          gap: 10px 28px;
+          margin-top: 16px;
+          grid-column: 1 / -1;
+        }
+        .pathway-course-fact {
+          display: grid;
+          gap: 4px;
+        }
+        .pathway-course-fact-label {
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: 0.02em;
+          color: #7f8f93;
+        }
+        .pathway-course-fact-value {
+          font-size: 14px;
+          font-weight: 600;
+          color: #e8efef;
+        }
+        .pathway-course-row-actions {
+          grid-column: 1 / -1;
+          margin-top: 4px;
+        }
         .pathway-course-apply {
-          display: inline-block;
-          margin-top: 10px;
-          padding: 10px 18px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 42px;
+          padding: 10px 22px;
           border-radius: 999px;
-          border: 1px solid #fff;
+          border: 0;
+          background: var(--edu-white);
+          color: #0d2227;
+          font-size: 14px;
+          font-weight: 650;
+          text-decoration: none;
+          transition: background 160ms ease, transform 120ms ease;
+        }
+        .pathway-course-apply:hover { background: #f0f3f3; color: #0d2227; }
+        .pathway-course-apply:active { transform: scale(0.98); }
+        .pathway-course-row-fee {
+          min-width: 0;
+          padding: 16px 16px 14px;
+          border-radius: 12px;
+          background: rgba(0,0,0,0.22);
+          border: 1px solid rgba(255,255,255,0.06);
+        }
+        .pathway-course-row-fee-heading {
+          margin: 0 0 10px;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.02em;
+          color: #9aa8ab;
+        }
+        .pathway-course-row-price { font-size: 20px; font-weight: 700; color: #fff; }
+        .pathway-course-row-price-label { font-size: 12px; color: #9aa8ab; margin-top: 4px; }
+        .pathway-course-fees {
+          display: grid;
+          gap: 0;
+          margin: 0;
+        }
+        .pathway-course-fees > div {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: baseline;
+          gap: 8px 14px;
+          padding: 7px 0;
+        }
+        .pathway-course-fees > div + div {
+          border-top: 1px solid rgba(255,255,255,0.07);
+        }
+        .pathway-course-fees dt {
+          margin: 0;
+          font-size: 12px;
+          font-weight: 500;
+          color: #9aa8ab;
+        }
+        .pathway-course-fees dd {
+          margin: 0;
+          font-size: 13px;
+          font-weight: 600;
+          color: #f3f6f6;
+          font-variant-numeric: tabular-nums;
+          text-align: right;
+        }
+        .pathway-course-fees .pathway-course-fee-saving dd { color: var(--edu-white); }
+        .pathway-course-fees .pathway-course-fee-total {
+          margin-top: 2px;
+          padding-top: 12px;
+          border-top: 1px solid rgba(255,255,255,0.14) !important;
+        }
+        .pathway-course-fees .pathway-course-fee-total dt {
           color: #fff;
           font-size: 13px;
-          font-weight: 500;
-          text-decoration: none;
+          font-weight: 650;
         }
-        .pathway-course-apply:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .pathway-course-fees .pathway-course-fee-total dd {
+          display: inline-flex;
+          align-items: baseline;
+          justify-content: flex-end;
+          flex-wrap: wrap;
+          gap: 8px;
+          font-size: 18px;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+        }
+        .pathway-course-fee-original {
+          color: #7f8f93;
+          font-size: 12px;
+          font-weight: 400;
+          text-decoration: line-through;
+        }
+        .pathway-course-fees .pathway-course-fee-total.is-discounted .pathway-course-fee-net {
+          color: var(--edu-danger);
+        }
+        .pathway-course-fees .pathway-course-ptptn {
+          margin-top: 8px;
+          padding: 10px 12px;
+          border: 0 !important;
+          border-radius: 10px;
+          background: rgba(255,255,255,0.1);
+        }
+        .pathway-course-fees .pathway-course-ptptn dt {
+          color: rgba(255,255,255,0.72);
+          font-weight: 600;
+        }
+        .pathway-course-fees .pathway-course-ptptn dd {
+          color: var(--edu-white);
+          font-size: 14px;
+          font-weight: 700;
+        }
+        .pathway-course-ptptn-unit {
+          display: block;
+          margin-top: 2px;
+          font-size: 11px;
+          font-weight: 500;
+          color: rgba(255,255,255,0.55);
+        }
+        @media (max-width: 900px) {
+          .pathway-course-row {
+            grid-template-columns: 1fr;
+            gap: 18px;
+          }
+        }
         @media (max-width: 767px) {
           .result-character { font-size: 24px; }
+          .pathway-course-row { padding: 18px; }
+          .pathway-course-row-programme { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
+          .pathway-course-row-logo { width: 56px; height: 56px; border-radius: 10px; }
+          .pathway-course-row-title { font-size: 16px; }
+          .pathway-course-row-meta { gap: 10px 20px; }
+          .pathway-course-apply { width: 100%; }
         }
       `}</style>
 
@@ -413,7 +570,6 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
                   {active && (
                     <>
                       <h2 className="personality-title-2">{t("fieldOfStudyChoice")}</h2>
-                      <PathwayPtptnCalculator courses={coursesLoading ? [] : courses} prefs={prefs} />
                       {coursesLoading ? (
                         <p className="result-character-desc">{t("loadingCourses")}</p>
                       ) : courses.length === 0 ? (
@@ -458,6 +614,14 @@ function EmptyState({ t }: { t: (key: string) => string }) {
   );
 }
 
+function pathwayMaxPtptn(course: RecommendedCourseRow) {
+  const mode = ptptnStudyMode(course.ptptn.title, course.duration);
+  const preview = ptptnCourseFeePreview(course.ptptn, mode);
+  if (preview.status === "fullTime") return preview.annual[0];
+  if (preview.status === "ceiling" && "amount" in preview) return preview.amount;
+  return null;
+}
+
 function PathwayCourseListRow({
   course,
   t,
@@ -465,32 +629,88 @@ function PathwayCourseListRow({
   course: RecommendedCourseRow;
   t: (key: string, fallback?: string) => string;
 }) {
+  const discount = Math.max(0, course.scholarshipDiscount || 0);
+  const gross = course.grossTotal > 0 ? course.grossTotal : course.amount;
+  const net = course.netTotal > 0 || discount > 0 ? course.netTotal : gross;
+  const maxPtptn = pathwayMaxPtptn(course);
+  const showLines = course.amount > 0 || (course.fees?.length ?? 0) > 0 || discount > 0;
+
   return (
     <article className="pathway-course-row">
-      {course.uni_logo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="pathway-course-row-logo" src={course.uni_logo} alt="" />
-      ) : (
-        <div className="pathway-course-row-logo" aria-hidden />
-      )}
-      <div className="pathway-course-row-main">
-        <div className="pathway-course-row-title">{course.name}</div>
-        <div className="pathway-course-row-uni">{course.uni_name}</div>
-        <div className="pathway-course-row-meta">
-          <span>
-            {t("durationLabel")}: {course.duration}
-          </span>
-          <span>
-            {t("intake")}: {course.intake || "—"}
-          </span>
+      <div className="pathway-course-row-programme">
+        {course.uni_logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="pathway-course-row-logo" src={course.uni_logo} alt="" />
+        ) : (
+          <div className="pathway-course-row-logo" aria-hidden />
+        )}
+        <div className="pathway-course-row-copy">
+          <div className="pathway-course-row-title">{course.name}</div>
+          <div className="pathway-course-row-uni">{course.uni_name}</div>
         </div>
-        <Link href={`/course-application/${course.url_code}`} className="pathway-course-apply">
-          {t("application")}
-        </Link>
+        <div className="pathway-course-row-meta">
+          <div className="pathway-course-fact">
+            <span className="pathway-course-fact-label">{t("durationLabel")}</span>
+            <span className="pathway-course-fact-value">{course.duration}</span>
+          </div>
+          <div className="pathway-course-fact">
+            <span className="pathway-course-fact-label">{t("intake")}</span>
+            <span className="pathway-course-fact-value">{course.intake || "—"}</span>
+          </div>
+        </div>
+        <div className="pathway-course-row-actions">
+          <Link href={`/course-application/${course.url_code}`} className="pathway-course-apply">
+            {t("apply")}
+          </Link>
+        </div>
       </div>
       <div className="pathway-course-row-fee">
-        <div className="pathway-course-row-price">{course.ttl_fees}</div>
-        <div className="pathway-course-row-price-label">{t("totalFeeLabel")}</div>
+        <p className="pathway-course-row-fee-heading">{t("courseFeesAndFunding")}</p>
+        {showLines ? (
+          <dl className="pathway-course-fees">
+            {course.amount > 0 && (
+              <div>
+                <dt>{t("courseFeeLabel")}</dt>
+                <dd>{formatMoney(course.amount)}</dd>
+              </div>
+            )}
+            {(course.fees ?? []).map((fee) => (
+              <div key={`${fee.name}-${fee.amount}`}>
+                <dt>{translateCourseFeeLabel(fee.name, t)}</dt>
+                <dd>{formatMoney(fee.amount)}</dd>
+              </div>
+            ))}
+            {discount > 0 && (
+              <div className="pathway-course-fee-saving">
+                <dt>{t("courseScholarshipUpTo")}</dt>
+                <dd>−{formatMoney(discount)}</dd>
+              </div>
+            )}
+            {gross > 0 && (
+              <div className={`pathway-course-fee-total${discount > 0 ? " is-discounted" : ""}`}>
+                <dt>{t("courseEstimatedNet")}</dt>
+                <dd>
+                  {discount > 0 && <span className="pathway-course-fee-original">{formatMoney(gross)}</span>}
+                  <span className="pathway-course-fee-net">{formatMoney(net)}</span>
+                </dd>
+              </div>
+            )}
+            {maxPtptn != null && (
+              <div className="pathway-course-ptptn">
+                <dt>{t("ptptnFeeGuestMaximum")}</dt>
+                <dd>
+                  {formatMoney(maxPtptn)}
+                  <span className="pathway-course-ptptn-unit">{t("ptptnPerYear")}</span>
+                </dd>
+              </div>
+            )}
+          </dl>
+        ) : (
+          <>
+            <div className="pathway-course-row-price">{course.ttl_fees}</div>
+            <div className="pathway-course-row-price-label">{t("totalFeeLabel")}</div>
+          </>
+        )}
       </div>
     </article>
   );

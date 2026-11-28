@@ -283,7 +283,7 @@ export function PathwayQuiz() {
         }
       }
     }
-    if (n === 5) {
+    if (n === 4) {
       if (!data.represent || !data.talent || !data.club) {
         return t("errPathwaySelectAll");
       }
@@ -307,16 +307,16 @@ export function PathwayQuiz() {
         }
       }
     }
-    if (n === 6) {
+    if (n === 5) {
       if (!data.income || !data.budget || !data.bumi) {
         return t("errPathwayIncome");
       }
     }
-    if (n === 7) {
+    if (n === 6) {
       if (!data.studyLevel) return t("errPathwayStudyLevel");
       if (!data.joiningDate) return t("errPathwayJoiningDate");
     }
-    if (n === 8) {
+    if (n === 7) {
       if (!data.studyPlan) return t("errPathwayStudyPlan");
       if (data.studyPlan === 1 || data.studyPlan === 2) {
         if (data.states.length === 0) return t("errPathwayStates");
@@ -325,7 +325,7 @@ export function PathwayQuiz() {
         if (!data.country) return t("errPathwayCountry");
       }
     }
-    if (n === 9) {
+    if (n === 8) {
       if (!data.uniType) return t("errPathwayUniType");
       if (!data.regUni) return t("errPathwayRegUni");
       if (data.regUni === 1 && !data.uniRegName.trim()) {
@@ -671,6 +671,7 @@ export function PathwayQuiz() {
                     <PathwaySubjectPicker
                       key={form.levelId}
                       levelId={form.levelId}
+                      stream={form.stream}
                       levelLabel={levelLabel}
                       value={form.subjects}
                       onChange={(subjects) => setForm({ ...form, subjects })}
@@ -695,14 +696,6 @@ export function PathwayQuiz() {
             )}
 
             {tab === 4 && (
-              <PathwayPtptnEligibilityStep
-                malaysian={form.malaysian}
-                age={quizAge}
-                profile={ptptnProfile}
-              />
-            )}
-
-            {tab === 5 && (
               <div className="pathway-fields">
                 <div className="pathway-field">
                   <label className="pathway-field-label">{t("sportsRepresent")}</label>
@@ -844,7 +837,7 @@ export function PathwayQuiz() {
               </div>
             )}
 
-            {tab === 6 && (
+            {tab === 5 && (
               <div className="pathway-fields">
                 <div className="pathway-field">
                   <label className="pathway-field-label">{t("parentIncome")}</label>
@@ -890,7 +883,7 @@ export function PathwayQuiz() {
               </div>
             )}
 
-            {tab === 7 && (
+            {tab === 6 && (
               <div className="pathway-fields">
                 <div className="pathway-field">
                   <label className="pathway-field-label">{t("preferredPathway")}</label>
@@ -926,7 +919,7 @@ export function PathwayQuiz() {
               </div>
             )}
 
-            {tab === 8 && (
+            {tab === 7 && (
               <div className="pathway-fields">
                 <div className="pathway-field">
                   <label className="pathway-field-label">{t("planStudyAt")}</label>
@@ -997,7 +990,7 @@ export function PathwayQuiz() {
               </div>
             )}
 
-            {tab === 9 && (
+            {tab === 8 && (
               <div className="pathway-fields">
                 <div className="pathway-field">
                   <label className="pathway-field-label">{t("typeOfUniversity")}</label>
@@ -1054,6 +1047,17 @@ export function PathwayQuiz() {
                 )}
               </div>
             )}
+
+            {tab === 9 && (
+              <PathwayPtptnEligibilityStep
+                malaysian={form.malaysian}
+                age={quizAge}
+                income={form.income}
+                studyLevel={form.studyLevel}
+                uniType={form.uniType}
+                profile={ptptnProfile}
+              />
+            )}
           </div>
         )}
 
@@ -1061,7 +1065,13 @@ export function PathwayQuiz() {
           <div className="pathway-loading">
             <span className="pathway-loading-text">{t(PATHWAY_LOADING_MSG_KEYS[loadingStep])}</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://edu4u.world/images/assets/loding-gif.gif" style={{ width: 60 }} alt="" />
+            <img
+              className="pathway-loading-spinner"
+              src="https://edu4u.world/images/assets/loding-gif.gif"
+              width={60}
+              height={60}
+              alt=""
+            />
           </div>
         )}
       </div>
