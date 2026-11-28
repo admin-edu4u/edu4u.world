@@ -15,6 +15,7 @@ import {
   AdminStatusSelect,
   AdminYesNoSelect,
 } from "@/components/admin/AdminUi";
+import { UniversityLocationFields } from "@/components/admin/UniversityLocationFields";
 import { SubmitButton } from "@/components/admin/DeleteButton";
 import { i18nFieldValue } from "@/lib/i18n/cms";
 import { saveUniversity } from "../actions";
@@ -26,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const [{ data: row }, { data: types }, { data: states }] = await Promise.all([
     supabase.from("universities").select("*").eq("u_id", Number(id)).maybeSingle(),
     supabase.from("university_type").select("ut_id,ut_name").order("ut_id"),
-    supabase.from("states").select("state_id,state_name").order("state_name"),
+    supabase.from("states").select("state_id,state_name,state_country_id").eq("state_status", 1).order("state_name"),
   ]);
   if (!row) notFound();
   const hours = String(row.u_hours || "").split("~");
@@ -94,22 +95,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               defaultValueCh={i18nFieldValue(row, "u_addr", "ch")}
               defaultValueBm={i18nFieldValue(row, "u_addr", "bm")}
             />
-            <AdminField label="State" span={6}>
-              <AdminSelect
-                name="u_state"
-                placeholder="Search state..."
-                defaultValue={row.u_state || ""}
-                options={(states || []).map((s) => ({ value: String(s.state_id), label: s.state_name }))}
-              />
-            </AdminField>
-            <AdminField label="Country" span={6}>
-              <AdminSelect
-                name="u_country"
-                placeholder="Search country..."
-                defaultValue={row.u_country || ""}
-                options={COUNTRY_OPTIONS}
-              />
-            </AdminField>
+            <UniversityLocationFields
+              countries={COUNTRY_OPTIONS}
+              defaultCountry={row.u_country || 129}
+              defaultState={row.u_state || ""}
+              states={(states || []).map((s) => ({
+                value: String(s.state_id),
+                label: s.state_name,
+                countryId: Number(s.state_country_id) || 0,
+              }))}
+            />
           </AdminFormSection>
 
             <AdminFormSection title="Settings" description="Hours and branch options.">

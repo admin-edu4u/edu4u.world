@@ -1,4 +1,5 @@
 import { CourseStructureEditor } from "@/components/admin/CourseStructureEditor";
+import { CourseFixedFeesFields } from "@/components/admin/CourseFixedFeesFields";
 import { requireAdmin } from "@/lib/admin/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { COURSE_LEVELS, INTAKE_MONTHS, STREAM_OPTIONS, optionsFromRecord } from "@/lib/admin/constants";
@@ -85,6 +86,7 @@ export default async function Page() {
             <AdminField label="Amount intl" span={6}>
               <input name="c_amount_international" type="number" className="form-control" defaultValue={0} />
             </AdminField>
+            <CourseFixedFeesFields />
             <AdminField label="Main category" span={6}>
               <AdminSelect
                 name="c_main_cat"

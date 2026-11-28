@@ -9,6 +9,7 @@ import { CMS_I18N_FIELDS } from "@/lib/admin/cmsFields";
 import { catalogueFeeSummary, catalogueMetadata, readIntakeCalendar } from "@/lib/programmeCatalogue";
 import { COURSE_LEVELS } from "@/lib/admin/constants";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
+import { formatUniversityLocation, universityCountryName } from "@/lib/universityLocation";
 import "../../public-detail.css";
 import "./university-detail.css";
 
@@ -32,7 +33,7 @@ export default async function UniversityPage({ params }: { params: Promise<Param
   const catalogue = catalogueMetadata(uni.i18n);
   const website = catalogue?.link("website");
   const feeScheduleCount = catalogue?.amount("feeScheduleCount");
-  const [{ data: intakeRows }, { data: rawCourses }, { data: rawScholarships }] = await Promise.all([
+  const [{ data: intakeRows }, { data: rawCourses }, { data: rawScholarships }, { data: stateRow }] = await Promise.all([
     catalogue ? supabase.from("university_intakes")
       .select("ui_id,ui_month").eq("ui_uni_id", uni.u_id).eq("ui_level_id", 0).eq("ui_status", 1).order("ui_id")
       : { data: null },
@@ -42,7 +43,11 @@ export default async function UniversityPage({ params }: { params: Promise<Param
     supabase.from("scholarships")
       .select("s_id,s_url_code,s_title,s_level_id,i18n")
       .eq("s_uni_id", uni.u_id).eq("s_status", 1).order("s_title"),
+    uni.u_state
+      ? supabase.from("states").select("state_name").eq("state_id", uni.u_state).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
+  const locationLabel = formatUniversityLocation(stateRow?.state_name, universityCountryName(uni.u_country, t));
 
   const calendars = (intakeRows ?? []).flatMap((row) => {
     const calendar = readIntakeCalendar(row.ui_month);
@@ -78,8 +83,9 @@ export default async function UniversityPage({ params }: { params: Promise<Param
           <span aria-current="page">{uni.u_name}</span>
         </nav>
         <header className="university-detail-cover">
-          <div>
+          <div className="university-detail-cover-copy">
             <h1>{uni.u_name}</h1>
+            {locationLabel && <p className="university-detail-location">{locationLabel}</p>}
             {uni.u_addr && <p className="university-detail-address">{uni.u_addr}</p>}
           </div>
           {uni.u_logo && (
@@ -137,7 +143,7 @@ export default async function UniversityPage({ params }: { params: Promise<Param
             <ul className="university-course-list university-course-list--cards" role="list">
               {courses.map((course) => {
                 const programme = catalogueMetadata(course.i18n);
-                const quote = catalogueFeeSummary(programme, course.c_amount);
+                const quote = catalogueFeeSummary(programme, course.c_amount, t);
                 const level = programme?.text("level") || COURSE_LEVELS[course.c_level] || `${t("level")} ${course.c_level}`;
                 const duration = programme?.text("duration") || (course.c_duration > 0 ? `${course.c_duration} ${t("monthsWord")}` : "");
                 const campus = programme?.text("variant") || programme?.text("campus");

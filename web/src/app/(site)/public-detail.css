@@ -2,17 +2,18 @@
   --detail-ink: #22212a;
   --detail-muted: #5e5d68;
   --detail-accent: var(--edu-navy, #21194d);
-  --detail-rule: #dcdce3;
+  --detail-rule: #e4e4ea;
   --detail-paper: #fff;
-  --detail-panel: #f7f7f8;
+  --detail-panel: #f6f6f8;
   background: var(--detail-paper);
   color: var(--detail-ink);
   font-size: 16px;
   padding-block: 76px clamp(48px, 6vw, 88px);
+  overflow-x: clip;
 }
 
 .public-detail-frame {
-  width: min(1120px, calc(100% - clamp(36px, 8vw, 96px)));
+  width: min(1120px, calc(100% - clamp(40px, 7vw, 96px)));
   margin-inline: auto;
 }
 
@@ -26,30 +27,34 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0 10px;
-  margin-bottom: 12px;
+  gap: 0 8px;
+  margin-bottom: 14px;
   color: var(--detail-muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .edu-site .public-detail-breadcrumb a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 36px;
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--detail-rule);
-  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+
+.edu-site .public-detail-breadcrumb a:hover {
+  text-decoration-color: currentColor;
 }
 
 .edu-site .public-detail h1 {
-  max-width: 26ch;
+  max-width: 28ch;
   margin: 0;
   color: var(--detail-accent);
-  font-size: clamp(28px, 4.3vw, 56px);
+  font-size: clamp(28px, 4.3vw, 52px);
   font-weight: 650;
-  line-height: 1.12;
-  letter-spacing: -.047em;
+  line-height: 1.14;
+  letter-spacing: -.04em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -59,9 +64,9 @@
   place-items: center;
   flex: none;
   box-sizing: border-box;
-  width: clamp(72px, 9vw, 108px);
+  width: clamp(64px, 8vw, 96px);
   aspect-ratio: 1;
-  padding: clamp(9px, 1.1vw, 14px);
+  padding: clamp(8px, 1vw, 12px);
   border: 1px solid var(--detail-rule);
   border-radius: 50%;
   background: var(--detail-paper);
@@ -78,8 +83,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 46px;
-  padding: 10px 24px;
+  min-height: 48px;
+  padding: 12px 22px;
   border-radius: 999px;
   background: var(--detail-accent);
   color: #fff;
@@ -87,9 +92,57 @@
   font-weight: 600;
   text-align: center;
   text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.12s ease;
 }
 
 .edu-site .public-detail-primary:hover {
   background: var(--edu-navy-hover, #302468);
   color: #fff;
+}
+
+.edu-site .public-detail-primary:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 760px) {
+  .edu-site .public-detail {
+    padding-block: 72px 88px;
+    font-size: 15px;
+  }
+
+  .public-detail-frame {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    padding-inline: 20px;
+  }
+
+  .public-detail-breadcrumb {
+    margin-bottom: 16px;
+    font-size: 12px;
+    gap: 0 6px;
+  }
+
+  .edu-site .public-detail-breadcrumb a {
+    min-height: 32px;
+  }
+
+  .edu-site .public-detail h1 {
+    max-width: none;
+    font-size: clamp(24px, 6.2vw, 30px);
+    letter-spacing: -.035em;
+    line-height: 1.18;
+  }
+
+  .public-detail-logo {
+    flex: none;
+    width: 48px;
+    padding: 6px;
+  }
+
+  .edu-site .public-detail-primary {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 999px;
+  }
 }

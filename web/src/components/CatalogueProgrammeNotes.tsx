@@ -17,12 +17,12 @@ export function CatalogueProgrammeNotes({
   const qualificationNote = catalogue.text("qualificationNote");
   const curriculumSource = catalogue.link("curriculumSource");
   const sourceLinks = [
-    { href: curriculumSource !== official ? curriculumSource : "", label: "Published curriculum" },
-    { href: intakeSource, label: "Published intakes" },
-    { href: catalogue.text("intakes").startsWith("Programme dates not assigned.") && universityUrl ? universityUrl + "#intake-calendars" : "", label: "University intake calendars" },
-    { href: durationSource, label: "Published programme duration" },
-    { href: qualificationSource, label: "Qualification register" },
-    { href: universityUrl ? `${universityUrl}/fees` : "", label: "Institution fee schedules" },
+    { href: curriculumSource !== official ? curriculumSource : "", label: t("publishedCurriculum") },
+    { href: intakeSource, label: t("publishedIntakes") },
+    { href: catalogue.text("intakes").startsWith("Programme dates not assigned.") && universityUrl ? universityUrl + "#intake-calendars" : "", label: t("universityIntakeCalendars") },
+    { href: durationSource, label: t("publishedProgrammeDuration") },
+    { href: qualificationSource, label: t("qualificationRegister") },
+    { href: universityUrl ? `${universityUrl}/fees` : "", label: t("institutionFeeSchedules") },
   ].filter((source, index, links) => source.href && source.href !== official && links.findIndex((link) => link.href === source.href) === index);
   if (!sourceLinks.length && !qualificationNote && !catalogue.text("gaps")) return null;
   return (

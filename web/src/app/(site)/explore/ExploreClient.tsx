@@ -4,6 +4,8 @@ import { MagnifyingGlass, MapPin } from "@phosphor-icons/react/dist/ssr";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import { useT } from "@/components/LocaleProvider";
+import { keepFacetOptions, type ExploreFilterFacets } from "@/lib/exploreFilterFacets";
+import { translateCourseFeeLabel } from "@/lib/courseFeeLabels";
 
 // -- Types --
 interface StudyField { c_id: number; c_name: string; }
@@ -12,7 +14,8 @@ interface StateOption { state_id: number; state_name: string; }
 interface UniItem {
   id: number; url: string; name: string; img: string;
   ttl_course: number; ttl_scholarship: number;
-  has_branch: boolean; ttl_branch: number; state: string;
+  has_branch: boolean; ttl_branch: number;
+  state: string; country?: string; location?: string;
 }
 
 interface CourseItem {
@@ -84,6 +87,44 @@ function AccordionSection({
   );
 }
 
+function FilterAccordion({
+  id, title, open, onToggle, name, options, checked, onChange,
+}: {
+  id: string;
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  name: string;
+  options: { value: string; label: string }[];
+  checked: string[];
+  onChange: (vals: string[]) => void;
+}) {
+  if (!options.length) return null;
+  return (
+    <AccordionSection id={id} title={title} open={open} onToggle={onToggle}>
+      <CheckboxGroup name={name} options={options} checked={checked} onChange={onChange} />
+    </AccordionSection>
+  );
+}
+
+function FilterGroup({
+  title, children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  const items = (Array.isArray(children) ? children : [children]).filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <>
+      <span className="explore-filter-title">{title}</span>
+      <div className="explore-filter-section">
+        <div className="accordion">{items}</div>
+      </div>
+    </>
+  );
+}
+
 // Imported records can share a display label while retaining distinct IDs.
 // Select every matching ID so deduplicating the UI does not exclude results.
 function groupFilterOptions(options: { value: string; label: string }[]) {
@@ -110,7 +151,7 @@ function CheckboxGroup({
 }) {  return (
     <>
       {groupFilterOptions(options).map((opt, i) => (
-        <div className="form-check form-check-custom form-check-sm mb-5" key={opt.values[0]}>
+        <div className="form-check form-check-custom form-check-sm explore-filter-option" key={opt.values[0]}>
           <input
             className="form-check-input"
             type="checkbox"
@@ -149,21 +190,23 @@ function MobileFilterBar({
   onReset: () => void;
   resetLabel: string;
 }) {
+  const t = useT();
   const [openId, setOpenId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const open = sections.find((s) => s.id === openId) || null;
+  const visible = sections.filter((section) => section.options.length > 0);
+  const active = visible.find((s) => s.id === openId) || null;
   useEffect(() => {
-    if (!openId) return;
+    if (!openId || !active) return;
     const dialog = dialogRef.current;
     dialog?.showModal();
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; dialog?.close(); };
-  }, [openId]);
+  }, [openId, active]);
   return (
     <div className="explore-mobile-filters">
       <div className="explore-mobile-pills">
-        {sections.map((s) => (
+        {visible.map((s) => (
           <button
             key={s.id}
             type="button"
@@ -177,7 +220,7 @@ function MobileFilterBar({
             )}
           </button>
         ))}
-        {sections.some((section) => section.checked.length > 0) && <button
+        {visible.some((section) => section.checked.length > 0) && <button
           type="button"
           className="explore-mobile-pill explore-pill-reset"
           onClick={onReset}
@@ -185,17 +228,17 @@ function MobileFilterBar({
           {resetLabel}
         </button>}
       </div>
-      {open && (
-        <dialog ref={dialogRef} className="explore-filter-sheet" aria-label={open.title} onClose={() => setOpenId(null)} onClick={(e) => { if (e.target === e.currentTarget) setOpenId(null); }}>
+      {active && (
+        <dialog ref={dialogRef} className="explore-filter-sheet" aria-label={active.title} onClose={() => setOpenId(null)} onClick={(e) => { if (e.target === e.currentTarget) setOpenId(null); }}>
           <div className="explore-filter-sheet-inner">
           <div className="edu-filter-handle" aria-hidden="true" />
-          <header><h2>{open.title}</h2><button type="button" aria-label="Close filters" onClick={() => setOpenId(null)}>×</button></header>
+          <header><h2>{active.title}</h2><button type="button" aria-label={t("closeFilters")} onClick={() => setOpenId(null)}>×</button></header>
           <div className="explore-filter-sheet-options">
           <CheckboxGroup
-            name={`m_${open.id}`}
-            options={open.options}
-            checked={open.checked}
-            onChange={open.onChange}
+            name={`m_${active.id}`}
+            options={active.options}
+            checked={active.checked}
+            onChange={active.onChange}
           />
           </div>
           <button type="button" className="explore-filter-sheet-done" onClick={() => setOpenId(null)}>Done</button>
@@ -219,9 +262,11 @@ function UniCard({ item }: { item: UniItem }) {
           <span className="d-block uni-name uni-card-name">{item.name}</span>
           <span className="uni-location d-block uni-card-location">
             <LocationIcon size={13} />
-            {item.has_branch && item.ttl_branch > 0
-              ? `${item.state} +${item.ttl_branch} more`
-              : item.state}
+            {(() => {
+              const place = item.location || [item.state, item.country].filter(Boolean).join(", ");
+              if (!place) return null;
+              return item.has_branch && item.ttl_branch > 0 ? `${place} +${item.ttl_branch} more` : place;
+            })()}
           </span>
           <div className="uni-card-stats">
             <span className="uni-card-stat">
@@ -337,7 +382,7 @@ function CourseCard({ item }: { item: CourseItem }) {
               {item.uni_logo
                 ? <img width={64} height={64} loading="lazy" className="course-uni-img" src={item.uni_logo} alt={item.uni_name} />
                 : <span className="course-uni-img course-uni-img--empty" aria-hidden="true" />}
-              <span className="d-block uni-name mt-5 mb-3">{item.name}</span>
+              <span className="d-block uni-name mt-5 mb-3" title={item.name}>{item.name}</span>
               <span className="uni-location d-block">{item.uni_name}{item.campus ? ` · ${item.campus}` : ""}</span>
             </div>
             <div className="separator my-5"></div>
@@ -359,7 +404,7 @@ function CourseCard({ item }: { item: CourseItem }) {
               </div>
               {feeItems.map((fee) => (
                 <div className="d-flex justify-content-between" key={`${fee.name}-${fee.amount}`}>
-                  <span className="uni-location">{fee.name}</span>
+                  <span className="uni-location">{translateCourseFeeLabel(fee.name, t)}</span>
                   <span className="uni-total">RM{fee.amount.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               ))}
@@ -368,7 +413,7 @@ function CourseCard({ item }: { item: CourseItem }) {
                   <span className="uni-location">{t("courseScholarshipUpTo")}</span>
                   <span
                     className="course-card-scholarship-value"
-                    title="Highest listed scholarship discount for this course. Eligibility varies."
+                    title={t("exploreScholarshipDiscountHint")}
                   >
                     {item.scholarship}
                   </span>
@@ -461,72 +506,89 @@ export default function ExploreClient({
   studyFields,
   scholarshipFields,
   states,
+  facets,
 }: {
   type: ExploreType;
   studyFields: StudyField[];
   scholarshipFields: StudyField[];
   states: StateOption[];
+  facets: ExploreFilterFacets;
 }) {
   const t = useT();
 
   const levelOptions = useMemo(
-    () => [
-      { value: "1", label: t("exploreLevelFoundation") },
-      { value: type === "course" ? "3" : "2", label: t("exploreLevelDiploma") },
-      { value: type === "course" ? "4" : "3", label: t("exploreLevelDegree") },
-      { value: type === "course" ? "5" : "4", label: t("exploreLevelMasters") },
-      { value: type === "course" ? "6" : "5", label: t("exploreLevelPhd") },
-    ],
-    [t, type],
+    () => keepFacetOptions(
+      type === "scholarship"
+        ? [
+          { value: "1", label: t("exploreLevelFoundation") },
+          { value: "2", label: t("exploreLevelDiploma") },
+          { value: "3", label: t("exploreLevelDegree") },
+          { value: "4", label: t("exploreLevelMasters") },
+          { value: "5", label: t("exploreLevelPhd") },
+        ]
+        : [
+          { value: "1", label: t("exploreLevelFoundation") },
+          { value: "3", label: t("exploreLevelDiploma") },
+          { value: "4", label: t("exploreLevelDegree") },
+          { value: "5", label: t("exploreLevelMasters") },
+          { value: "6", label: t("exploreLevelPhd") },
+        ],
+      facets.levels,
+    ),
+    [t, type, facets.levels],
   );
   const scholarshipRanges = useMemo(
-    () => [
+    () => keepFacetOptions([
       { value: "1", label: t("none") },
       { value: "2", label: t("exploreSchRange2") },
       { value: "3", label: t("exploreSchRange3") },
       { value: "4", label: t("exploreSchRange4") },
       { value: "5", label: t("exploreSchRange5") },
-    ],
-    [t],
+    ], facets.scholarships),
+    [t, facets.scholarships],
   );
   const feeRanges = useMemo(
-    () => [
+    () => keepFacetOptions([
       { value: "1", label: t("exploreFeeBelow20k") },
       { value: "2", label: t("exploreFee20to40k") },
       { value: "3", label: t("exploreFee40to60k") },
       { value: "4", label: t("exploreFee60to80k") },
       { value: "5", label: t("exploreFee80to100k") },
       { value: "6", label: t("exploreFeeAbove100k") },
-    ],
-    [t],
+    ], facets.fees),
+    [t, facets.fees],
   );
   const durationOptions = useMemo(
-    () =>
+    () => keepFacetOptions(
       [1, 2, 3, 4, 5].map((n) => ({
         value: String(n),
         label: `${n} ${n === 1 ? t("yearSingular") : t("years")}`,
       })),
-    [t],
+      facets.durations,
+    ),
+    [t, facets.durations],
   );
   const monthOptions = useMemo(
-    () =>
+    () => keepFacetOptions(
       (
         [
           "january", "february", "march", "april", "may", "june",
           "july", "august", "september", "october", "november", "december",
         ] as const
       ).map((key, i) => ({ value: String(i + 1), label: t(key) })),
-    [t],
+      facets.months,
+    ),
+    [t, facets.months],
   );
   const countryOptions = useMemo(
-    () => [
+    () => keepFacetOptions([
       { value: "129", label: t("malaysia") },
       { value: "192", label: t("singapore") },
       { value: "13", label: t("australia") },
       { value: "826", label: t("unitedKingdom") },
       { value: "840", label: t("unitedStates") },
-    ],
-    [t],
+    ], facets.countries),
+    [t, facets.countries],
   );
 
   // Accordion open state (shared across tabs)
@@ -830,61 +892,40 @@ export default function ExploreClient({
             <div className="col-12 col-lg-3">
               <aside className="explore-filter-outer">
                 <span className="explore-filter-heading">{t("filters")}</span>
-                <span className="explore-filter-title">{t("courseInfo")}</span>
-                <div className="explore-filter-section">
-                  <div className="accordion" id="uni_acc_1">
-                    <AccordionSection
-                      id="uni_field" title={t("fieldOfStudy")}
-                      open={!!openAcc["uni_field"]} onToggle={() => toggle("uni_field")}
-                    >
-                      <CheckboxGroup
-                        name="study_field" options={studyFieldOpts}
-                        checked={uniStudyField} onChange={setUniStudyField}
-                      />
-                    </AccordionSection>
-                    <AccordionSection
-                      id="uni_level" title={t("level")}
-                      open={!!openAcc["uni_level"]} onToggle={() => toggle("uni_level")}
-                    >
-                      <CheckboxGroup
-                        name="level" options={levelOptions}
-                        checked={uniLevel} onChange={setUniLevel}
-                      />
-                    </AccordionSection>
-                    <AccordionSection
-                      id="uni_scholarship" title={t("scholarships")}
-                      open={!!openAcc["uni_scholarship"]} onToggle={() => toggle("uni_scholarship")}
-                    >
-                      <CheckboxGroup
-                        name="scholarship" options={scholarshipRanges}
-                        checked={uniScholarship} onChange={setUniScholarship}
-                      />
-                    </AccordionSection>
-                  </div>
-                </div>
-                <span className="explore-filter-title">{t("location")}</span>
-                <div className="explore-filter-section">
-                  <div className="accordion" id="uni_acc_5">
-                    <AccordionSection
-                      id="uni_country" title={t("country")}
-                      open={!!openAcc["uni_country"]} onToggle={() => toggle("uni_country")}
-                    >
-                      <CheckboxGroup
-                        name="country" options={countryOptions}
-                        checked={uniCountry} onChange={setUniCountry}
-                      />
-                    </AccordionSection>
-                    <AccordionSection
-                      id="uni_state" title={t("state")}
-                      open={!!openAcc["uni_state"]} onToggle={() => toggle("uni_state")}
-                    >
-                      <CheckboxGroup
-                        name="state" options={stateOpts}
-                        checked={uniState} onChange={setUniState}
-                      />
-                    </AccordionSection>
-                  </div>
-                </div>
+                <FilterGroup title={t("courseInfo")}>
+                  <FilterAccordion
+                    id="uni_field" title={t("fieldOfStudy")}
+                    open={!!openAcc["uni_field"]} onToggle={() => toggle("uni_field")}
+                    name="study_field" options={studyFieldOpts}
+                    checked={uniStudyField} onChange={setUniStudyField}
+                  />
+                  <FilterAccordion
+                    id="uni_level" title={t("level")}
+                    open={!!openAcc["uni_level"]} onToggle={() => toggle("uni_level")}
+                    name="level" options={levelOptions}
+                    checked={uniLevel} onChange={setUniLevel}
+                  />
+                  <FilterAccordion
+                    id="uni_scholarship" title={t("scholarships")}
+                    open={!!openAcc["uni_scholarship"]} onToggle={() => toggle("uni_scholarship")}
+                    name="scholarship" options={scholarshipRanges}
+                    checked={uniScholarship} onChange={setUniScholarship}
+                  />
+                </FilterGroup>
+                <FilterGroup title={t("location")}>
+                  <FilterAccordion
+                    id="uni_country" title={t("country")}
+                    open={!!openAcc["uni_country"]} onToggle={() => toggle("uni_country")}
+                    name="country" options={countryOptions}
+                    checked={uniCountry} onChange={setUniCountry}
+                  />
+                  <FilterAccordion
+                    id="uni_state" title={t("state")}
+                    open={!!openAcc["uni_state"]} onToggle={() => toggle("uni_state")}
+                    name="state" options={stateOpts}
+                    checked={uniState} onChange={setUniState}
+                  />
+                </FilterGroup>
                 <div className="explore-filter-actions">
                   <button type="button" className="explore-filter-btn" onClick={resetUniFilters}>
                     {t("resetFilter")}
@@ -983,93 +1024,60 @@ export default function ExploreClient({
             <div className="col-12 col-lg-3">
               <aside className="explore-filter-outer">
                 <span className="explore-filter-heading">{t("filters")}</span>
-                <span className="explore-filter-title">{t("courseInfo")}</span>
-                <div className="explore-filter-section">
-                  <div className="accordion" id="c_acc_1">
-                    <AccordionSection
-                      id="c_field" title={t("fieldOfStudy")}
-                      open={!!openAcc["c_field"]} onToggle={() => toggle("c_field")}
-                    >
-                      <CheckboxGroup
-                        name="major_study_field" options={studyFieldOpts}
-                        checked={courseStudyField} onChange={setCourseStudyField}
-                      />
-                    </AccordionSection>
-                    <AccordionSection
-                      id="c_level" title={t("level")}
-                      open={!!openAcc["c_level"]} onToggle={() => toggle("c_level")}
-                    >
-                      <CheckboxGroup
-                        name="course_level" options={levelOptions}
-                        checked={courseLevel} onChange={setCourseLevel}
-                      />
-                    </AccordionSection>
-                    <AccordionSection
-                      id="c_scholarship" title={t("scholarships")}
-                      open={!!openAcc["c_scholarship"]} onToggle={() => toggle("c_scholarship")}
-                    >
-                      <CheckboxGroup
-                        name="course_scholarship" options={scholarshipRanges}
-                        checked={courseScholarship} onChange={setCourseScholarship}
-                      />
-                    </AccordionSection>
-                  </div>
-                </div>
-                <span className="explore-filter-title">{t("financialsTiming")}</span>
-                <div className="explore-filter-section">
-                  <div className="accordion" id="c_acc_4">
-                    <AccordionSection
-                      id="c_fee" title={t("feeBudget")}
-                      open={!!openAcc["c_fee"]} onToggle={() => toggle("c_fee")}
-                    >
-                      <CheckboxGroup
-                        name="course_fee" options={feeRanges}
-                        checked={courseFee} onChange={setCourseFee}
-                      />
-                    </AccordionSection>
-                    <AccordionSection
-                      id="c_duration" title={t("fullTimeDuration")}
-                      open={!!openAcc["c_duration"]} onToggle={() => toggle("c_duration")}
-                    >
-                      <CheckboxGroup
-                        name="course_duration" options={durationOptions}
-                        checked={courseDuration} onChange={setCourseDuration}
-                      />
-                    </AccordionSection>
-                    <AccordionSection
-                      id="c_month" title={t("intakeMonth")}
-                      open={!!openAcc["c_month"]} onToggle={() => toggle("c_month")}
-                    >
-                      <CheckboxGroup
-                        name="course_month" options={monthOptions}
-                        checked={courseMonth} onChange={setCourseMonth}
-                      />
-                    </AccordionSection>
-                  </div>
-                </div>
-                <span className="explore-filter-title">{t("location")}</span>
-                <div className="explore-filter-section">
-                  <div className="accordion" id="c_acc_7">
-                    <AccordionSection
-                      id="c_country" title={t("country")}
-                      open={!!openAcc["c_country"]} onToggle={() => toggle("c_country")}
-                    >
-                      <CheckboxGroup
-                        name="course_country" options={countryOptions}
-                        checked={courseCountry} onChange={setCourseCountry}
-                      />
-                    </AccordionSection>
-                    <AccordionSection
-                      id="c_state" title={t("state")}
-                      open={!!openAcc["c_state"]} onToggle={() => toggle("c_state")}
-                    >
-                      <CheckboxGroup
-                        name="course_state" options={stateOpts}
-                        checked={courseState} onChange={setCourseState}
-                      />
-                    </AccordionSection>
-                  </div>
-                </div>
+                <FilterGroup title={t("courseInfo")}>
+                  <FilterAccordion
+                    id="c_field" title={t("fieldOfStudy")}
+                    open={!!openAcc["c_field"]} onToggle={() => toggle("c_field")}
+                    name="major_study_field" options={studyFieldOpts}
+                    checked={courseStudyField} onChange={setCourseStudyField}
+                  />
+                  <FilterAccordion
+                    id="c_level" title={t("level")}
+                    open={!!openAcc["c_level"]} onToggle={() => toggle("c_level")}
+                    name="course_level" options={levelOptions}
+                    checked={courseLevel} onChange={setCourseLevel}
+                  />
+                  <FilterAccordion
+                    id="c_scholarship" title={t("scholarships")}
+                    open={!!openAcc["c_scholarship"]} onToggle={() => toggle("c_scholarship")}
+                    name="course_scholarship" options={scholarshipRanges}
+                    checked={courseScholarship} onChange={setCourseScholarship}
+                  />
+                </FilterGroup>
+                <FilterGroup title={t("financialsTiming")}>
+                  <FilterAccordion
+                    id="c_fee" title={t("feeBudget")}
+                    open={!!openAcc["c_fee"]} onToggle={() => toggle("c_fee")}
+                    name="course_fee" options={feeRanges}
+                    checked={courseFee} onChange={setCourseFee}
+                  />
+                  <FilterAccordion
+                    id="c_duration" title={t("fullTimeDuration")}
+                    open={!!openAcc["c_duration"]} onToggle={() => toggle("c_duration")}
+                    name="course_duration" options={durationOptions}
+                    checked={courseDuration} onChange={setCourseDuration}
+                  />
+                  <FilterAccordion
+                    id="c_month" title={t("intakeMonth")}
+                    open={!!openAcc["c_month"]} onToggle={() => toggle("c_month")}
+                    name="course_month" options={monthOptions}
+                    checked={courseMonth} onChange={setCourseMonth}
+                  />
+                </FilterGroup>
+                <FilterGroup title={t("location")}>
+                  <FilterAccordion
+                    id="c_country" title={t("country")}
+                    open={!!openAcc["c_country"]} onToggle={() => toggle("c_country")}
+                    name="course_country" options={countryOptions}
+                    checked={courseCountry} onChange={setCourseCountry}
+                  />
+                  <FilterAccordion
+                    id="c_state" title={t("state")}
+                    open={!!openAcc["c_state"]} onToggle={() => toggle("c_state")}
+                    name="course_state" options={stateOpts}
+                    checked={courseState} onChange={setCourseState}
+                  />
+                </FilterGroup>
                 <div className="explore-filter-actions">
                   <button type="button" className="explore-filter-btn" onClick={resetCourseFilters}>
                     {t("resetFilter")}
@@ -1171,52 +1179,35 @@ export default function ExploreClient({
             <div className="col-12 col-lg-3">
               <aside className="explore-filter-outer">
                 <span className="explore-filter-heading">{t("filters")}</span>
-                <span className="explore-filter-title">{t("location")}</span>
-                <div className="explore-filter-section">
-                  <div className="accordion" id="s_acc_1">
-                    <AccordionSection
-                      id="s_country" title={t("country")}
-                      open={!!openAcc["s_country"]} onToggle={() => toggle("s_country")}
-                    >
-                      <CheckboxGroup
-                        name="scholarship_country" options={countryOptions}
-                        checked={schCountry} onChange={setSchCountry}
-                      />
-                    </AccordionSection>
-                    <AccordionSection
-                      id="s_state" title={t("state")}
-                      open={!!openAcc["s_state"]} onToggle={() => toggle("s_state")}
-                    >
-                      <CheckboxGroup
-                        name="scholarship_state" options={stateOpts}
-                        checked={schState} onChange={setSchState}
-                      />
-                    </AccordionSection>
-                  </div>
-                </div>
-                <span className="explore-filter-title">{t("courseInfo")}</span>
-                <div className="explore-filter-section">
-                  <div className="accordion" id="s_acc_3">
-                    <AccordionSection
-                      id="s_field" title={t("fieldOfStudy")}
-                      open={!!openAcc["s_field"]} onToggle={() => toggle("s_field")}
-                    >
-                      <CheckboxGroup
-                        name="scholarship_study_field" options={scholarshipFields.map((sf) => ({ value: String(sf.c_id), label: sf.c_name }))}
-                        checked={schStudyField} onChange={setSchStudyField}
-                      />
-                    </AccordionSection>
-                    <AccordionSection
-                      id="s_level" title={t("level")}
-                      open={!!openAcc["s_level"]} onToggle={() => toggle("s_level")}
-                    >
-                      <CheckboxGroup
-                        name="scholarship_level" options={levelOptions}
-                        checked={schLevel} onChange={setSchLevel}
-                      />
-                    </AccordionSection>
-                  </div>
-                </div>
+                <FilterGroup title={t("location")}>
+                  <FilterAccordion
+                    id="s_country" title={t("country")}
+                    open={!!openAcc["s_country"]} onToggle={() => toggle("s_country")}
+                    name="scholarship_country" options={countryOptions}
+                    checked={schCountry} onChange={setSchCountry}
+                  />
+                  <FilterAccordion
+                    id="s_state" title={t("state")}
+                    open={!!openAcc["s_state"]} onToggle={() => toggle("s_state")}
+                    name="scholarship_state" options={stateOpts}
+                    checked={schState} onChange={setSchState}
+                  />
+                </FilterGroup>
+                <FilterGroup title={t("courseInfo")}>
+                  <FilterAccordion
+                    id="s_field" title={t("fieldOfStudy")}
+                    open={!!openAcc["s_field"]} onToggle={() => toggle("s_field")}
+                    name="scholarship_study_field"
+                    options={scholarshipFields.map((sf) => ({ value: String(sf.c_id), label: sf.c_name }))}
+                    checked={schStudyField} onChange={setSchStudyField}
+                  />
+                  <FilterAccordion
+                    id="s_level" title={t("level")}
+                    open={!!openAcc["s_level"]} onToggle={() => toggle("s_level")}
+                    name="scholarship_level" options={levelOptions}
+                    checked={schLevel} onChange={setSchLevel}
+                  />
+                </FilterGroup>
                 <div className="explore-filter-actions">
                   <button type="button" className="explore-filter-btn" onClick={resetSchFilters}>
                     {t("resetFilter")}

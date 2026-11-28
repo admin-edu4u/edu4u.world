@@ -12,7 +12,33 @@
   font-size: 13px;
   font-weight: 400;
 }
+.course-ptptn .course-ptptn-mode { margin-top: 2px; }
+.course-ptptn .course-ptptn-unit {
+  margin-top: 2px;
+  text-align: inherit;
+}
+@media (max-width: 760px) {
+  .course-ptptn .course-ptptn-figures > div {
+    align-items: start;
+    gap: 4px 12px;
+  }
+  .edu-site .course-ptptn-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+  .edu-site .course-ptptn-link {
+    min-height: 44px;
+  }
+}
 .edu-site .course-detail .course-ptptn-note { margin: 0 0 3px; font-size: 13px; line-height: 1.5; color: var(--course-muted); }
+.edu-site .course-ptptn-ineligible { margin-top: 2px; }
+.edu-site .course-ptptn-ineligible-title {
+  margin: 0 0 6px;
+  color: var(--course-ink, #22212a);
+  font-size: 15px;
+  font-weight: 650;
+}
 .edu-site .course-ptptn-balance { margin: 12px 0; color: var(--edu-navy); font-size: 13px; }
 .edu-site .course-ptptn-balance strong { display: block; margin: 1px 0 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .course-ptptn-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; }

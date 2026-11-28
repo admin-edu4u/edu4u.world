@@ -12,12 +12,12 @@ import { CatalogueProgrammeFees, CourseFeeBreakdown } from "@/components/Catalog
 import { CatalogueProgrammeNotes } from "@/components/CatalogueProgrammeNotes";
 import { CoursePtptnFees } from "@/components/CoursePtptnFees";
 import { catalogueMetadata } from "@/lib/programmeCatalogue";
+import { translateCourseFeeLabel } from "@/lib/courseFeeLabels";
 import { readProgrammeSourceDetails } from "@/lib/programmeSourceDetails";
 import { ProgrammeSourceDetails } from "@/components/ProgrammeSourceDetails";
 import { ptptnInstitution, ptptnStudyMode } from "@/lib/pathwayPtptn";
 import { COURSE_LEVELS } from "@/lib/admin/constants";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
-import { formatMoney } from "@/lib/money";
 import "../../public-detail.css";
 import "./course-detail.css";
 
@@ -63,14 +63,19 @@ export default async function CourseDetailsPage({ params }: { params: Promise<Pa
   const uni = rawUni ? pickLocalizedFields(rawUni, CMS_I18N_FIELDS.university, locale) : null;
 
   const amount = Number(course.c_amount) || 0;
-  const feeLines = (fees || []).map((fee) => ({ label: fee.cf_name, amount: Number(fee.cf_amount) }))
-    .filter((fee) => Number.isFinite(fee.amount));
+  const feeLines = (fees || []).map((fee) => ({
+    label: translateCourseFeeLabel(fee.cf_name, t),
+    amount: Number(fee.cf_amount),
+  })).filter((fee) => Number.isFinite(fee.amount));
   const itemisedTotal = amount + feeLines.reduce((sum, fee) => sum + fee.amount, 0);
   const feeKind = catalogue?.text("feeKind");
   const feeSource = catalogue?.link("feeSource");
   // This source publishes one-time and trimester charges separately from programme tuition.
   const mmuPublishedFees = feeSource?.replace(/\/$/, "") === "https://www.mmu.edu.my/fee-structure";
-  const totalFees = !catalogue || feeKind === "tuition" || mmuPublishedFees ? itemisedTotal : amount;
+  // Match explore cards: itemise registration/resource rows whenever they exist.
+  const totalFees = !catalogue || feeKind === "tuition" || mmuPublishedFees || feeLines.length > 0
+    ? itemisedTotal
+    : amount;
   const country = Number(rawUni?.u_country);
   const durationLabel = catalogue?.text("duration") ?? "";
   const ptptnCourse = {
@@ -118,26 +123,12 @@ export default async function CourseDetailsPage({ params }: { params: Promise<Pa
     const value = awards.reduce((max, award) => award.id === scholarship.s_id ? Math.max(max, award.value) : max, 0);
     return value > 0 ? [{ scholarship, value }] : [];
   }).sort((a, b) => b.value - a.value);
-  const [bestOffer, ...otherOffers] = scholarshipOffers;
+  const bestOffer = scholarshipOffers[0];
   const scholarshipDeduction = bestOffer?.value ?? 0;
-  const awardLink = (scholarship: (typeof scholarships)[number]) => scholarship.s_url_code
-    ? <Link href={`/scholarship/${scholarship.s_url_code}`}>{scholarship.s_title}</Link>
-    : scholarship.s_title;
-  const award = bestOffer ? awardLink(bestOffer.scholarship) : undefined;
   const ptptnMode = ptptnStudyMode(ptptnCourse.title, durationLabel);
   const funding = (
     <>
-      {award && <p className="course-award-note">{t("scholarshipEligibilityNote")}</p>}
-      {otherOffers.length > 0 && (
-        <section className="course-info-section course-other-awards">
-          <h3>{t("courseOtherScholarships")}</h3>
-          <dl className="course-fee-breakdown">
-            {otherOffers.map(({ scholarship, value }) => (
-              <div key={scholarship.s_id}><dt>{awardLink(scholarship)}</dt><dd>{formatMoney(value)}</dd></div>
-            ))}
-          </dl>
-        </section>
-      )}
+      {scholarshipDeduction > 0 && <p className="course-award-note">{t("scholarshipEligibilityNote")}</p>}
       {Number(course.c_is_malaysian) !== 0 &&
         <CoursePtptnFees course={ptptnCourse} mode={ptptnMode} listedFees={scholarshipDeduction > 0 ? undefined : ptptnListedFees} />}
     </>
@@ -220,12 +211,12 @@ export default async function CourseDetailsPage({ params }: { params: Promise<Pa
             <section id="programme-fees" className="course-cost-sheet">
               <h2 id="course-fees-heading">{t("courseFeesAndFunding")}</h2>
               {catalogue ? (
-                <CatalogueProgrammeFees catalogue={catalogue} amount={amount} total={totalFees} fees={feeLines} discount={scholarshipDeduction} award={award} hasAdditionalMmuCharges={mmuPublishedFees} t={t}>
+                <CatalogueProgrammeFees catalogue={catalogue} amount={amount} total={totalFees} fees={feeLines} discount={scholarshipDeduction} hasAdditionalMmuCharges={mmuPublishedFees} t={t}>
                   {funding}
                 </CatalogueProgrammeFees>
               ) : (
                 <>
-                  {amount > 0 ? <CourseFeeBreakdown lines={[{ label: t("tuitionFees"), amount }, ...feeLines]} total={totalFees} discount={scholarshipDeduction} award={award} t={t} />
+                  {amount > 0 ? <CourseFeeBreakdown lines={[{ label: t("tuitionFees"), amount }, ...feeLines]} total={totalFees} discount={scholarshipDeduction} t={t} />
                     : <p>{t("contactForFees")}</p>}
                   {funding}
                 </>
@@ -247,7 +238,7 @@ export default async function CourseDetailsPage({ params }: { params: Promise<Pa
             </section>}
             <div className="course-reference-stack">
               {catalogue && <CatalogueProgrammeNotes catalogue={catalogue} universityUrl={universityUrl} t={t} />}
-              {catalogue && importedSource && <ProgrammeSourceDetails id={catalogue.key} record={importedSource} />}
+              {catalogue && importedSource && <ProgrammeSourceDetails id={catalogue.key} record={importedSource} t={t} />}
               {uni?.u_desc && (
                 <section className="course-info-section">
                   <h2>{t("aboutUniversity")} · {uni.u_name}</h2>

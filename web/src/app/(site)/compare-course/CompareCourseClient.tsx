@@ -104,7 +104,7 @@ export default function CompareCourseClient({ allCourses }: { allCourses: Course
         .course-remove-btn { position: absolute; top: 12px; right: 12px; background: none; border: none; cursor: pointer; color: #999; font-size: 20px; line-height: 1; padding: 4px; }
         .compare-add-slot { padding: 32px 16px; }
         .compare-add-slot { border: 0; width: 100%; background: transparent; font: inherit; cursor: pointer; }
-        .apply-scholarship-btn { border: 2px solid #1A124E !important; border-radius: 8px; padding: 10px 20px; background: #1A124E; color: white; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-block; }
+        .apply-scholarship-btn { border: 2px solid #1A124E !important; border-radius: 999px !important; padding: 10px 20px; background: #1A124E; color: white; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-block; }
         .apply-scholarship-btn:hover { background-color: white !important; color: #1A124E !important; }
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
         .modal-box { background: white; border-radius: 16px; width: 90%; max-width: 500px; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; }

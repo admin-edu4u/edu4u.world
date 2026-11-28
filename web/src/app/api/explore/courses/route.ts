@@ -5,6 +5,7 @@ import { getLocale } from "@/lib/i18n/locale";
 import { getLocalized, parseCmsI18n, type CmsI18n } from "@/lib/i18n/cms";
 import { formatMoney } from "@/lib/money";
 import { catalogueFeeSummary, catalogueMetadata } from "@/lib/programmeCatalogue";
+import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 
 const PAGE_SIZE = 6;
 const SCAN_BATCH = 48;
@@ -88,6 +89,8 @@ function matchesIntakeMonths(intake: string | null, months: string[]) {
 export async function GET(req: NextRequest) {
   const supabase = createPublicClient();
   const locale = await getLocale();
+  const dict = await getDictionary(locale);
+  const t = (key: string) => translate(dict, key);
   const { searchParams } = new URL(req.url);
 
   const search = searchParams.get("search") || "";
@@ -281,7 +284,7 @@ export async function GET(req: NextRequest) {
     const list = pageRows.filter((course) => Boolean(uniMap[course.c_uni])).map((course) => {
       const uni = uniMap[course.c_uni];
       const programme = catalogueMetadata(course.i18n);
-      const quote = catalogueFeeSummary(programme, course.c_amount);
+      const quote = catalogueFeeSummary(programme, course.c_amount, t);
       const mainAmount = Number(course.c_amount) || 0;
       const extras = (feeItems[course.c_id] || []).filter(
         (fee) => fee.amount > 0 && !(mainAmount > 0 && fee.amount === mainAmount),

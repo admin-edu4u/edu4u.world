@@ -4,10 +4,13 @@ import { getLocale } from "@/lib/i18n/locale";
 import { pickLocalizedFields } from "@/lib/i18n/cms";
 import { CMS_I18N_FIELDS } from "@/lib/admin/cmsFields";
 import { catalogueFeeSummary, catalogueMetadata, readCataloguePages } from "@/lib/programmeCatalogue";
+import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 
 export default async function CompareCoursePage() {
   const supabase = createPublicClient();
   const locale = await getLocale();
+  const dict = await getDictionary(locale);
+  const t = (key: string) => translate(dict, key);
 
   const courses = await readCataloguePages((start, end) => supabase
     .from("courses")
@@ -40,7 +43,7 @@ export default async function CompareCoursePage() {
   const flatCourses = (courses || []).map((c) => {
     const localized = pickLocalizedFields(c, CMS_I18N_FIELDS.course, locale);
     const programme = catalogueMetadata(c.i18n);
-    const quote = catalogueFeeSummary(programme, localized.c_amount);
+    const quote = catalogueFeeSummary(programme, localized.c_amount, t);
     return {
       c_id: localized.c_id,
       c_url_code: localized.c_url_code,

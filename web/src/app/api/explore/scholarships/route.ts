@@ -55,6 +55,8 @@ export async function GET(req: NextRequest) {
   const limit = Math.min(24, Math.max(1, Number(searchParams.get("limit") || PAGE_SIZE) || PAGE_SIZE));
   const studyField = searchParams.getAll("study_field[]");
   const level = searchParams.getAll("level[]");
+  const country = searchParams.getAll("country[]").map(Number).filter((id) => id > 0);
+  const state = searchParams.getAll("state[]").map(Number).filter((id) => id > 0);
   const offset = (page - 1) * limit;
 
   try {
@@ -87,18 +89,20 @@ export async function GET(req: NextRequest) {
           .map((s) => s.s_uni_id),
       ),
     ];
-    const uniMap: Record<number, { u_name: string; u_logo: string | null }> =
+    const uniMap: Record<number, { u_name: string; u_logo: string | null; u_country: number; u_state: number }> =
       {};
     if (uniIds.length) {
       const { data: unis } = await supabase
         .from("universities")
-        .select("u_id,u_name,u_logo,ch:i18n->ch,bm:i18n->bm")
+        .select("u_id,u_name,u_logo,u_country,u_state,ch:i18n->ch,bm:i18n->bm")
         .eq("u_status", 1)
         .in("u_id", uniIds);
       for (const u of unis || []) {
         uniMap[u.u_id] = {
           u_name: getLocalized({ ...u, i18n: parseCmsI18n(u) }, "u_name", locale),
           u_logo: u.u_logo,
+          u_country: Number(u.u_country) || 0,
+          u_state: Number(u.u_state) || 0,
         };
       }
     }
@@ -188,8 +192,20 @@ export async function GET(req: NextRequest) {
         max_discount: discountMap[s.s_id] || "",
         s_study_field: s.s_study_field || "",
         s_level: s.s_level_id || "",
+        s_uni_id: s.s_uni_id || 0,
       };
     });
+
+    if (country.length || state.length) {
+      list = list.filter((s) => {
+        const uni = uniMap[s.s_uni_id];
+        // Location filters apply to university-linked awards only.
+        if (!uni) return false;
+        if (country.length && !country.includes(uni.u_country)) return false;
+        if (state.length && !state.includes(uni.u_state)) return false;
+        return true;
+      });
+    }
 
     if (studyField.length > 0) {
       list = list.filter((s) =>
@@ -213,7 +229,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const clean = list.map(({ s_study_field, s_level, ...rest }) => rest);
+    const clean = list.map(({ s_study_field, s_level, s_uni_id: _uniId, ...rest }) => rest);
     const pageList = clean.slice(offset, offset + limit);
     const hasMore = offset + limit < clean.length;
 

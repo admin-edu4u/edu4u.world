@@ -47,7 +47,16 @@ export function readIntakeCalendar(value: string) {
   }
 }
 
-const feeLabels: Record<string, string> = {
+const feeLabelKeys: Record<string, string> = {
+  total: "programmeFeeTotal",
+  estimate: "programmeFeeEstimate",
+  tuition: "programmeFeeTuition",
+  annual: "programmeFeeAnnual",
+  conditional: "programmeFeeConditional",
+  partial: "programmeFeePartial",
+};
+
+const feeLabelFallback: Record<string, string> = {
   total: "Published programme fees",
   estimate: "Estimated programme tuition",
   tuition: "Programme tuition",
@@ -56,8 +65,13 @@ const feeLabels: Record<string, string> = {
   partial: "Published tuition for listed years",
 };
 
-export function programmeFeeLabel(kind: string) {
-  return feeLabels[kind] || feeLabels.total;
+export function programmeFeeLabelKey(kind: string) {
+  return feeLabelKeys[kind] || feeLabelKeys.total;
+}
+
+export function programmeFeeLabel(kind: string, t?: (key: string) => string) {
+  const key = programmeFeeLabelKey(kind);
+  return t ? t(key) : feeLabelFallback[kind] || feeLabelFallback.total;
 }
 
 export type ProgrammeFeeOption = {
@@ -98,7 +112,12 @@ export function feeOptionAmount(option: ProgrammeFeeOption) {
   return null;
 }
 
-export function catalogueFeeSummary(catalogue: CatalogueMetadata, amount: number) {
+export function catalogueFeeSummary(
+  catalogue: CatalogueMetadata,
+  amount: number,
+  t?: (key: string) => string,
+) {
+  const label = (key: string, fallback: string) => (t ? t(key) : fallback);
   const quotes = catalogue?.options() || [];
   if (quotes.length) {
     const prices = quotes.flatMap((quote) => feeOptionAmount(quote) || []);
@@ -108,10 +127,12 @@ export function catalogueFeeSummary(catalogue: CatalogueMetadata, amount: number
     const min = sameBasis ? Math.min(...prices.map((price) => price.amount)) : null;
     const max = sameBasis ? Math.max(...prices.map((price) => price.amount)) : null;
     return {
-      label: "Published fee options",
-      value: min !== null && min === max ? formatMoney(min) : min !== null ? formatMoneyRange(min, max) : "See fee options",
+      label: label("publishedFeeOptions", "Published fee options"),
+      value: min !== null && min === max ? formatMoney(min) : min !== null ? formatMoneyRange(min, max) : label("seeFeeOptions", "See fee options"),
       year: years.size === 1 ? quotes[0].year : null,
-      basis: sameBasis ? `${programmeFeeLabel(commonKind)} by listed option` : "See the fee basis for each option",
+      basis: sameBasis
+        ? label("feeByListedOption", "{label} by listed option").replace("{label}", programmeFeeLabel(commonKind || "total", t))
+        : label("seeFeeBasisEachOption", "See the fee basis for each option"),
     };
   }
 
@@ -120,5 +141,5 @@ export function catalogueFeeSummary(catalogue: CatalogueMetadata, amount: number
   if (kind === "annual") value = catalogue?.amount("annualTuition") ?? null;
   if (kind === "partial") value = catalogue?.amount("feePartial") ?? null;
   if (kind === "conditional") value = catalogue?.amount("conditionalNet") ?? null;
-  return { label: programmeFeeLabel(kind), value: formatMoney(value), year: catalogue?.amount("feeYear"), basis: catalogue?.text("feeBasis") || "" };
+  return { label: programmeFeeLabel(kind, t), value: formatMoney(value), year: catalogue?.amount("feeYear"), basis: catalogue?.text("feeBasis") || "" };
 }

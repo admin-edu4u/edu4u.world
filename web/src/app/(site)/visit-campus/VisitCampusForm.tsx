@@ -102,35 +102,27 @@ export default function VisitCampusForm({ universities }: { universities: Univer
 
   if (submitted) {
     return (
-      <div className="sucess-submission text-center py-20">
-        <div className="text-center">
+      <div className="sucess-submission">
+        <div className="success-icon-wrap">
           <CheckCircle weight="fill" size={24} color="#29DC50" />
         </div>
-        <span className="pt-3 d-block visit-campus-text">{t("submitSuccess")}</span>
-        <span className="d-block uni-name text-center pt-3">{t("submitWhatsapp")}</span>
-        <span className="d-block pt-20 submission-details-text">{t("submitDetails")}</span>
-
-        <div className="col-12 col-lg-6 mx-auto mt-5">
-          <div className="submission-div">
-            {[
-              [t("uniPreference"), formData.uni_name],
-              [t("fullName"), formData.full_name],
-              [t("icNumber"), formData.ic_num],
-              [t("contactNumber"), formData.contact_num],
-              [t("preferredDate"), formData.preferred_date],
-              [t("preferredTime"), formData.preferred_time],
-            ].map(([label, value]) => (
-              <div className="col-12 row" key={String(label)}>
-                <div className="col-4 text-start">
-                  <span className="submission-user-label">{label}</span>
-                </div>
-                <div className="col-8 text-end">
-                  <span className="submission-user-details">{value}</span>
-                </div>
-                <div className="separator my-5" />
-              </div>
-            ))}
-          </div>
+        <h1 className="visit-campus-text" style={{ marginTop: 12 }}>{t("submitSuccess")}</h1>
+        <p className="uni-name">{t("submitWhatsapp")}</p>
+        <p className="submission-details-text">{t("submitDetails")}</p>
+        <div className="submission-div">
+          {[
+            [t("uniPreference"), formData.uni_name],
+            [t("fullName"), formData.full_name],
+            [t("icNumber"), formData.ic_num],
+            [t("contactNumber"), formData.contact_num],
+            [t("preferredDate"), formData.preferred_date],
+            [t("preferredTime"), formData.preferred_time],
+          ].map(([label, value]) => (
+            <div key={String(label)}>
+              <span className="submission-user-label">{label}</span>
+              <span className="submission-user-details">{value}</span>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -138,10 +130,10 @@ export default function VisitCampusForm({ universities }: { universities: Univer
 
   return (
     <div className="submission-form visit-campus-form">
-      <h1 className="d-block visit-campus-text">{t("visitCampusTitle")}</h1>
-      <span className="d-block uni-name text-center pt-3">{t("visitFormDesc")}</span>
+      <h1 className="visit-campus-text">{t("visitCampusTitle")}</h1>
+      <p className="uni-name">{t("visitFormDesc")}</p>
       <form id="visit_campus_form" onSubmit={handleSubmit}>
-        <div className="visit-form-fields mx-auto">
+        <div className="visit-form-fields">
 
           <div className="mt-10 mb-5">
             <label className="form-label" htmlFor="visit-university">{t("uniPreference")}</label>
@@ -197,19 +189,17 @@ export default function VisitCampusForm({ universities }: { universities: Univer
                 aria-label={t("visitFewerPeople")}
                 disabled={pax === 1}
                 onClick={() => setPax((p) => Math.max(1, p - 1))}
-                style={{ border: "1px solid #1A124E", borderRadius: "50%", width: 36, height: 36 }}
               >
-                <Minus weight="light" size={24} color="#999999" />
+                <Minus weight="light" size={18} color="#21194d" />
               </button>
-              <input type="text" id="visit-pax" name="pax" className="form-control text-center" readOnly value={pax} style={{ width: 60, border: 0 }} />
+              <input type="text" id="visit-pax" name="pax" className="form-control text-center" readOnly value={pax} />
               <button
                 type="button"
                 className="btn btn-icon btn-outline"
                 aria-label={t("visitMorePeople")}
                 onClick={() => setPax((p) => p + 1)}
-                style={{ border: "1px solid #1A124E", borderRadius: "50%", width: 36, height: 36, background: "#1A124E" }}
               >
-                <Plus weight="light" size={24} color="white" />
+                <Plus weight="light" size={18} color="white" />
               </button>
             </div>
           </div>
@@ -278,9 +268,9 @@ export default function VisitCampusForm({ universities }: { universities: Univer
             <textarea className="form-control form-control-solid" id="visit-remarks" name="remarks" rows={3} placeholder={t("enterRemarks")} />
           </div>
 
-          {error && <p role="alert" style={{ color: "red", fontSize: 14, marginBottom: 8 }}>{error}</p>}
+          {error && <p className="edu-form-error" role="alert">{error}</p>}
 
-          <button type="submit" className="w-100 mt-5 btn-submit-visit-form" disabled={loading}>
+          <button type="submit" className="btn-submit-visit-form" disabled={loading}>
             {loading ? t("submitting") : t("submit")}
           </button>
         </div>

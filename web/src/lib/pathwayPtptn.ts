@@ -70,12 +70,6 @@ function institutionKey(name: string) {
 
 const UNITAR = ["unitar", "unitar international university", "universiti antarabangsa unitar"];
 const UNIRAZAK = ["unirazak", "universiti tun abdul razak", "university tun abdul razak"];
-const PRIVATE_FOUNDATION = [
-  ...UNITAR, ...UNIRAZAK,
-  "universiti multimedia", "multimedia university", "mmu",
-  "universiti tenaga nasional", "university tenaga nasional", "uniten",
-  "universiti teknologi petronas", "university technology petronas", "utp",
-];
 const PRIVATE_PART_TIME = [
   ...UNITAR, ...UNIRAZAK,
   "universiti terbuka malaysia", "open university malaysia", "oum",
@@ -128,7 +122,8 @@ export function ptptnRateOptions(course: PtptnCourse, mode: PtptnMode): RateOpti
   }
 
   if (isPrivate) {
-    if (level === 1 && institutionListed(institutionName, PRIVATE_FOUNDATION)) {
+    // Guest max uses the published private foundation band for IPTS foundation courses.
+    if (level === 1) {
       return { status: "fullTime", rates: ["privateFoundation"] };
     }
     if (level === 3) {
@@ -164,10 +159,15 @@ export function ptptnCourseFeePreview(course: PtptnCourse, mode: PtptnMode) {
   const options = ptptnRateOptions(course, mode);
   if (options.status !== "fullTime") return options;
 
+  // Before Pathway360, course details show the highest published annual ceiling for the matched band.
   const rate = options.suggested ?? (options.rates.length === 1 ? options.rates[0] : undefined);
-  if (!rate) return { status: "awaitingRate" } as const;
+  if (rate) return { status: "fullTime", annual: FULL_TIME_RATES[rate] } as const;
 
-  return { status: "fullTime", annual: FULL_TIME_RATES[rate] } as const;
+  // Unmatched bachelor titles: use the highest general (non-medicine) band as the guest maximum.
+  const general = options.rates.filter((item) => item !== "privateMedicine" && item !== "publicPhd");
+  const pool = general.length > 0 ? general : options.rates;
+  const maximum = Math.max(...pool.map((item) => FULL_TIME_RATES[item][0]));
+  return { status: "fullTime", annual: [maximum, maximum, maximum] as const };
 }
 
 export function ptptnFeeBalance(listedFees: number | undefined, months: number, minimumAnnual: number, maximumAnnual = minimumAnnual) {

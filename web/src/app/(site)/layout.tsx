@@ -12,6 +12,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/locale";
 import { getMemberSession } from "@/lib/member/session";
 import { getSiteSettings } from "@/lib/siteSettings";
+import "./edu-form.css";
 
 export const dynamic = "force-dynamic";
 

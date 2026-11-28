@@ -1,0 +1,478 @@
+/* Shared public form system: application, visit, interest, counsellor */
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) {
+  --form-ink: var(--edu-navy, #21194d);
+  --form-text: #22212a;
+  --form-muted: #6a6974;
+  --form-line: #e6e5ec;
+  --form-soft: #f7f7f9;
+  --form-field-border: #d9d8e0;
+}
+
+.edu-site .edu-form-page {
+  width: min(1120px, calc(100% - 48px));
+  margin-inline: auto;
+  padding-block: 96px 80px;
+  color: var(--form-text);
+}
+
+.edu-site .edu-form-shell,
+.edu-site .submission-form.edu-application,
+.edu-site .submission-form.visit-campus-form,
+.edu-site .submission-form.counsellor-form-shell,
+.edu-site .register-interest-form,
+.edu-site .edu-form-flow {
+  width: min(440px, 100%);
+  margin-inline: auto;
+}
+
+.edu-site .edu-form-flow {
+  display: grid;
+  gap: 28px;
+}
+
+.edu-site .edu-form-course-picker {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--form-line);
+}
+
+.edu-site .edu-form-course-picker .form-label {
+  margin-bottom: 8px;
+}
+
+.edu-site .edu-form-course-picker .edu-form-hint {
+  margin: 8px 0 0;
+  color: var(--form-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.edu-site .edu-form-page :is(.visit-campus-text, .submission-form > h1, .counsellor-form-shell > .visit-campus-text) {
+  margin: 0;
+  color: var(--form-ink);
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 650;
+  letter-spacing: -.035em;
+  line-height: 1.18;
+  text-align: left;
+}
+
+.edu-site .edu-form-page :is(.uni-name, .submission-form > .uni-name) {
+  display: block;
+  margin: 10px 0 0;
+  color: var(--form-muted);
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.edu-site .edu-form-page .edu-form-prefill-note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--form-ink) 5%, #fff);
+  color: var(--form-ink);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.edu-site .course-application-summary {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--form-field-border);
+  border-radius: 12px;
+  background: var(--form-soft);
+}
+
+.edu-site .course-application-summary > div {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+}
+
+.edu-site .course-application-summary dt {
+  margin: 0;
+  color: var(--form-text);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.edu-site .course-application-summary dd {
+  margin: 0;
+  color: var(--form-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Legacy class kept for any remaining markup */
+.edu-site .course-application-div {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--form-field-border);
+  border-radius: 12px;
+  background: var(--form-soft);
+}
+
+.edu-site .course-application-div > div {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0 !important;
+}
+
+.edu-site .course-application-text-1 {
+  color: var(--form-text);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.edu-site .course-application-text-2 {
+  color: var(--form-text);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .form-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--form-text);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .option-text {
+  margin-left: 6px;
+  color: var(--form-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) :is(
+  .form-control-solid,
+  .form-select-solid,
+  .form-control,
+  .form-select,
+  textarea.form-control-solid,
+  .searchable-select-input
+) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px !important;
+  border: 1px solid var(--form-field-border) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  color: var(--form-text);
+  font-family: inherit;
+  font-size: 15px !important;
+  line-height: 1.4;
+  outline: none;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) textarea.form-control-solid {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) :is(
+  .form-control-solid,
+  .form-select-solid,
+  .form-control,
+  .form-select,
+  .searchable-select-input
+):focus,
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) :is(
+  .form-control-solid,
+  .form-select-solid,
+  .form-control,
+  .form-select,
+  .searchable-select-input
+):focus-visible {
+  border-color: var(--form-ink) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) :is(input, textarea, .searchable-select-input)::placeholder {
+  color: #9a99a5 !important;
+  font-size: 14px !important;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .mb-5 { margin-bottom: 18px; }
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .mt-5 { margin-top: 18px; }
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .mt-10 { margin-top: 28px; }
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .pt-3 { padding-top: 10px; }
+.edu-site .edu-form-page .ms-3 { margin-left: 0; }
+
+.edu-site .edu-form-page .separator-top {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--form-line);
+}
+
+.edu-site .edu-form-page .application-title {
+  margin: 0 0 16px;
+  color: var(--form-ink);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.02em;
+  line-height: 1.35;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -6px;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .col-4 {
+  flex: 0 0 33.333%;
+  max-width: 33.333%;
+  padding: 0 6px;
+}
+
+.edu-site .edu-form-page .col-8 {
+  flex: 0 0 66.666%;
+  max-width: 66.666%;
+  padding: 0 6px;
+}
+
+.edu-site .edu-form-page .form-check-input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--form-ink);
+  cursor: pointer;
+}
+
+.edu-site .edu-form-page .p_addr_label {
+  color: var(--form-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .btn-submit-visit-form {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 8px;
+  padding: 12px 22px;
+  border: 1px solid var(--form-ink);
+  border-radius: 999px;
+  background: var(--form-ink);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .btn-submit-visit-form:hover {
+  background: var(--edu-navy-hover, #302468);
+  color: #fff;
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .btn-submit-visit-form:active {
+  transform: scale(0.98);
+}
+
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .btn-submit-visit-form:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.edu-site .edu-form-page .edu-form-error,
+.edu-site .edu-form-page [role="alert"] {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #f0c2c2;
+  border-radius: 12px;
+  background: #fff6f6;
+  color: #b42318;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.edu-site .visit-form-fields {
+  width: 100%;
+  margin-top: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.edu-site .visit-form-fields > .mt-10 { margin-top: 0 !important; }
+.edu-site .visit-date-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.edu-site .visit-date-field { min-width: 0; }
+.edu-site :is(.edu-form-page, .counsellor-form-shell, .edu-site-modal) .uni-location {
+  color: var(--form-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.45;
+}
+
+.edu-site .visit-pax {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.edu-site .visit-pax button {
+  box-sizing: border-box !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  border: 1px solid var(--form-ink) !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 40px !important;
+  aspect-ratio: 1 / 1 !important;
+  background: #fff !important;
+  line-height: 1 !important;
+}
+
+.edu-site .visit-pax button:last-of-type {
+  background: var(--form-ink) !important;
+  border-color: var(--form-ink) !important;
+}
+
+.edu-site .visit-pax input {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 40px !important;
+  padding: 8px 12px !important;
+  border: 1px solid var(--form-field-border) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  text-align: center;
+  font-weight: 600;
+}
+
+.edu-site .sucess-submission,
+.edu-site .edu-form-success {
+  width: min(440px, 100%);
+  margin-inline: auto;
+  text-align: left;
+}
+
+.edu-site .success-icon-wrap {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 12px;
+}
+
+.edu-site .submission-div {
+  margin-top: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.edu-site .submission-div > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 140px) minmax(0, 1fr);
+  gap: 6px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--form-line);
+}
+
+.edu-site .submission-user-label {
+  color: var(--form-muted);
+  font-size: 13px;
+}
+
+.edu-site .submission-user-details {
+  color: var(--form-text);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.edu-site .course-application-details-header,
+.edu-site .submission-details-text {
+  margin: 24px 0 4px;
+  color: var(--form-ink);
+  font-size: 15px;
+  font-weight: 650;
+  text-align: left;
+}
+
+.edu-site .register-interest-form {
+  margin-top: 28px;
+}
+
+.edu-site .banner-register {
+  display: block;
+  width: min(1120px, 100%);
+  max-width: 100%;
+  height: auto;
+  margin: 88px auto 0;
+}
+
+@media (max-width: 760px) {
+  .edu-site .edu-form-page {
+    width: min(1120px, calc(100% - 40px));
+    padding-block: 84px 72px;
+  }
+
+  .edu-site .edu-form-page :is(.visit-campus-text, .submission-form > h1) {
+    font-size: clamp(24px, 6.4vw, 28px);
+  }
+
+  .edu-site .course-application-div > div {
+    grid-template-columns: 1fr;
+    gap: 2px !important;
+  }
+
+  .edu-site .edu-form-page :is(
+    .form-control-solid,
+    .form-select-solid,
+    .form-control,
+    .form-select,
+    .searchable-select-input
+  ) {
+    font-size: 16px !important;
+  }
+
+  .edu-site .visit-date-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .edu-site .submission-div > div {
+    grid-template-columns: 1fr;
+  }
+
+  .edu-site .banner-register {
+    margin-top: 72px;
+  }
+}

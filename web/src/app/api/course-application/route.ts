@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
       programme_year,
       disability,
       disability_name,
+      scholarship_name,
     } = body;
 
     if (!name || !contact_no || !email || !course_id) {
@@ -101,7 +102,9 @@ export async function POST(req: NextRequest) {
       ca_e_score: english_score || null,
       ca_e_year: english_year ? String(english_year) : null,
       ca_h_income: income ? Number(income) : null,
-      ca_programme_name: programme_name || null,
+      ca_programme_name: scholarship_name
+        ? `Scholarship: ${String(scholarship_name)}${programme_name ? ` | ${String(programme_name)}` : ""}`
+        : programme_name || null,
       ca_programme_month: programme_month ? String(programme_month) : null,
       ca_programme_year: programme_year ? String(programme_year) : null,
       ca_has_disability: disability ? Number(disability) : null,

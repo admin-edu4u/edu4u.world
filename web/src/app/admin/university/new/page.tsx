@@ -13,6 +13,7 @@ import {
   AdminStatusSelect,
   AdminYesNoSelect,
 } from "@/components/admin/AdminUi";
+import { UniversityLocationFields } from "@/components/admin/UniversityLocationFields";
 import { SubmitButton } from "@/components/admin/DeleteButton";
 import { saveUniversity } from "../actions";
 
@@ -21,7 +22,7 @@ export default async function Page() {
   const supabase = createServiceClient();
   const [{ data: types }, { data: states }] = await Promise.all([
     supabase.from("university_type").select("ut_id,ut_name").order("ut_id"),
-    supabase.from("states").select("state_id,state_name").order("state_name"),
+    supabase.from("states").select("state_id,state_name,state_country_id").eq("state_status", 1).order("state_name"),
   ]);
   return (
     <>
@@ -55,20 +56,15 @@ export default async function Page() {
             </AdminField>
             <AdminLocalizedField name="u_year" label="Year" span={12} />
             <AdminLocalizedField name="u_addr" label="Address" span={12} />
-            <AdminField label="State" span={6}>
-              <AdminSelect
-                name="u_state"
-                placeholder="Search state..."
-                options={(states || []).map((s) => ({ value: String(s.state_id), label: s.state_name }))}
-              />
-            </AdminField>
-            <AdminField label="Country" span={6}>
-              <AdminSelect
-                name="u_country"
-                placeholder="Search country..."
-                options={COUNTRY_OPTIONS}
-              />
-            </AdminField>
+            <UniversityLocationFields
+              countries={COUNTRY_OPTIONS}
+              defaultCountry={129}
+              states={(states || []).map((s) => ({
+                value: String(s.state_id),
+                label: s.state_name,
+                countryId: Number(s.state_country_id) || 0,
+              }))}
+            />
           </AdminFormSection>
 
             <AdminFormSection title="Settings" description="Hours and branch options.">

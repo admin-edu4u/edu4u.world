@@ -294,7 +294,7 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
           display: inline-block;
           margin-top: 10px;
           padding: 10px 18px;
-          border-radius: 6px;
+          border-radius: 999px;
           border: 1px solid #fff;
           color: #fff;
           font-size: 13px;

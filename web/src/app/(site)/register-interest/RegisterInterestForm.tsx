@@ -69,22 +69,22 @@ export default function RegisterInterestForm({ states }: { states: State[] }) {
 
   if (submitted) {
     return (
-      <div className="sucess-submission text-center py-20">
-        <div className="text-center">
+      <div className="sucess-submission">
+        <div className="success-icon-wrap">
           <CheckCircle weight="fill" size={24} color="#29DC50" />
         </div>
-        <span className="pt-3 d-block visit-campus-text">{t("submitSuccess")}</span>
-        <span className="d-block uni-name text-center pt-3">{t("registerInterestSuccess")}</span>
+        <h1 className="visit-campus-text" style={{ marginTop: 12 }}>{t("submitSuccess")}</h1>
+        <p className="uni-name">{t("registerInterestSuccess")}</p>
       </div>
     );
   }
 
   return (
-    <div className="submission-form mt-10">
-      <span className="d-block visit-campus-text">{t("registerInterest")}</span>
-      <span className="d-block uni-name text-center pt-3">{t("registerInterestDesc")}</span>
+    <div className="submission-form register-interest-form">
+      <h1 className="visit-campus-text">{t("registerInterest")}</h1>
+      <p className="uni-name">{t("registerInterestDesc")}</p>
 
-      <div className="col-12 col-lg-4 mx-auto">
+      <div>
         <form id="submit_interest" onSubmit={handleSubmit}>
           <div className="mb-5 mt-10">
             <label className="form-label">{t("fullname")}</label>
@@ -139,7 +139,7 @@ export default function RegisterInterestForm({ states }: { states: State[] }) {
             <textarea className="form-control form-control-solid" name="remarks" rows={3} placeholder={t("addRemarks")} />
           </div>
 
-          {error && <p style={{ color: "red", fontSize: 14, marginBottom: 8 }}>{error}</p>}
+          {error && <p className="edu-form-error" role="alert">{error}</p>}
 
           <button
             className="w-100 mt-5 btn-submit-visit-form"

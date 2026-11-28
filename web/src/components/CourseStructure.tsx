@@ -16,7 +16,7 @@ function ModuleList({ modules, locale }: { modules: CourseModule[]; locale: Stru
   const hasTypes = modules.some((module) => module.type !== "core");
   return <ul className="course-structure-modules">
     {modules.map((module) => <li key={module.id}>
-      <span className="course-structure-subject">{structureText(module.name, locale)}
+      <span className="course-structure-subject">{structureText(module.name, locale).replace(/^(?:•|\u2022)+\s*/, "")}
         {hasCode && module.code && <span className="course-structure-code" aria-label={`${t.code}: ${module.code}`}>{module.code}</span>}
       </span>
       <span className="course-structure-meta">

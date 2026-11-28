@@ -19,7 +19,7 @@ export default async function VisitCampusPage() {
   }));
 
   return (
-    <div className="edu-visit-page edu-form-page mw-1200 mx-auto pt-140 pb-20 px-5 px-lg-0">
+    <div className="edu-form-page">
       <VisitCampusForm universities={localizedUnis} />
     </div>
   );

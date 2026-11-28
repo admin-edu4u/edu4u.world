@@ -24,6 +24,18 @@
   font-size: 15px;
 }
 
+.edu-site .scholarship-provider a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+
+.edu-site .scholarship-provider a:hover {
+  color: var(--scholarship-accent);
+  text-decoration-color: currentColor;
+}
+
 .scholarship-quick-facts {
   display: flex;
   flex-wrap: wrap;
@@ -57,7 +69,12 @@
 .scholarship-award-column,
 .scholarship-more { min-width: 0; }
 
-.scholarship-award-column { grid-area: 1 / 2 / span 2; }
+.scholarship-award-column {
+  grid-area: 1 / 2 / span 2;
+  position: sticky;
+  top: 88px;
+  align-self: start;
+}
 
 .scholarship-award-sheet {
   padding: clamp(18px, 2.6vw, 30px);
@@ -251,44 +268,152 @@
   text-align: right;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .scholarship-detail-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 38%);
+    gap: 22px 28px;
   }
-  .scholarship-award-column { grid-area: auto; }
-  .scholarship-cover { padding-bottom: 20px; }
-  .scholarship-cover-heading { gap: 12px; }
-  .scholarship-quick-facts { margin-top: 18px; }
-  .scholarship-qualification-groups { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 520px) {
-  .scholarship-cover-heading { display: contents; }
+@media (max-width: 760px) {
   .scholarship-cover {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 20px;
   }
-  .edu-site .scholarship-cover h1 {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    font-size: clamp(24px, 6.7vw, 34px);
+
+  .scholarship-cover-heading {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px 16px;
   }
+
   .scholarship-university-logo {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: end;
-    width: 62px;
+    order: 1;
+    flex: none;
+    align-self: center;
+    width: 80px;
+    height: 80px;
+    padding: 8px;
+    margin: 0;
   }
+
+  .scholarship-cover-copy {
+    order: 2;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .edu-site .scholarship-cover h1 {
+    max-width: none;
+  }
+
   .scholarship-provider {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: end;
+    margin: 6px 0 0;
+    font-size: 14px;
   }
+
   .scholarship-quick-facts {
-    grid-column: 1 / -1;
-    gap: 8px 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+    margin: 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--scholarship-rule);
+    background: transparent;
+    border-radius: 0;
   }
-  .scholarship-quick-facts dd { font-size: 14px; }
+
+  .scholarship-quick-facts dt { font-size: 12px; }
+  .scholarship-quick-facts dd { font-size: 14px; margin-top: 4px; }
+
+  .scholarship-detail-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 18px;
+  }
+
+  .scholarship-award-column {
+    position: static;
+    order: -1;
+  }
+
+  .scholarship-award-sheet {
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid var(--scholarship-rule);
+    background: #fafafb;
+  }
+
+  .edu-site .scholarship-award-sheet h2 {
+    margin-bottom: 4px;
+    font-size: 18px;
+  }
+
+  .scholarship-award-value {
+    font-size: clamp(26px, 7vw, 34px);
+  }
+
+  .scholarship-award-facts {
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .scholarship-award-facts dt { font-size: 12px; }
+  .scholarship-award-facts dd { font-size: 14px; }
+
+  .scholarship-apply {
+    margin-top: 18px;
+    gap: 6px;
+  }
+
+  .edu-site .scholarship-detail-button-primary {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 999px;
+  }
+
+  .scholarship-help-link {
+    justify-self: stretch;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .scholarship-sheet { padding-top: 4px; }
+  .scholarship-more { gap: 28px; }
+
+  .edu-site .scholarship-detail h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .edu-site .scholarship-detail .edu-rich-text {
+    max-width: none;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .scholarship-qualification-groups {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .scholarship-awards-table th,
+  .scholarship-awards-table td {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+
+  .scholarship-reference-stack { gap: 20px; }
+  .scholarship-reference-stack > .scholarship-info-section { padding-top: 18px; }
+}
+
+@media (max-width: 420px) {
+  .scholarship-quick-facts {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 14px;
+  }
 }

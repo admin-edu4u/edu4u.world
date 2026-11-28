@@ -23,6 +23,8 @@ import {
   restoreUniversity,
   deleteUniversity,
 } from "./actions";
+import { COUNTRY_OPTIONS } from "@/lib/admin/constants";
+import { formatUniversityLocation, universityCountryName } from "@/lib/universityLocation";
 
 export default async function Page({
   searchParams,
@@ -41,12 +43,15 @@ export default async function Page({
     .select("u_id,u_name,u_type,u_status,u_country,u_state,u_logo,created_at", { count: "exact" })
     .order("u_id", { ascending: false });
   query = applyStatusFilter(query, "u_status", tab);
-  const [{ data: rows, count }, { data: types }, counts] = await Promise.all([
+  const [{ data: rows, count }, { data: types }, { data: states }, counts] = await Promise.all([
     query.range(from, to),
     supabase.from("university_type").select("ut_id,ut_name"),
+    supabase.from("states").select("state_id,state_name").eq("state_status", 1),
     countStatusTabs(supabase, "universities", "u_status"),
   ]);
   const typeMap = new Map((types || []).map((t) => [t.ut_id, t.ut_name]));
+  const stateMap = new Map((states || []).map((s) => [s.state_id, s.state_name]));
+  const countryMap = new Map(COUNTRY_OPTIONS.map((c) => [Number(c.value), c.label]));
   const total = count ?? 0;
 
   return (
@@ -58,9 +63,13 @@ export default async function Page({
           {!rows?.length ? (
             <EmptyState message="No universities in this view." />
           ) : (
-            <AdminTable headers={["Name", "Type", "Status", "Created", ""]}>
+            <AdminTable headers={["Name", "Type", "Location", "Status", "Created", ""]}>
               {rows.map((r) => {
                 const href = `/admin/university/${r.u_id}`;
+                const location = formatUniversityLocation(
+                  r.u_state ? stateMap.get(r.u_state) || stateMap.get(Number(r.u_state)) || "" : "",
+                  universityCountryName(r.u_country) || countryMap.get(Number(r.u_country)) || "",
+                );
                 return (
                   <AdminRow key={r.u_id} href={href}>
                     <td className="admin-table-primary">
@@ -72,6 +81,7 @@ export default async function Page({
                       </div>
                     </td>
                     <td>{labelFromMap(typeMap, r.u_type)}</td>
+                    <td>{location || "—"}</td>
                     <td>{statusLabel(r.u_status)}</td>
                     <td className="admin-table-date">{formatAdminDateTime(r.created_at)}</td>
                     <td className="admin-table-actions">

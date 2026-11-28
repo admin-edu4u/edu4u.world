@@ -2,10 +2,19 @@
 
 import { useId, useRef, useState } from "react";
 
+/** Strip pasted bullet glyphs from list items; the browser already draws list markers. */
+function stripBulletGlyphs(html: string) {
+  return html.replace(
+    /(<(?:li|p|div|h[1-6])\b[^>]*>)\s*(?:(?:•|&bull;|&#8226;|&#x2022;)\s*)+/gi,
+    "$1",
+  );
+}
+
 export function CourseCurriculumTabs({ sections }: { sections: { title: string; html: string }[] }) {
   const [active, setActive] = useState(0);
   const id = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const html = stripBulletGlyphs(sections[active]?.html || "");
   return (
     <div className="course-curriculum">
       <div className="course-curriculum-tabs" role="tablist" aria-label={sections.map((section) => section.title).join(" / ")}>
@@ -34,7 +43,7 @@ export function CourseCurriculumTabs({ sections }: { sections: { title: string; 
           >{section.title}</button>
         ))}
       </div>
-      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} tabIndex={0} className="edu-rich-text" dangerouslySetInnerHTML={{ __html: sections[active]?.html || "" }} />
+      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} tabIndex={0} className="edu-rich-text" dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   );
 }

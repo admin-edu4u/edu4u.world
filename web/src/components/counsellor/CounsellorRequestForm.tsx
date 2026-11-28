@@ -19,16 +19,6 @@ export type CounsellorRequestFormProps = {
   onSuccess: (summary: CounsellorFormSummary) => void;
 };
 
-const phoneInputStyle: React.CSSProperties = {
-  padding: "18px 16px",
-  borderRadius: 8,
-  backgroundColor: "#F6F6F6",
-  border: "1px solid #E4E4E4",
-  fontSize: 14,
-  width: "100%",
-  outline: "none",
-};
-
 export function CounsellorRequestForm({
   courseId,
   qualifications,
@@ -114,22 +104,8 @@ export function CounsellorRequestForm({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      {error ? (
-        <div
-          style={{
-            marginBottom: 16,
-            background: "#fff0f0",
-            border: "1px solid #f88",
-            borderRadius: 8,
-            padding: "12px 16px",
-            color: "#c00",
-            fontSize: 14,
-          }}
-        >
-          {error}
-        </div>
-      ) : null}
+    <form onSubmit={handleSubmit} className="counsellor-form-shell">
+      {error ? <div className="edu-form-error" role="alert">{error}</div> : null}
 
       <FormSelect
         name="salutation"
@@ -157,34 +133,13 @@ export function CounsellorRequestForm({
         <label className="form-label">{t("dateOfBirth")}</label>
         <div className="row">
           <div className="col-4">
-            <input
-              type="number"
-              name="dob_date"
-              className="form-control-solid"
-              placeholder={t("dd")}
-              required
-              style={phoneInputStyle}
-            />
+            <input type="number" name="dob_date" className="form-control-solid" placeholder={t("dd")} required />
           </div>
           <div className="col-4">
-            <input
-              type="number"
-              name="dob_month"
-              className="form-control-solid"
-              placeholder={t("mm")}
-              required
-              style={phoneInputStyle}
-            />
+            <input type="number" name="dob_month" className="form-control-solid" placeholder={t("mm")} required />
           </div>
           <div className="col-4">
-            <input
-              type="number"
-              name="dob_year"
-              className="form-control-solid"
-              placeholder={t("yyyy")}
-              required
-              style={phoneInputStyle}
-            />
+            <input type="number" name="dob_year" className="form-control-solid" placeholder={t("yyyy")} required />
           </div>
         </div>
       </div>
@@ -199,11 +154,7 @@ export function CounsellorRequestForm({
         <label className="form-label">
           {t("homePhoneNumber")} <span className="option-text">{t("optional")}</span>
         </label>
-        <MalaysianPhoneInput
-          name="home_contact_no"
-          className="form-control-solid"
-          style={phoneInputStyle}
-        />
+        <MalaysianPhoneInput name="home_contact_no" className="form-control-solid" />
       </div>
       <FormInput
         name="preferred_course"
@@ -223,12 +174,7 @@ export function CounsellorRequestForm({
         <label className="form-label">
           {t("remarks")} <span className="option-text">{t("optional")}</span>
         </label>
-        <textarea
-          name="remarks"
-          placeholder={t("enterRemarks")}
-          rows={4}
-          style={{ ...phoneInputStyle, resize: "vertical" }}
-        />
+        <textarea name="remarks" className="form-control-solid" placeholder={t("enterRemarks")} rows={4} />
       </div>
 
       <button className={submitClassName} type="submit" disabled={loading}>
@@ -263,7 +209,6 @@ function FormInput({
         placeholder={placeholder}
         required={required}
         defaultValue={defaultValue}
-        style={phoneInputStyle}
       />
     </div>
   );
@@ -273,12 +218,7 @@ function FormPhone({ name, label, required }: { name: string; label: string; req
   return (
     <div className="mb-5">
       <label className="form-label">{label}</label>
-      <MalaysianPhoneInput
-        name={name}
-        className="form-control-solid"
-        required={required}
-        style={phoneInputStyle}
-      />
+      <MalaysianPhoneInput name={name} className="form-control-solid" required={required} />
     </div>
   );
 }
@@ -310,37 +250,5 @@ function FormSelect({
   );
 }
 
-export const counsellorFormStyles = `
-  .counsellor-form-shell .form-label { color: #1F1F1F; font-size: 16px; font-weight: 400; line-height: normal; }
-  .counsellor-form-shell .option-text { color: #999; font-size: 12px; font-weight: 400; margin-left: 6px; }
-  .counsellor-form-shell .form-control-solid,
-  .counsellor-form-shell .form-select-solid,
-  .counsellor-form-shell .form-control,
-  .counsellor-form-shell .form-select {
-    padding: 18px 16px;
-    border-radius: 8px !important;
-    background-color: #F6F6F6 !important;
-    border: 1px solid #E4E4E4;
-    font-size: 14px;
-    width: 100%;
-    outline: none;
-  }
-  .counsellor-form-shell ::placeholder { color: #CCC !important; font-size: 14px; font-weight: 400; opacity: 1; }
-  .counsellor-form-shell .mb-5 { margin-bottom: 20px; }
-  .counsellor-form-shell .row { display: flex; flex-wrap: wrap; margin: 0 -8px; }
-  .counsellor-form-shell .col-4 { flex: 0 0 33.333%; max-width: 33.333%; padding: 0 8px; }
-  .counsellor-form-shell .btn-submit-visit-form {
-    border: 2px solid #1A124E;
-    border-radius: 8px;
-    padding: 14px 24px;
-    background: #1A124E;
-    color: white;
-    font-weight: 600;
-    font-size: 15px;
-    cursor: pointer;
-    width: 100%;
-    margin-top: 8px;
-  }
-  .counsellor-form-shell .btn-submit-visit-form:hover { background: white; color: #1A124E; }
-  .counsellor-form-shell .btn-submit-visit-form:disabled { opacity: 0.5; cursor: not-allowed; }
-`;
+/** Kept for modal imports; shared form styles now live in edu-form.css. */
+export const counsellorFormStyles = "";

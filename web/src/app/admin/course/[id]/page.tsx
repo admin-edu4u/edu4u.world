@@ -1,4 +1,5 @@
 import { CourseStructureEditor } from "@/components/admin/CourseStructureEditor";
+import { CourseFixedFeesFields } from "@/components/admin/CourseFixedFeesFields";
 import { readCourseStructure } from "@/lib/courseStructure";
 import { notFound } from "next/navigation";
 import { CatalogueRecordSources } from "@/components/admin/CatalogueRecordSources";
@@ -24,11 +25,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   await requireAdmin();
   const { id } = await params;
   const supabase = createServiceClient();
-  const [{ data: row }, { data: unis }, { data: cats }, { data: subCats }] = await Promise.all([
+  const [{ data: row }, { data: unis }, { data: cats }, { data: subCats }, { data: courseFees }] = await Promise.all([
     supabase.from("courses").select("*").eq("c_id", Number(id)).maybeSingle(),
     supabase.from("universities").select("u_id,u_name").order("u_name"),
     supabase.from("categories").select("c_id,c_name").order("c_name"),
     supabase.from("sub_cats").select("sc_id,sc_name").order("sc_name"),
+    supabase.from("course_fees").select("cf_name,cf_amount,cf_status").eq("cf_c_id", Number(id)),
   ]);
   if (!row) notFound();
   const asHtml = (v: unknown) => {
@@ -163,6 +165,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 defaultValue={row.c_amount_international || 0}
               />
             </AdminField>
+            <CourseFixedFeesFields fees={courseFees || []} />
             <AdminField label="Main category" span={6}>
               <AdminSelect
                 name="c_main_cat"

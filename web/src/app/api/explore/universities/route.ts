@@ -4,20 +4,16 @@ import { CDN } from "@/lib/cdn";
 import { getLocale } from "@/lib/i18n/locale";
 import { getLocalized, parseCmsI18n } from "@/lib/i18n/cms";
 import { readCataloguePages } from "@/lib/programmeCatalogue";
+import { formatUniversityLocation, universityCountryName } from "@/lib/universityLocation";
+import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 
 const PAGE_SIZE = 6;
-
-const COUNTRY_NAMES: Record<number, string> = {
-  129: "Malaysia",
-  192: "Singapore",
-  13: "Australia",
-  826: "United Kingdom",
-  840: "United States",
-};
 
 export async function GET(req: NextRequest) {
   const supabase = createPublicClient();
   const locale = await getLocale();
+  const dict = await getDictionary(locale);
+  const t = (key: string) => translate(dict, key);
   const { searchParams } = new URL(req.url);
 
   const search = searchParams.get("search") || "";
@@ -26,6 +22,8 @@ export async function GET(req: NextRequest) {
   const limit = Math.min(24, Math.max(1, Number(searchParams.get("limit") || PAGE_SIZE) || PAGE_SIZE));
   const country = searchParams.getAll("country[]");
   const state = searchParams.getAll("state[]");
+  const studyField = searchParams.getAll("study_field[]").map(Number).filter((id) => id > 0);
+  const level = searchParams.getAll("level[]").map(Number).filter((id) => id > 0);
   const offset = (page - 1) * limit;
 
   try {
@@ -39,6 +37,20 @@ export async function GET(req: NextRequest) {
       statesMap[s.state_id] = s.state_name;
     });
 
+    let matchedUniIds: number[] | null = null;
+    if (studyField.length || level.length) {
+      const courseRows = await readCataloguePages<{ c_uni: number }>((start, end) => {
+        let courseQuery = supabase.from("courses").select("c_uni").eq("c_status", 1);
+        if (studyField.length) courseQuery = courseQuery.in("c_main_cat", studyField);
+        if (level.length) courseQuery = courseQuery.in("c_level", level);
+        return courseQuery.order("c_id").range(start, end);
+      });
+      matchedUniIds = [...new Set(courseRows.map((row) => row.c_uni))];
+      if (!matchedUniIds.length) {
+        return NextResponse.json({ status: true, list: [], page, limit, hasMore: false });
+      }
+    }
+
     let query = supabase
       .from("universities")
       .select(
@@ -49,6 +61,7 @@ export async function GET(req: NextRequest) {
     if (search) query = query.ilike("u_name", `%${search}%`);
     if (country.length) query = query.in("u_country", country.map(Number));
     if (state.length) query = query.in("u_state", state.map(Number));
+    if (matchedUniIds) query = query.in("u_id", matchedUniIds);
 
     query = query
       .order("u_name", { ascending: sort !== "2" })
@@ -87,12 +100,8 @@ export async function GET(req: NextRequest) {
     }
 
     const list = pageRows.map((u) => {
-      let stateName = "";
-      if (u.u_country === 129 && u.u_state) {
-        stateName = statesMap[u.u_state] || "";
-      } else {
-        stateName = COUNTRY_NAMES[u.u_country] || "";
-      }
+      const stateName = u.u_state ? statesMap[u.u_state] || "" : "";
+      const countryName = universityCountryName(u.u_country, t);
 
       return {
         id: u.u_id,
@@ -104,6 +113,8 @@ export async function GET(req: NextRequest) {
         ttl_course: courseCounts[u.u_id] || 0,
         ttl_scholarship: scholarshipCounts[u.u_id] || 0,
         state: stateName,
+        country: countryName,
+        location: formatUniversityLocation(stateName, countryName),
       };
     });
 

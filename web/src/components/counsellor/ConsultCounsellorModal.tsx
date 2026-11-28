@@ -57,7 +57,7 @@ export function ConsultCounsellorModal({
 
   return (
     <>
-      <style>{counsellorFormStyles}</style>
+      {counsellorFormStyles ? <style>{counsellorFormStyles}</style> : null}
       <div
         className="modal fade edu-site-modal show"
         tabIndex={-1}

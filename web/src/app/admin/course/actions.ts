@@ -11,6 +11,7 @@ import { nextSerialId } from "@/lib/nextSerialId";
 import { joinCsvIds } from "@/lib/admin/constants";
 import { deleteById } from "@/lib/admin/actions";
 import { STATUS } from "@/lib/admin/status";
+import { FIXED_COURSE_FEES, isFixedCourseFeeName } from "@/lib/courseFeeLabels";
 
 async function setCourseStatus(id: number, status: number) {
   await requireAdmin();
@@ -79,20 +80,85 @@ export async function saveCourse(formData: FormData) {
     structureMetadata = { course_structure: parseCourseStructure(parsed) };
   }
   row.i18n = { ...previousI18n, ch: {}, bm: {}, ...parseI18nForm(formData, CMS_I18N_FIELDS.course), ...structureMetadata };
+  let courseId = idRaw ? Number(idRaw) : 0;
   if (idRaw) {
-    const { error } = await supabase.from("courses").update(row).eq("c_id", Number(idRaw));
+    const { error } = await supabase.from("courses").update(row).eq("c_id", courseId);
     if (error) throw new Error(error.message);
   } else {
-    const id = await nextSerialId(supabase, "courses", "c_id");
+    courseId = await nextSerialId(supabase, "courses", "c_id");
     const url = (name + "_" + uni).replace(/[^a-zA-Z0-9_ -]/g, "").replace(/ /g, "_") + "_" + Date.now();
     const { error } = await supabase.from("courses").insert({
-      ...row, c_id: id, c_url_code: url, created_at: new Date().toISOString(),
+      ...row, c_id: courseId, c_url_code: url, created_at: new Date().toISOString(),
     });
     if (error) throw new Error(error.message);
   }
+  await saveFixedCourseFees(supabase, courseId, formData);
   revalidatePath("/admin/course");
-  if (idRaw) revalidatePath(`/admin/course/${idRaw}`);
+  revalidatePath(`/admin/course/${courseId}`);
   if (previousUrl) revalidatePath(`/course-details/${previousUrl}`);
-  if (idRaw) revalidatePath(`/course-details/${idRaw}`);
+  revalidatePath(`/course-details/${courseId}`);
   redirect("/admin/course");
+}
+
+async function saveFixedCourseFees(
+  supabase: ReturnType<typeof createServiceClient>,
+  courseId: number,
+  formData: FormData,
+) {
+  const { data: existing, error: loadError } = await supabase
+    .from("course_fees")
+    .select("cf_id,cf_name,cf_status")
+    .eq("cf_c_id", courseId);
+  if (loadError) throw new Error(loadError.message);
+
+  const now = new Date().toISOString();
+  for (const fee of FIXED_COURSE_FEES) {
+    const enabled = Number(formData.get(`fixed_fee_${fee.key}_enabled`) || 0) === 1;
+    const amount = Number(formData.get(`fixed_fee_${fee.key}_amount`) || 0);
+    const show = enabled && amount > 0;
+    const matches = (existing || []).filter(
+      (row) => row.cf_name && isFixedCourseFeeName(String(row.cf_name), fee.name),
+    );
+    if (show) {
+      const primary = matches[0];
+      const payload = {
+        cf_c_id: courseId,
+        cf_type: 1,
+        cf_name: fee.name,
+        cf_amount: amount,
+        cf_amount_bumi: amount,
+        cf_amount_international: amount,
+        cf_payment_frequency: 1,
+        cf_status: 1,
+        updated_at: now,
+      };
+      if (primary) {
+        const { error } = await supabase.from("course_fees").update(payload).eq("cf_id", primary.cf_id);
+        if (error) throw new Error(error.message);
+      } else {
+        const cfId = await nextSerialId(supabase, "course_fees", "cf_id");
+        const { error } = await supabase.from("course_fees").insert({
+          ...payload,
+          cf_id: cfId,
+          created_at: now,
+        });
+        if (error) throw new Error(error.message);
+      }
+      for (const duplicate of matches.slice(1)) {
+        const { error } = await supabase
+          .from("course_fees")
+          .update({ cf_status: 0, updated_at: now })
+          .eq("cf_id", duplicate.cf_id);
+        if (error) throw new Error(error.message);
+      }
+    } else {
+      for (const row of matches) {
+        const { error } = await supabase
+          .from("course_fees")
+          .update({ cf_status: 0, updated_at: now })
+          .eq("cf_id", row.cf_id);
+        if (error) throw new Error(error.message);
+      }
+    }
+  }
 }

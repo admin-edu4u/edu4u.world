@@ -7,9 +7,17 @@
   border-bottom: 1px solid var(--detail-rule);
 }
 
+.university-detail-location {
+  margin: 10px 0 0;
+  color: var(--detail-muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
 .university-detail-address {
   max-width: 60ch;
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   line-height: 1.6;
   color: var(--detail-muted);
 }
@@ -224,15 +232,233 @@
   font-size: 13px;
 }
 
-@media (max-width: 760px) {
-  .university-detail-overview, .university-course-list { grid-template-columns: minmax(0, 1fr); }
-  .university-detail-overview-copy:empty + .university-detail-resources { grid-column: auto; }
+@media (max-width: 900px) {
+  .university-detail-cover {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px 16px;
+    padding-bottom: 18px;
+  }
+
+  .university-detail-cover .public-detail-logo {
+    order: 1;
+    flex: none;
+    align-self: center;
+    width: 80px;
+    height: 80px;
+    padding: 8px;
+    margin: 0;
+  }
+
+  .university-detail-cover-copy {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    order: 2;
+  }
+
+  .edu-site .university-detail-cover h1 {
+    max-width: none;
+  }
+
+  .university-detail-address {
+    max-width: none;
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .university-detail-facts {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin: 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--detail-rule);
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .university-detail-facts dt { font-size: 12px; }
+  .university-detail-facts dd { font-size: 14px; margin-top: 4px; }
+
+  .edu-site .university-detail .university-gallery {
+    margin-top: 16px !important;
+  }
+
+  .university-detail .university-gallery-stage { border-radius: 12px; }
+
+  .university-detail-overview {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    width: 100%;
+  }
+
+  .university-detail-overview-copy {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    gap: 0;
+  }
+
+  .university-detail-overview-copy section,
+  .university-detail-resources,
+  .university-detail-directory {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-block: 22px;
+  }
+
+  .university-detail-overview-copy section + section,
+  .university-detail-resources,
+  .university-detail-directory {
+    border-top: 1px solid var(--detail-rule);
+  }
+
+  .university-detail-resources {
+    order: 1;
+    margin: 0;
+    padding-inline: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .edu-site .university-detail-resources h2 {
+    margin-bottom: 12px;
+    font-size: 20px;
+  }
+
+  .university-detail-resources ul {
+    gap: 2px;
+    margin-bottom: 16px;
+  }
+
+  .edu-site .university-detail-resources li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  .edu-site .university-detail-resources .public-detail-primary {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 999px;
+  }
+
+  .edu-site .university-detail h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .university-intake-calendar {
+    width: 100%;
+  }
+
+  .university-intake-calendar summary {
+    gap: 12px;
+    padding-block: 6px;
+    font-size: 14px;
+  }
+
+  .university-intake-calendar summary span:last-child {
+    flex: none;
+    color: var(--detail-muted);
+    font-weight: 500;
+  }
+
+  .university-detail-directory {
+    margin-top: 0;
+    padding-bottom: 8px;
+  }
+
+  .university-detail-directory + .university-detail-directory {
+    margin-top: 0;
+  }
+
+  .university-course-list,
+  .university-course-list--cards {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    column-gap: 0;
+  }
+
+  .university-course-list > li,
+  .university-course-list--cards > li {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 0;
+    border-top: 1px solid var(--detail-rule);
+    background: transparent;
+    overflow: visible;
+  }
+
+  .university-course-list--cards > li:hover,
+  .university-course-list--cards > li:focus-within {
+    border-color: var(--detail-rule);
+  }
+
+  .edu-site .university-course-list--cards .university-course-link,
+  .edu-site .university-course-list:not(.university-course-list--cards) .university-course-link {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    min-height: 0;
+    padding: 14px 0;
+    column-gap: 12px;
+  }
+
+  .university-course-list--cards > li:hover .university-course-link,
+  .university-course-list--cards > li:focus-within .university-course-link {
+    background: transparent;
+  }
+
+  .edu-site .university-course-list--cards .university-course-link h3 {
+    min-height: 0;
+    max-height: none;
+    -webkit-line-clamp: 3;
+  }
+
+  .edu-site .university-course-fee-amount,
+  .edu-site .university-course-fee-label {
+    justify-self: end;
+  }
 }
 
-@media (max-width: 520px) {
-  .university-detail-cover .public-detail-logo { width: 62px; }
+@media (max-width: 340px) {
   .edu-site .university-course-list--cards .university-course-link {
-    grid-template-columns: minmax(0, 1fr) 9.25rem;
-    padding: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .edu-site .university-course-fee-amount,
+  .edu-site .university-course-fee-label,
+  .edu-site .university-course-facts {
+    grid-column: 1;
+    grid-row: auto;
+    text-align: start;
+    justify-self: start;
+  }
+
+  .edu-site .university-course-fee-amount {
+    margin-top: 4px;
   }
 }

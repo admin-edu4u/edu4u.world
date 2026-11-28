@@ -1,9 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Globe, List, User } from "@phosphor-icons/react/dist/ssr";
 import { useMemberAuth } from "@/components/MemberAuthProvider";
 import { useSiteFlags, useT } from "@/components/LocaleProvider";
+
+function navItemActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 /** Open SiteModals via custom events (shared with home #pathway CTAs). */
 function openEduModal(kind: "login" | "signup" | "pathway" | "language") {
@@ -22,19 +27,20 @@ const LogoDark = () => (
 
 export function SiteHeader() {
   const t = useT();
+  const pathname = usePathname() || "";
   const { member } = useMemberAuth();
   const { careersHidden } = useSiteFlags();
 
   const exploreItems = [
-    { href: "/explore/university", title: t("uni") },
-    { href: "/explore/course", title: t("courses") },
-    { href: "/explore/scholarship", title: t("scholarships") },
-    { href: "/compare-course", title: t("compareCourse") },
-    { href: "/visit-campus", title: t("campusVisit") },
+    { href: "/explore/university", title: t("uni"), match: ["/explore/university", "/university"] },
+    { href: "/explore/course", title: t("courses"), match: ["/explore/course", "/course-details"] },
+    { href: "/explore/scholarship", title: t("scholarships"), match: ["/explore/scholarship", "/scholarship"] },
+    { href: "/compare-course", title: t("compareCourse"), match: ["/compare-course"] },
+    { href: "/visit-campus", title: t("campusVisit"), match: ["/visit-campus"] },
   ];
 
-  // Header is always solid white with dark chrome.
-  const textColorClass = "header-option-black";
+  const linkClass = (active: boolean) =>
+    `header-menu-link cursor${active ? " is-active" : ""}`;
 
   return (
     <div
@@ -49,22 +55,34 @@ export function SiteHeader() {
           </Link>
 
           <nav className="d-none d-lg-flex align-items-center header-menu">
-            {exploreItems.map((item) => (
-              <Link
-                key={item.href}
-                className={`${textColorClass} cursor`}
-                href={item.href}
-              >
-                {item.title}
-              </Link>
-            ))}
+            {exploreItems.map((item) => {
+              const active = item.match.some((prefix) => navItemActive(pathname, prefix));
+              return (
+                <Link
+                  key={item.href}
+                  className={linkClass(active)}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {item.title}
+                </Link>
+              );
+            })}
 
             {!careersHidden ? (
-              <Link className={`${textColorClass} cursor`} href="/careers">{t("careers")}</Link>
+              <Link
+                className={linkClass(navItemActive(pathname, "/careers"))}
+                href="/careers"
+                aria-current={navItemActive(pathname, "/careers") ? "page" : undefined}
+              >{t("careers")}</Link>
             ) : null}
-            <Link className={`${textColorClass} cursor`} href="/blog">{t("blog")}</Link>
+            <Link
+              className={linkClass(navItemActive(pathname, "/blog"))}
+              href="/blog"
+              aria-current={navItemActive(pathname, "/blog") ? "page" : undefined}
+            >{t("blog")}</Link>
             <span
-              className={`${textColorClass} cursor`}
+              className={linkClass(navItemActive(pathname, "/pathway"))}
               id="pathway"
               role="button"
               tabIndex={0}
@@ -73,7 +91,11 @@ export function SiteHeader() {
             >
               {t("pathway360")}
             </span>
-            <Link className={`${textColorClass} cursor`} href="/contact-us">{t("enquireNow")}</Link>
+            <Link
+              className={linkClass(navItemActive(pathname, "/contact-us"))}
+              href="/contact-us"
+              aria-current={navItemActive(pathname, "/contact-us") ? "page" : undefined}
+            >{t("enquireNow")}</Link>
           </nav>
         </div>
 

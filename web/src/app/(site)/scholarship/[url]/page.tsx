@@ -137,13 +137,13 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
 
   // Match catalogue level ids used by workbook imports.
   const levelMap: Record<string, string> = {
-    "1": "Foundation",
-    "2": "Pre-U",
-    "3": "Diploma",
-    "4": "Bachelor's",
-    "5": "Masters",
-    "6": "PhD",
-    "7": "Professional",
+    "1": t("exploreLevelFoundation"),
+    "2": t("levelPreU"),
+    "3": t("exploreLevelDiploma"),
+    "4": t("levelBachelors"),
+    "5": t("exploreLevelMasters"),
+    "6": t("exploreLevelPhd"),
+    "7": t("levelProfessional"),
   };
 
   const selectedFields = new Set(
@@ -183,7 +183,7 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
     {
       key: "details",
       html: cleanDetails,
-      label: importedAward ? "Detailed eligibility, amount and conditions" : t("details"),
+      label: importedAward ? t("scholarshipDetailedEligibility") : t("details"),
     },
   ].filter((section) => hasContent(section.html));
 
@@ -223,9 +223,17 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
 
         <header className="scholarship-cover" id="scholarship-overview">
           <div className="scholarship-cover-heading">
-            <div>
+            <div className="scholarship-cover-copy">
               <h1>{title}</h1>
-              {entityName && <p className="scholarship-provider">{entityName}</p>}
+              {entityName && (
+                universityUrl ? (
+                  <p className="scholarship-provider">
+                    <Link href={universityUrl}>{entityName}</Link>
+                  </p>
+                ) : (
+                  <p className="scholarship-provider">{entityName}</p>
+                )
+              )}
             </div>
             {logo && (
               <div className="public-detail-logo scholarship-university-logo">
@@ -249,7 +257,7 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
         <div className="scholarship-detail-grid">
           <section className="scholarship-sheet" id="scholarship-eligibility" aria-labelledby="scholarship-eligibility-heading">
             <h2 id="scholarship-eligibility-heading">
-              {sections[0]?.label || "Detailed eligibility, amount and conditions"}
+              {sections[0]?.label || t("scholarshipDetailedEligibility")}
             </h2>
             {sections.length > 0 ? (
               sections[0].key === "criteria" && criteriaGroups ? (
@@ -290,44 +298,32 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
               ) : (
                 <p>{t("contactForFees")}</p>
               )}
-              <dl className="scholarship-award-facts">
-                {uni?.u_addr && (
-                  <div>
-                    <dt>{t("locationLabel")}</dt>
-                    <dd>{uni.u_addr}</dd>
-                  </div>
-                )}
-                {levels.length > 0 && (
-                  <div>
-                    <dt>{t("courseLevel")}</dt>
-                    <dd>{levels.join(", ")}</dd>
-                  </div>
-                )}
-                {fields.length > 0 && (
-                  <div>
-                    <dt>{t("fieldOfStudy")}</dt>
-                    <dd>
-                      <ul className="scholarship-fields">
-                        {fields.map((name) => <li key={name}>{name}</li>)}
-                      </ul>
-                    </dd>
-                  </div>
-                )}
-                {markedAllFields && fields.length === 0 && (
-                  <div>
-                    <dt>{t("fieldOfStudy")}</dt>
-                    <dd>{t("exploreAllFields")}</dd>
-                  </div>
-                )}
-              </dl>
+              {(uni?.u_addr || (fields.length > 0 && !markedAllFields)) && (
+                <dl className="scholarship-award-facts">
+                  {uni?.u_addr && (
+                    <div>
+                      <dt>{t("locationLabel")}</dt>
+                      <dd>{uni.u_addr}</dd>
+                    </div>
+                  )}
+                  {fields.length > 0 && !markedAllFields && (
+                    <div>
+                      <dt>{t("fieldOfStudy")}</dt>
+                      <dd>
+                        <ul className="scholarship-fields">
+                          {fields.map((name) => <li key={name}>{name}</li>)}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )}
               <div className="scholarship-apply">
-                {universityUrl && (
-                  <Link href={universityUrl} className="public-detail-primary scholarship-detail-button-primary">
-                    {t("viewUniversity")}
-                  </Link>
-                )}
-                <Link href="/explore/scholarship" className="scholarship-help-link">
-                  {t("scholarships")}
+                <Link
+                  href={`/scholarship-application/${scholarship.s_url_code || scholarship.s_id}`}
+                  className="public-detail-primary scholarship-detail-button-primary"
+                >
+                  {t("applyScholarship")}
                 </Link>
               </div>
             </section>

@@ -561,8 +561,9 @@ a {
   }
 }
 
-.edu-site :is(.uni-logo, .course-uni-img, #uni_list .uni-img) { border-radius: 50% !important; }
-/* University listing logos should keep their source artwork's natural corners. */
+.edu-site :is(.uni-logo, .course-uni-img) { border-radius: 50% !important; }
+/* University listing logos keep their source artwork corners. */
+.edu-site #uni_list .uni-card-logo .uni-img,
 .edu-site .uni-card-logo .uni-img { border-radius: 0 !important; }
 .edu-site .scholarship-page { padding-top: 100px; padding-bottom: 72px; }
 .scholarship-back { display: inline-block; color: #666; font-size: 14px; text-decoration: none; margin-bottom: 32px; }
@@ -1070,6 +1071,7 @@ a {
 
 .custom-header .header-menu > a,
 .custom-header .header-menu > span,
+.custom-header .header-menu > .header-menu-link,
 .custom-header .header-menu > .position-relative > .menu-explore {
   display: inline-flex;
   align-items: center;
@@ -1078,19 +1080,31 @@ a {
   padding: 0;
   margin: 0;
   white-space: nowrap;
-  transition: opacity 0.15s ease;
+  color: var(--edu-gray-500, #666);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 400;
+  transition: color 0.15s ease;
 }
 
 .custom-header .header-menu > a:hover,
+.custom-header .header-menu > a:focus-visible,
 .custom-header .header-menu > span:hover,
+.custom-header .header-menu > span:focus-visible,
+.custom-header .header-menu > .header-menu-link:hover,
+.custom-header .header-menu > .header-menu-link:focus-visible,
 .custom-header .header-menu > .position-relative > .menu-explore:hover,
 .custom-header .header-menu > .position-relative:hover > .menu-explore {
-  opacity: 0.5;
+  color: var(--edu-navy) !important;
+  font-weight: 400;
 }
 
-/* Keep explore label visible while hovering the open dropdown */
-.custom-header .header-menu > .position-relative:hover > .menu-explore {
-  opacity: 0.5;
+.custom-header .header-menu > a.is-active,
+.custom-header .header-menu > a[aria-current="page"],
+.custom-header .header-menu > .header-menu-link.is-active,
+.custom-header .header-menu > span.is-active {
+  color: var(--edu-navy) !important;
+  font-weight: 400;
 }
 
 .custom-header .header-explore-dropdown,
@@ -1127,7 +1141,7 @@ a {
    Scoped away from admin so .admin-root buttons keep their own sizing. */
 /* Beat Bootstrap display utilities (d-inline-block / d-flex) that otherwise
    break vertical centering of fixed-height pill buttons. */
-body:not(:has(.admin-root)) .btn:not(.accordion-button):not(.btn-close):not(.btn-close-modal):not(.btn-close-login-modal):not(.btn-character-profile):not(.dropdown-toggle1):not(.custom-dropdown-trigger):not(.custom-dropdown-option),
+body:not(:has(.admin-root)) .btn:not(.accordion-button):not(.btn-close):not(.btn-close-modal):not(.btn-close-login-modal):not(.btn-character-profile):not(.dropdown-toggle1):not(.custom-dropdown-trigger):not(.custom-dropdown-option):not(.btn-icon),
 span.home-personality,
 a.home-personality,
 .home-personality,
@@ -3422,13 +3436,21 @@ body:has(.pathway-quiz) .bg-blue.pt-20.pb-20 {
   font-size: 12px;
 }
 .edu-site .explore-mobile-panel { max-height: 320px; overflow-y: auto; }
+.edu-site .explore-filter-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.edu-site .explore-filter-option:last-child { margin-bottom: 0; }
 .edu-site .explore-mobile-panel .form-check-label,
 .edu-site .explore-filter-outer .form-check-label {
   flex: 1;
-  padding-block: 10px;
+  padding-block: 2px;
   cursor: pointer;
-  line-height: 1.5;
+  line-height: 1.4;
 }
+.edu-site .explore-filter-sheet-options label { padding-block: 8px; }
 .edu-site :is(.explore-filter-title, .uni-location, .uni-card-stat) { color: #666; }
 .edu-site :is(#uni_list, #course_list, #scholarship_list) > .row {
   display: grid;
@@ -3447,6 +3469,10 @@ body:has(.pathway-quiz) .bg-blue.pt-20.pb-20 {
   display: block;
   height: 100%;
   border-radius: 12px;
+  color: inherit;
+}
+.edu-site :is(#uni_list, #course_list, #scholarship_list) :is(.uni-location, .uni-card-stat, .explore-filter-title) {
+  color: #666;
 }
 .edu-site :is(.explore-course-outter, .explore-uni-outter) {
   height: 100%;
@@ -3472,13 +3498,13 @@ body:has(.pathway-quiz) .bg-blue.pt-20.pb-20 {
   height: 52px;
 }
 .edu-site #scholarship_list .scholarship-card-heading .uni-name {
-  display: -webkit-box;
+  display: block;
   overflow: hidden;
-  min-height: 48px;
+  min-height: 0;
   margin-top: 12px !important;
   margin-bottom: 4px !important;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .edu-site #scholarship_list .scholarship-card-heading .uni-location {
   display: -webkit-box;
@@ -3556,13 +3582,13 @@ body:has(.pathway-quiz) .bg-blue.pt-20.pb-20 {
   height: 52px;
 }
 .edu-site #course_list .course-card-heading .uni-name {
-  display: -webkit-box;
+  display: block;
   overflow: hidden;
-  min-height: 48px;
+  min-height: 0;
   margin-top: 12px !important;
   margin-bottom: 4px !important;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .edu-site #course_list .course-card-heading .uni-location {
   display: -webkit-box;
@@ -3640,9 +3666,18 @@ body:has(.pathway-quiz) .bg-blue.pt-20.pb-20 {
   min-height: 0;
   margin-bottom: 4px;
 }
-.edu-site .uni-card-logo .uni-img {
+.edu-site .uni-card-logo {
+  display: grid;
+  place-items: center;
   width: 100%;
-  height: 96px;
+  height: 120px;
+  margin-bottom: 14px;
+}
+.edu-site .uni-card-logo .uni-img {
+  width: auto;
+  max-width: 128px;
+  height: auto;
+  max-height: 104px;
   object-fit: contain;
   border-radius: 0;
   margin-inline: auto;
@@ -3831,11 +3866,18 @@ body:has(.pathway-quiz) .bg-blue.pt-20.pb-20 {
 .edu-site .edu-application :is(input, .searchable-select-input)::placeholder { color: #707070 !important; }
 .edu-site .edu-application .form-label { display: block; line-height: 1.5; margin-bottom: 8px; }
 .edu-site .edu-application .application-title { line-height: 1.5; font-size: 18px; }
-.edu-site .edu-application .course-application-div > div { display: grid !important; grid-template-columns: minmax(80px, 120px) minmax(0, 1fr); }
+.edu-site .edu-application :is(.course-application-summary, .course-application-div) > div { min-width: 0; }
 .edu-site .edu-application :is(.course-application-text-1, .course-application-text-2) { min-width: 0 !important; overflow-wrap: anywhere; }
-.edu-site .edu-application .course-application-text-1 { color: #666; }
 .edu-site .edu-application .btn-submit-visit-form { min-height: 48px; margin-top: 24px; }
-.edu-site .pathway-cta #pathway { min-height: 48px; padding: 12px 28px; font-weight: 600; background: var(--edu-navy); color: #fff; border: 2px solid var(--edu-navy); }
+.edu-site .pathway-cta #pathway {
+  min-height: 48px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--edu-navy);
+  color: #fff;
+  border: 2px solid var(--edu-navy);
+}
 .edu-site .pathway-cta #pathway:hover { background: var(--edu-navy-hover); }
 @media (max-width: 991.98px) {
   .edu-site .edu-detail .details-div-border-right { border-right: 0; }
@@ -3844,7 +3886,6 @@ body:has(.pathway-quiz) .bg-blue.pt-20.pb-20 {
   .edu-site .edu-detail :is(.mt-20, .mt-15) { margin-top: 32px !important; }
   .edu-site .edu-detail .course-details-div { padding: 14px; }
   .edu-site .edu-application :is(input, .searchable-select-input) { font-size: 16px !important; }
-  .edu-site .edu-application .course-application-div > div { grid-template-columns: 1fr; gap: 4px !important; }
   .edu-site .sucess-submission .submission-user-label { min-width: 0 !important; flex: 1; }
   .edu-site .sucess-submission .submission-user-details { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 }
@@ -4131,45 +4172,10 @@ body:has(.pathway-quiz) .bg-blue.pt-20.pb-20 {
 .edu-site .course-about-university summary { cursor: pointer; color: var(--edu-navy); font-size: 15px; font-weight: 500; }
 .edu-site .course-about-university p { margin: 20px 0 0; color: #666; }
 
-/* Visit form: one comfortable measure, legible fields and usable date controls. */
-.edu-site .edu-visit-page { padding-top: 110px; }
-.edu-site .visit-campus-form > h1 { font-size: clamp(26px, 3vw, 32px); line-height: 1.3; margin: 0 0 12px; text-align: center; }
-.edu-site .visit-campus-form > .uni-name { max-width: 560px; margin-inline: auto; line-height: 1.6; color: #666; }
-.edu-site .visit-form-fields { width: min(100%, 600px); margin-top: 28px; padding: 28px; border: 1px solid var(--edu-gray-200); border-radius: 12px; }
-.edu-site .visit-form-fields > .mt-10 { margin-top: 0 !important; }
-.edu-site .visit-form-fields .form-label { display: block; font-size: 15px; line-height: 1.5; font-weight: 500; color: var(--edu-text); margin-bottom: 8px; }
-.edu-site .visit-form-fields :is(input, textarea) { width: 100%; min-width: 0; font-family: inherit; font-size: 15px; padding: 14px 16px; background: var(--edu-gray-50); color: var(--edu-text); border: 1px solid var(--edu-gray-200); border-radius: 8px; }
-.edu-site .visit-form-fields :is(input, textarea)::placeholder { color: #707070 !important; }
-.edu-site .visit-form-fields .uni-location { font-size: 13px !important; color: #666; line-height: 1.5; }
-.edu-site .visit-date-fields { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
+/* Visit form layout helpers (visual system lives in edu-form.css). */
+.edu-site .visit-date-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .edu-site .visit-date-field { min-width: 0; }
-.edu-site .visit-form-fields :is(input, textarea, .custom-dropdown-trigger, .searchable-select-trigger),
-.edu-site .visit-form-fields :is(input, textarea, .custom-dropdown-trigger, .searchable-select-trigger):focus,
-.edu-site .visit-form-fields :is(input, textarea, .custom-dropdown-trigger, .searchable-select-trigger):focus-visible {
-  border: 0 !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-.edu-site .visit-pax button {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  max-width: 44px !important;
-  max-height: 44px !important;
-  box-sizing: border-box;
-  aspect-ratio: 1;
-  flex: 0 0 44px;
-  padding: 0 !important;
-  border-radius: 50% !important;
-  display: grid;
-  place-items: center;
-}
 .edu-site .visit-pax button:disabled { opacity: 0.45; cursor: not-allowed; }
-.edu-site .visit-pax input { padding: 10px; width: 64px !important; }
-.edu-site .visit-form-fields .btn-submit-visit-form { min-height: 48px; border-radius: 999px; background: var(--edu-navy); color: #fff; border: 1px solid var(--edu-navy); font-family: inherit; font-weight: 500; }
-.edu-site .visit-form-fields .btn-submit-visit-form:hover { background: var(--edu-navy-hover); }
-.edu-site .visit-form-fields .btn-submit-visit-form:disabled { opacity: 0.6; }
 @media (max-width: 991.98px) {
   .edu-site .course-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .edu-site .course-page-content { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -4185,8 +4191,6 @@ body:has(.pathway-quiz) .bg-blue.pt-20.pb-20 {
   .edu-site .course-facts > div:last-child { grid-column: 1 / -1; }
   .edu-site .course-fees-card { padding: 20px; }
   .edu-site .course-page-content { margin-top: 24px; }
-  .edu-site .visit-form-fields { padding: 20px; }
-  .edu-site .visit-form-fields :is(input, textarea) { font-size: 16px; }
 }
 @media (max-width: 430px) {
   .edu-site .visit-date-fields { grid-template-columns: minmax(0, 1fr); }

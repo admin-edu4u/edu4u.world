@@ -1,22 +1,20 @@
 import { formatMoney } from "@/lib/money";
 import { catalogueMetadata, feeOptionAmount, programmeFeeLabel, type ProgrammeFeeOption } from "@/lib/programmeCatalogue";
 import type { ReactNode } from "react";
-
 import "./CatalogueProgrammeFees.css";
 
 type FeeLine = { label: string; amount: number };
 type CatalogueFees = NonNullable<ReturnType<typeof catalogueMetadata>>;
 
-export function CourseFeeBreakdown({ lines, total, discount, award, t, totalLabel, netLabel }: {
+export function CourseFeeBreakdown({ lines, total, discount, t, totalLabel }: {
   lines: FeeLine[];
   total: number;
   discount: number;
-  award?: ReactNode;
   t: (key: string) => string;
   totalLabel?: string;
-  netLabel?: string;
 }) {
   const deduction = Math.min(total, Math.max(0, discount));
+  const net = Math.max(0, total - deduction);
   // A single fee equal to the total doesn't need its own row.
   const showLines = deduction > 0 || lines.length > 1 || lines[0]?.amount !== total;
   return (
@@ -26,51 +24,58 @@ export function CourseFeeBreakdown({ lines, total, discount, award, t, totalLabe
       ))}
       {deduction > 0 && (
         <div className="course-fee-saving">
-          <dt>{t("courseScholarshipUpTo")}{award && <span className="course-award-name">{award}</span>}</dt>
+          <dt>{t("courseScholarshipUpTo")}</dt>
           <dd>−{formatMoney(deduction)}</dd>
         </div>
       )}
-      <div className="course-fee-result">
-        <dt>{deduction > 0 ? netLabel ?? t("courseEstimatedNet") : totalLabel ?? t("totalCourseFees")}</dt>
-        <dd>{formatMoney(total - deduction)}</dd>
+      <div className={`course-fee-result${deduction > 0 ? " is-discounted" : ""}`}>
+        <dt>{totalLabel ?? t("courseEstimatedNet")}</dt>
+        <dd>
+          {deduction > 0 && <span className="course-fee-original">{formatMoney(total)}</span>}
+          <span className="course-fee-net">{formatMoney(net)}</span>
+        </dd>
       </div>
     </dl>
   );
 }
 
-function scheduleLines(option: ProgrammeFeeOption) {
+function scheduleLines(option: ProgrammeFeeOption, t: (key: string) => string) {
   return [
-    [programmeFeeLabel(option.estimated ? "estimate" : "total"), option.total],
-    [programmeFeeLabel("tuition"), option.tuition],
-    [programmeFeeLabel("annual"), option.annualTuition],
-    ["Application fee", option.application],
-    ["Registration fee", option.registration],
-    ["Resource fee", option.resource],
-    [programmeFeeLabel("conditional"), option.conditionalNet],
+    [programmeFeeLabel(option.estimated ? "estimate" : "total", t), option.total],
+    [programmeFeeLabel("tuition", t), option.tuition],
+    [programmeFeeLabel("annual", t), option.annualTuition],
+    [t("feeApplication"), option.application],
+    [t("feeRegistration"), option.registration],
+    [t("feeResource"), option.resource],
+    [programmeFeeLabel("conditional", t), option.conditionalNet],
   ] as const;
 }
 
-function ProgrammeFeeSourceText({ option }: { option: ProgrammeFeeOption }) {
+function ProgrammeFeeSourceText({ option, t }: { option: ProgrammeFeeOption; t: (key: string) => string }) {
   return (
     <>
       {option.basis && <p>{option.basis}</p>}
       {option.conditions && <p>{option.conditions}</p>}
-      {option.sourceUrl && /^https:\/\//.test(option.sourceUrl) && <p><a className="programme-fee-link" href={option.sourceUrl}>Published fee source</a></p>}
+      {option.sourceUrl && /^https:\/\//.test(option.sourceUrl) && <p><a className="programme-fee-link" href={option.sourceUrl}>{t("publishedFeeSource")}</a></p>}
       {option.document && <p className="programme-fee-facts">{option.document}</p>}
     </>
   );
 }
 
-export function ProgrammeFeeSchedule({ option, inline = false }: { option: ProgrammeFeeOption; inline?: boolean }) {
-  const lines = scheduleLines(option).filter(([label, amount]) => amount != null &&
-    !(label === programmeFeeLabel("tuition") && amount === option.total));
-  const scope = [option.campus, option.mode, option.year || "Fee year unconfirmed"].filter(Boolean).join(" · ");
+export function ProgrammeFeeSchedule({ option, inline = false, t }: {
+  option: ProgrammeFeeOption;
+  inline?: boolean;
+  t: (key: string) => string;
+}) {
+  const lines = scheduleLines(option, t).filter(([label, amount]) => amount != null &&
+    !(label === programmeFeeLabel("tuition", t) && amount === option.total));
+  const scope = [option.campus, option.mode, option.year || t("courseFeeYearUnknown")].filter(Boolean).join(" · ");
   const content = (
     <>
-      {option.duration && <p className="programme-fee-facts">Duration {option.duration}</p>}
+      {option.duration && <p className="programme-fee-facts">{t("feeDurationPrefix")} {option.duration}</p>}
       {lines.length > 0 ? <dl className="programme-fee-lines">{lines.map(([label, amount]) =>
         <div key={label}><dt>{label}</dt><dd>{formatMoney(amount)}</dd></div>
-      )}</dl> : <p>Contact the institution for a fee quote.</p>}
+      )}</dl> : <p>{t("contactInstitutionForFees")}</p>}
     </>
   );
 
@@ -89,57 +94,57 @@ export function ProgrammeFeeSchedule({ option, inline = false }: { option: Progr
         {option.name}
         <span className="programme-fee-summary">
           {scope}
-          {headline && <span className="programme-fee-option-price"> · {programmeFeeLabel(headline.kind)} {formatMoney(headline.amount)}</span>}
+          {headline && <span className="programme-fee-option-price"> · {programmeFeeLabel(headline.kind, t)} {formatMoney(headline.amount)}</span>}
         </span>
       </summary>
       {content}
-      <ProgrammeFeeSourceText option={option} />
+      <ProgrammeFeeSourceText option={option} t={t} />
     </details>
   );
 }
 
-export function CatalogueProgrammeFees({ catalogue, amount, total, fees, discount, award, hasAdditionalMmuCharges, children, t }: {
+export function CatalogueProgrammeFees({ catalogue, amount, total, fees, discount, hasAdditionalMmuCharges, children, t }: {
   catalogue: CatalogueFees;
   amount: number;
   total: number;
   fees: FeeLine[];
   discount: number;
-  award?: ReactNode;
   hasAdditionalMmuCharges: boolean;
   children?: ReactNode;
   t: (key: string) => string;
 }) {
   const annualTuition = catalogue.amount("annualTuition");
   const conditional = catalogue.amount("conditionalNet");
-  const feeYear = catalogue.amount("feeYear");
   const kind = catalogue.text("feeKind") || "total";
   const options = catalogue.options();
   const scope = [catalogue.text("studentCategory"), catalogue.text("feeCampus"), catalogue.text("feeMode")].filter(Boolean);
   if (options.length) return (
     <>
-      {options.map((option) => <ProgrammeFeeSchedule key={option.row} option={option} inline />)}
+      {options.map((option) => <ProgrammeFeeSchedule key={option.row} option={option} inline t={t} />)}
       {children}
     </>
   );
 
   const itemisedChargesAreSeparate = kind === "tuition" || hasAdditionalMmuCharges;
+  const mainLabel = itemisedChargesAreSeparate ? t("tuitionFees") : programmeFeeLabel(kind, t);
+  const lines = fees.length > 0 || itemisedChargesAreSeparate
+    ? [{ label: mainLabel, amount }, ...fees]
+    : [{ label: mainLabel, amount }];
   const limitedAmount = kind === "annual" ? annualTuition : kind === "partial" ? catalogue.amount("feePartial") : conditional;
   return (
     <>
-      <p className="course-fee-scope">{[...scope, feeYear || t("courseFeeYearUnknown")].join(" · ")}</p>
+      {scope.length > 0 && <p className="course-fee-scope">{scope.join(" · ")}</p>}
       {amount > 0 ? (
         <CourseFeeBreakdown
-          lines={itemisedChargesAreSeparate ? [{ label: t("tuitionFees"), amount }, ...fees] : [{ label: programmeFeeLabel(kind), amount }]}
+          lines={lines}
           total={total}
           discount={discount}
-          award={award}
-          totalLabel={hasAdditionalMmuCharges ? t("courseFeeSubtotal") : kind === "estimate" ? t("courseEstimatedFees") : undefined}
-          netLabel={hasAdditionalMmuCharges ? t("courseEstimatedSubtotal") : undefined}
+          totalLabel={kind === "estimate" ? t("courseEstimatedFees") : undefined}
           t={t}
         />
       ) : limitedAmount != null ? (
         <dl className="course-fee-breakdown">
-          <div className="course-fee-result"><dt>{programmeFeeLabel(kind)}</dt><dd>{formatMoney(limitedAmount)}</dd></div>
+          <div className="course-fee-result"><dt>{programmeFeeLabel(kind, t)}</dt><dd>{formatMoney(limitedAmount)}</dd></div>
         </dl>
       ) : <p>{t("contactForFees")}</p>}
       {hasAdditionalMmuCharges && <p className="course-fee-extra">{t("courseMmuFeeNote")}</p>}
@@ -147,4 +152,3 @@ export function CatalogueProgrammeFees({ catalogue, amount, total, fees, discoun
     </>
   );
 }
-
