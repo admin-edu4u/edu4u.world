@@ -55,7 +55,9 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
   const [loadedCharacterId, setLoadedCharacterId] = useState<number>();
   const [courseStats, setCourseStats] = useState({ courses: 0, universities: 0 });
   const [counsellorOpen, setCounsellorOpen] = useState(false);
-  const [prefs, setPrefs] = useState<PathwayMatchInput | null>(null);
+  const [prefs, setPrefs] = useState<PathwayMatchInput | null>(() =>
+    typeof window === "undefined" ? null : loadPathwayMatchInput(),
+  );
 
   const fetchMatches = useCallback(async (signal: AbortSignal) => {
     setLoading(true);
@@ -120,6 +122,7 @@ export default function CharactersClient({ qualifications }: { qualifications: Q
 
   const loadCoursesForCharacter = useCallback(
     async (characterId: number, signal: AbortSignal) => {
+      setLoadedCharacterId(undefined);
       try {
         const res = await fetch("/api/pathway360/recommended-courses", {
           method: "POST",

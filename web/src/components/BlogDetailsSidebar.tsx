@@ -2,7 +2,7 @@
 
 import { CDN } from "@/lib/cdn";
 import { BlogDetailsShare } from "@/components/BlogDetailsShare";
-import { FacebookLogo, InstagramLogo, TwitterLogo, UserCircle } from "@phosphor-icons/react/dist/ssr";
+import { FacebookLogo, TwitterLogo, UserCircle } from "@phosphor-icons/react/dist/ssr";
 import { useT } from "@/components/LocaleProvider";
 
 type Props = {
@@ -24,18 +24,18 @@ export function BlogDetailsSidebar({ pageUrl }: Props) {
           color="#1F1F1F"
           style={{ display: "block", margin: "0 auto" }}
         />
-        <span className="d-block pt-5">{t("blogDesc")}</span>
-        <button className="mt-7" onClick={openPathwayModal}>
+        <span className="d-block">{t("blogDesc")}</span>
+        <button type="button" onClick={openPathwayModal}>
           {t("registerNow")}
         </button>
       </div>
-      <span className="share-post-text d-block pt-15">{t("sharePost")}</span>
-      <div className="d-flex mt-5">
-        <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer">
-          <TwitterLogo size={24} weight="fill" color="#999999" className="me-10" />
+      <span className="share-post-text d-block">{t("sharePost")}</span>
+      <div className="d-flex">
+        <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X">
+          <TwitterLogo size={22} weight="fill" color="#999999" />
         </a>
-        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}&display=popup`} target="_blank" rel="noopener noreferrer">
-          <FacebookLogo size={24} weight="fill" color="#999999" className="me-10" />
+        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}&display=popup`} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">
+          <FacebookLogo size={22} weight="fill" color="#999999" />
         </a>
         <BlogDetailsShare />
       </div>

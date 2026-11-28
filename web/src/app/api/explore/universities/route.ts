@@ -5,6 +5,8 @@ import { getLocale } from "@/lib/i18n/locale";
 import { getLocalized, parseCmsI18n } from "@/lib/i18n/cms";
 import { readCataloguePages } from "@/lib/programmeCatalogue";
 
+const PAGE_SIZE = 6;
+
 const COUNTRY_NAMES: Record<number, string> = {
   129: "Malaysia",
   192: "Singapore",
@@ -20,10 +22,11 @@ export async function GET(req: NextRequest) {
 
   const search = searchParams.get("search") || "";
   const sort = searchParams.get("sort") || "1";
-  const studyField = searchParams.getAll("study_field[]");
-  const level = searchParams.getAll("level[]");
+  const page = Math.max(1, Number(searchParams.get("page") || 1) || 1);
+  const limit = Math.min(24, Math.max(1, Number(searchParams.get("limit") || PAGE_SIZE) || PAGE_SIZE));
   const country = searchParams.getAll("country[]");
   const state = searchParams.getAll("state[]");
+  const offset = (page - 1) * limit;
 
   try {
     // Fetch states for name lookup
@@ -47,15 +50,20 @@ export async function GET(req: NextRequest) {
     if (country.length) query = query.in("u_country", country.map(Number));
     if (state.length) query = query.in("u_state", state.map(Number));
 
-    query = query.order("u_name", { ascending: sort !== "2" });
+    query = query
+      .order("u_name", { ascending: sort !== "2" })
+      .range(offset, offset + limit);
 
     const { data, error } = await query;
     if (error) {
       console.error("Universities query error:", error);
-      return NextResponse.json({ status: false, list: [] });
+      return NextResponse.json({ status: false, list: [], page, limit, hasMore: false });
     }
 
-    const uniIds = (data || []).map((u) => u.u_id);
+    const rows = data || [];
+    const hasMore = rows.length > limit;
+    const pageRows = rows.slice(0, limit);
+    const uniIds = pageRows.map((u) => u.u_id);
     const courseCounts: Record<number, number> = {};
     const scholarshipCounts: Record<number, number> = {};
 
@@ -78,7 +86,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const list = (data || []).map((u) => {
+    const list = pageRows.map((u) => {
       let stateName = "";
       if (u.u_country === 129 && u.u_state) {
         stateName = statesMap[u.u_state] || "";
@@ -99,9 +107,9 @@ export async function GET(req: NextRequest) {
       };
     });
 
-    return NextResponse.json({ status: true, list });
+    return NextResponse.json({ status: true, list, page, limit, hasMore });
   } catch (e) {
     console.error("Universities API error:", e);
-    return NextResponse.json({ status: false, list: [] }, { status: 500 });
+    return NextResponse.json({ status: false, list: [], page, limit, hasMore: false }, { status: 500 });
   }
 }

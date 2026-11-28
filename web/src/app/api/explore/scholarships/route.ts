@@ -3,7 +3,46 @@ import { createPublicClient } from "@/lib/supabase/server";
 import { CDN } from "@/lib/cdn";
 import { getLocale } from "@/lib/i18n/locale";
 import { getLocalized, parseCmsI18n } from "@/lib/i18n/cms";
-import { formatMoney } from "@/lib/money";
+function displayScholarshipName(title: string) {
+  return title
+    .replace(/\.(pdf|docx?)$/i, "")
+    .replace(/_+/g, " ")
+    .replace(/\s*page\s*\(\d+\)/gi, "")
+    .replace(/\s*\(\d+\)\s*$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function plainEligibilityText(html: string | null | undefined) {
+  return String(html || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#39;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/\bPart\s+\d+\b/gi, " ")
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatWaiverAmount(value: number) {
+  const rounded = Math.round(value);
+  return `RM${rounded.toLocaleString("en-MY", {
+    maximumFractionDigits: 0,
+  })}`;
+}
+
+function formatWaiverDiscount(pct: number, amt: number) {
+  return [
+    pct > 0 ? `${pct}%` : "",
+    amt > 0 ? formatWaiverAmount(amt) : "",
+  ].filter(Boolean).join(" or ");
+}
+
+const PAGE_SIZE = 6;
 
 export async function GET(req: NextRequest) {
   const supabase = createPublicClient();
@@ -12,15 +51,18 @@ export async function GET(req: NextRequest) {
 
   const search = searchParams.get("search") || "";
   const sort = searchParams.get("sort") || "1";
+  const page = Math.max(1, Number(searchParams.get("page") || 1) || 1);
+  const limit = Math.min(24, Math.max(1, Number(searchParams.get("limit") || PAGE_SIZE) || PAGE_SIZE));
   const studyField = searchParams.getAll("study_field[]");
   const level = searchParams.getAll("level[]");
+  const offset = (page - 1) * limit;
 
   try {
     // Only active scholarships are public.
     let query = supabase
       .from("scholarships")
       .select(
-        "s_id,s_url_code,s_title,s_study_field,s_requirement,s_has_interview,s_is_corporate,s_c_name,s_c_logo,s_uni_id,s_level_id,s_status,i18n",
+        "s_id,s_url_code,s_title,s_study_field,s_requirement,s_details,s_has_interview,s_is_corporate,s_c_name,s_c_logo,s_uni_id,s_level_id,s_status,i18n",
       )
       .eq("s_status", 1);
 
@@ -35,7 +77,7 @@ export async function GET(req: NextRequest) {
     const { data, error } = await query;
     if (error) {
       console.error("Scholarships query error:", error);
-      return NextResponse.json({ status: false, list: [], msg: error.message });
+      return NextResponse.json({ status: false, list: [], page, limit, hasMore: false, msg: error.message });
     }
 
     const uniIds = [
@@ -79,20 +121,22 @@ export async function GET(req: NextRequest) {
     if (schIds.length) {
       const { data: discounts } = await supabase
         .from("scholarship_discount")
-        .select("sd_s_id,sd_percentage,sd_amt")
+        .select("sd_s_id,sd_percentage,sd_amt,sd_is_amt")
         .in("sd_s_id", schIds)
         .eq("sd_status", 1);
       const tiers: Record<number, { pct: number; amt: number }> = {};
       for (const d of discounts || []) {
         const e = (tiers[d.sd_s_id] ??= { pct: 0, amt: 0 });
-        e.pct = Math.max(e.pct, d.sd_percentage || 0);
-        e.amt = Math.max(e.amt, d.sd_amt || 0);
+        if (Number(d.sd_is_amt)) e.amt = Math.max(e.amt, Number(d.sd_amt) || 0);
+        else e.pct = Math.max(e.pct, Number(d.sd_percentage) || 0);
+        // Older rows may store both fields without sd_is_amt set.
+        if (d.sd_is_amt == null) {
+          e.pct = Math.max(e.pct, Number(d.sd_percentage) || 0);
+          e.amt = Math.max(e.amt, Number(d.sd_amt) || 0);
+        }
       }
       for (const [id, e] of Object.entries(tiers)) {
-        discountMap[Number(id)] = [
-          e.pct > 0 ? `${e.pct}%` : "",
-          e.amt > 0 ? `capped at ${formatMoney(e.amt)}` : "",
-        ].filter(Boolean).join(" or ");
+        discountMap[Number(id)] = formatWaiverDiscount(e.pct, e.amt);
       }
     }
 
@@ -122,33 +166,25 @@ export async function GET(req: NextRequest) {
             ),
           ].join(", ")
         : "";
+      const catalogue =
+        s.i18n && typeof s.i18n === "object" && !Array.isArray(s.i18n)
+          ? (s.i18n as { catalogue?: { allFields?: boolean } }).catalogue
+          : undefined;
+      const markedAllFields = Boolean(catalogue?.allFields);
 
-      const requirementMap: Record<string, string> = {
-        "1": "Financial",
-        "2": "Merit",
-        "3": "Sports",
-        "4": "Talent & Leadership",
-        "5": "Others",
-      };
-      const req = s.s_requirement
-        ? s.s_requirement
-            .split(",")
-            .map((r: string) => requirementMap[r.trim()] || r.trim())
-            .filter(Boolean)
-            .join(", ")
-        : "";
+      const eligibility = plainEligibilityText(s.s_details);
 
       return {
         id: s.s_id,
         url_code: s.s_url_code || String(s.s_id),
         url: s.s_url_code || String(s.s_id),
-        name: getLocalized(s, "s_title", locale) || "",
+        name: displayScholarshipName(getLocalized(s, "s_title", locale) || ""),
         uni_name: uniName,
         uni_logo: rawLogo,
-        applicable: applicable || "All fields",
-        has_all_cat: false,
+        applicable: applicable || (markedAllFields ? "All fields" : "—"),
+        has_all_cat: markedAllFields && !applicable,
         has_interview: s.s_has_interview === 1 ? "Yes" : "No",
-        requirement: req,
+        requirement: eligibility,
         max_discount: discountMap[s.s_id] || "",
         s_study_field: s.s_study_field || "",
         s_level: s.s_level_id || "",
@@ -178,10 +214,12 @@ export async function GET(req: NextRequest) {
     }
 
     const clean = list.map(({ s_study_field, s_level, ...rest }) => rest);
+    const pageList = clean.slice(offset, offset + limit);
+    const hasMore = offset + limit < clean.length;
 
-    return NextResponse.json({ status: true, list: clean });
+    return NextResponse.json({ status: true, list: pageList, page, limit, hasMore });
   } catch (e) {
     console.error("Scholarships API error:", e);
-    return NextResponse.json({ status: false, list: [] }, { status: 500 });
+    return NextResponse.json({ status: false, list: [], page, limit, hasMore: false }, { status: 500 });
   }
 }

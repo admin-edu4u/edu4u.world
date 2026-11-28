@@ -27,6 +27,7 @@ import {
   personalityDictKey,
 } from "@/lib/i18n/pathwayQuizMeta";
 import { PathwayStudyOverview } from "@/components/PathwayStudyOverview";
+import { PathwayPtptnEligibilityStep } from "@/components/pathway/PathwayPtptnEligibilityStep";
 import { MalaysianPhoneInput } from "@/components/ui/MalaysianPhoneInput";
 import { SchoolSearchInput } from "@/components/ui/SchoolSearchInput";
 import { malaysianPhoneError, formatMalaysianPhoneInternational } from "@/lib/phone";
@@ -44,6 +45,7 @@ import {
   type PathwayMatchResultCard,
   type PathwayQuizFormState,
 } from "@/lib/pathwayQuizStorage";
+import type { PtptnQuizProfile } from "@/lib/pathwayPtptn";
 
 const CGPA_LEVEL_IDS = new Set([5, 6, 8, 9, 10, 13, 14, 15, 16, 17]);
 
@@ -161,8 +163,21 @@ export function PathwayQuiz() {
     if (bootstrapped) savePathwayQuizProgress(tab, form);
   }, [bootstrapped, tab, form]);
 
+  const quizAge = useMemo(
+    () => ageInMalaysia(Number(form.dobDay), Number(form.dobMonth), Number(form.dobYear)),
+    [form.dobDay, form.dobMonth, form.dobYear],
+  );
+
+  const ptptnProfile = useMemo((): PtptnQuizProfile => ({
+    age: quizAge,
+    levelId: form.levelId,
+    resultType: form.resultType,
+    grades: form.subjects.flatMap((subject) => (subject.grade ? [subject.grade] : [])),
+    cgpa: form.cgpa?.trim() ? Number(form.cgpa) : undefined,
+  }), [quizAge, form.levelId, form.resultType, form.subjects, form.cgpa]);
+
   useEffect(() => {
-    if (tab !== 9) return;
+    if (tab !== 10) return;
     const request = new AbortController();
 
     async function finishQuiz() {
@@ -184,13 +199,7 @@ export function PathwayQuiz() {
       savePathwayMatchInput({
         ...matchInput,
         ptptnMemberId: memberId,
-        ptptn: {
-          age: ageInMalaysia(Number(form.dobDay), Number(form.dobMonth), Number(form.dobYear)),
-          levelId: form.levelId,
-          resultType: form.resultType,
-          grades: form.subjects.flatMap((subject) => subject.grade ? [subject.grade] : []),
-          cgpa: form.cgpa?.trim() ? Number(form.cgpa) : undefined,
-        },
+        ptptn: ptptnProfile,
       });
       try {
         const res = await fetch("/api/pathway360/match", {
@@ -226,10 +235,10 @@ export function PathwayQuiz() {
       window.clearInterval(timer);
       request.abort();
     };
-  }, [tab, router, form, memberId]);
+  }, [tab, router, form, memberId, ptptnProfile]);
 
-  const showSidebar = tab < 9;
-  const isLoading = tab === 9;
+  const showSidebar = tab < 10;
+  const isLoading = tab === 10;
 
   const toggleMulti = (key: "describe" | "interest", id: number, max = 10) => {
     setForm((f) => {
@@ -274,7 +283,7 @@ export function PathwayQuiz() {
         }
       }
     }
-    if (n === 4) {
+    if (n === 5) {
       if (!data.represent || !data.talent || !data.club) {
         return t("errPathwaySelectAll");
       }
@@ -298,16 +307,16 @@ export function PathwayQuiz() {
         }
       }
     }
-    if (n === 5) {
+    if (n === 6) {
       if (!data.income || !data.budget || !data.bumi) {
         return t("errPathwayIncome");
       }
     }
-    if (n === 6) {
+    if (n === 7) {
       if (!data.studyLevel) return t("errPathwayStudyLevel");
       if (!data.joiningDate) return t("errPathwayJoiningDate");
     }
-    if (n === 7) {
+    if (n === 8) {
       if (!data.studyPlan) return t("errPathwayStudyPlan");
       if (data.studyPlan === 1 || data.studyPlan === 2) {
         if (data.states.length === 0) return t("errPathwayStates");
@@ -316,7 +325,7 @@ export function PathwayQuiz() {
         if (!data.country) return t("errPathwayCountry");
       }
     }
-    if (n === 8) {
+    if (n === 9) {
       if (!data.uniType) return t("errPathwayUniType");
       if (!data.regUni) return t("errPathwayRegUni");
       if (data.regUni === 1 && !data.uniRegName.trim()) {
@@ -347,11 +356,11 @@ export function PathwayQuiz() {
       next = dir > 0 ? 4 : 2;
     }
     if (next < 0) next = 0;
-    if (next > 9) next = 9;
+    if (next > 10) next = 10;
     setTab(next);
   };
 
-  const nextLabel = useMemo(() => (tab === 8 ? t("getResults") : t("next")), [tab, t]);
+  const nextLabel = useMemo(() => (tab === 9 ? t("getResults") : t("next")), [tab, t]);
 
   const levelLabel = useMemo(() => resolveLevelLabel(form, t), [form, t]);
 
@@ -686,6 +695,14 @@ export function PathwayQuiz() {
             )}
 
             {tab === 4 && (
+              <PathwayPtptnEligibilityStep
+                malaysian={form.malaysian}
+                age={quizAge}
+                profile={ptptnProfile}
+              />
+            )}
+
+            {tab === 5 && (
               <div className="pathway-fields">
                 <div className="pathway-field">
                   <label className="pathway-field-label">{t("sportsRepresent")}</label>
@@ -827,7 +844,7 @@ export function PathwayQuiz() {
               </div>
             )}
 
-            {tab === 5 && (
+            {tab === 6 && (
               <div className="pathway-fields">
                 <div className="pathway-field">
                   <label className="pathway-field-label">{t("parentIncome")}</label>
@@ -873,7 +890,7 @@ export function PathwayQuiz() {
               </div>
             )}
 
-            {tab === 6 && (
+            {tab === 7 && (
               <div className="pathway-fields">
                 <div className="pathway-field">
                   <label className="pathway-field-label">{t("preferredPathway")}</label>
@@ -909,7 +926,7 @@ export function PathwayQuiz() {
               </div>
             )}
 
-            {tab === 7 && (
+            {tab === 8 && (
               <div className="pathway-fields">
                 <div className="pathway-field">
                   <label className="pathway-field-label">{t("planStudyAt")}</label>
@@ -980,7 +997,7 @@ export function PathwayQuiz() {
               </div>
             )}
 
-            {tab === 8 && (
+            {tab === 9 && (
               <div className="pathway-fields">
                 <div className="pathway-field">
                   <label className="pathway-field-label">{t("typeOfUniversity")}</label>

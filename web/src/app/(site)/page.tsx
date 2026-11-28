@@ -338,7 +338,7 @@ async function HomeContent() {
             {locale === "en" ? <>Malaysia’s Trustable<br />online enrolment platform</> : t("homeTitle6")}
           </span>
           <p className="enrolment-intro text-center">{t("homeEnrolmentIntro")}</p>
-          <PartnerLogoTicker label={t("homeUniversityPartners")} pauseLabel={t("homePausePartnerLogos")} />
+          <PartnerLogoTicker label={t("homeUniversityPartners")} />
           <div className="enrolment-cards row g-4 justify-content-center mx-0">
             {/* Universities */}
             <div className="col-12 col-lg-6">

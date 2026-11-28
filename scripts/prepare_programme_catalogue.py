@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 from programme_fee_matching import ITEMISED_FEES, price, reconcile_fees, years
 from programme_catalogue_facts import linked_quote, verified_curriculum, verified_facts
+from award_study_scope import infer_award_scope
 
 SHEETS = ("Institutions", "Programmes", "Curriculum", "Fees", "Awards", "Intakes",
           "Source comparison", "Documents", "Read me")
@@ -365,6 +366,9 @@ def build_catalogue(book, existing):
     award_id = allocator(existing["scholarships"], "s_id")
     awards = []
     omitted = []
+    courses_by_uni = defaultdict(list)
+    for course in courses:
+        courses_by_uni[course["c_uni"]].append(course)
     for identifier, parts in documents(book["Awards"], "Award / offer document").items():
         row = parts[0]
         title = row["Award / offer document"]
@@ -372,12 +376,20 @@ def build_catalogue(book, existing):
             omitted.append(title)
             continue
         previous = old_awards.get(identifier)
+        uni_id = institution_ids[row["Uni"]]
+        details_text = "\n".join(
+            part.get("Detailed eligibility, amount and conditions") or "" for part in parts
+        )
+        scope = infer_award_scope(title, details_text, active_subcategories, courses_by_uni.get(uni_id, []))
+        publishable = bool(scope["s_study_field"]) or bool(scope["all_fields"])
         awards.append({
             "s_id": previous["s_id"] if previous else award_id(),
             "s_url_code": "award-" + identifier, "s_title": title.rsplit(".", 1)[0] if re.search(r"\.(?:pdf|docx?)$", title, re.I) else title,
-            "s_uni_id": institution_ids[row["Uni"]], "s_type": "0", "s_coverage": "0",
+            "s_uni_id": uni_id, "s_type": "0", "s_coverage": "0",
             "s_is_corporate": 0, "s_c_name": None, "s_c_logo": None, "s_has_interview": 0,
-            "s_level_id": "", "s_study_field": None, "s_criteria": None, "s_award": None, "s_application": None,
+            "s_level_id": scope["s_level_id"] or "",
+            "s_study_field": scope["s_study_field"],
+            "s_criteria": None, "s_award": None, "s_application": None,
             "s_requirement": row["Year / intake limitation"], "s_highlights": paragraph(row["Year / intake limitation"]),
             # Keep each workbook cell as its own labelled block. This makes the
             # import rerunnable and lets the public page preserve document order
@@ -387,7 +399,16 @@ def build_catalogue(book, existing):
                 + paragraph(part["Detailed eligibility, amount and conditions"])
                 for part in parts
             ),
-            "s_status": 1, "i18n": {"catalogue": {"key": identifier, "year": row["Source year"]}},
+            # Keep unclear awards inactive (draft) until study fields are confirmed.
+            "s_status": 1 if publishable else 98,
+            "i18n": {
+                "catalogue": {
+                    "key": identifier,
+                    "year": row["Source year"],
+                    "allFields": bool(scope["all_fields"]),
+                    "draftReason": None if publishable else "unclear-study-fields",
+                },
+            },
         })
 
     old_intakes = {}

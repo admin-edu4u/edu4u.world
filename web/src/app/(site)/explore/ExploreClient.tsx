@@ -20,6 +20,7 @@ interface CourseItem {
   uni_name: string; uni_logo: string;
   duration: string; intake: string;
   ttl_fees: string; deals: string; scholarship: string; ttl_amt: string;
+  ttl_original?: string;
   campus?: string; fee_basis?: string; fee_year?: number | null; fee_label?: string;
   fee_items?: { name: string; amount: number }[];
 }
@@ -236,25 +237,111 @@ function UniCard({ item }: { item: UniItem }) {
   );
 }
 
+function UniCardSkeleton() {
+  return (
+    <div className="col-6 mt-5" aria-hidden="true">
+      <div className="col-12 explore-uni-outter uni-card explore-course-skeleton">
+        <div className="uni-card-logo">
+          <span className="explore-skeleton-block explore-skeleton-uni-logo" />
+        </div>
+        <span className="explore-skeleton-block explore-skeleton-title" />
+        <span className="explore-skeleton-block explore-skeleton-subtitle" />
+        <div className="uni-card-stats explore-skeleton-rows">
+          <span className="explore-skeleton-block explore-skeleton-row" />
+          <span className="explore-skeleton-block explore-skeleton-row" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CourseCardSkeleton() {
+  return (
+    <div className="col-6 col-md-6 mt-5" aria-hidden="true">
+      <div className="col-12 explore-course-outter explore-course-skeleton">
+        <div className="course-card-content">
+          <div className="course-card-heading">
+            <span className="explore-skeleton-block explore-skeleton-logo" />
+            <span className="explore-skeleton-block explore-skeleton-title" />
+            <span className="explore-skeleton-block explore-skeleton-subtitle" />
+          </div>
+          <div className="separator my-5" />
+          <div className="course-card-meta col-12 row">
+            <div className="col-3">
+              <span className="explore-skeleton-block explore-skeleton-label" />
+              <span className="explore-skeleton-block explore-skeleton-value" />
+            </div>
+            <div className="col-9">
+              <span className="explore-skeleton-block explore-skeleton-label" />
+              <span className="explore-skeleton-block explore-skeleton-value explore-skeleton-value--wide" />
+            </div>
+          </div>
+          <div className="separator my-5" />
+          <div className="course-card-fees explore-skeleton-rows">
+            <span className="explore-skeleton-block explore-skeleton-row" />
+            <span className="explore-skeleton-block explore-skeleton-row" />
+            <span className="explore-skeleton-block explore-skeleton-row" />
+          </div>
+          <div className="course-card-footer">
+            <div className="separator my-5" />
+            <span className="explore-skeleton-block explore-skeleton-row explore-skeleton-value--wide" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ScholarshipCardSkeleton() {
+  return (
+    <div className="col-6 col-md-6 mt-5" aria-hidden="true">
+      <div className="col-12 explore-course-outter explore-course-skeleton">
+        <div className="scholarship-card-content">
+          <div className="scholarship-card-heading">
+            <span className="explore-skeleton-block explore-skeleton-logo" />
+            <span className="explore-skeleton-block explore-skeleton-title" />
+            <span className="explore-skeleton-block explore-skeleton-subtitle" />
+          </div>
+          <div className="separator my-5" />
+          <div className="scholarship-card-applicable">
+            <span className="explore-skeleton-block explore-skeleton-label" />
+            <span className="explore-skeleton-block explore-skeleton-value explore-skeleton-value--wide" />
+          </div>
+          <div className="separator my-5" />
+          <div className="scholarship-card-facts explore-skeleton-rows">
+            <span className="explore-skeleton-block explore-skeleton-row" />
+            <span className="explore-skeleton-block explore-skeleton-row" />
+            <span className="explore-skeleton-block explore-skeleton-row" />
+          </div>
+          <div className="scholarship-card-footer">
+            <div className="separator my-5" />
+            <span className="explore-skeleton-block explore-skeleton-row explore-skeleton-value--wide" />
+            <span className="explore-skeleton-block explore-skeleton-btn" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CourseCard({ item }: { item: CourseItem }) {
   const t = useT();
+  const feeItems = item.fee_items?.filter((fee) => fee.amount > 0) || [];
   return (
     <div className="col-6 col-md-6 mt-5">
       <a href={`/course-details/${item.url_code}`} className="text-decoration-none">
         <div className="col-12 explore-course-outter">
-          <div className="d-flex justify-content-between">
-            <div>
+          <div className="course-card-content">
+            <div className="course-card-heading">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {item.uni_logo && <img width={64} height={64} loading="lazy" className="course-uni-img" src={item.uni_logo} alt={item.uni_name} />}
+              {item.uni_logo
+                ? <img width={64} height={64} loading="lazy" className="course-uni-img" src={item.uni_logo} alt={item.uni_name} />
+                : <span className="course-uni-img course-uni-img--empty" aria-hidden="true" />}
+              <span className="d-block uni-name mt-5 mb-3">{item.name}</span>
+              <span className="uni-location d-block">{item.uni_name}{item.campus ? ` · ${item.campus}` : ""}</span>
             </div>
-          </div>
-          <div>
-            <span className="d-block uni-name mt-5 mb-3">
-              {item.name}
-            </span>
-            <span className="uni-location d-block">{item.uni_name}{item.campus ? ` · ${item.campus}` : ""}</span>
             <div className="separator my-5"></div>
-            <div className="col-12 row">
+            <div className="course-card-meta col-12 row">
               <div className="col-3">
                 <span className="uni-location d-block">{t("durationLabel")}</span>
                 <span className="uni-total d-block pt-2">{item.duration}</span>
@@ -265,24 +352,36 @@ function CourseCard({ item }: { item: CourseItem }) {
               </div>
             </div>
             <div className="separator my-5"></div>
-            <div className="d-flex justify-content-between">
-              <span className="uni-location">{item.fee_label || t("totalFees")}</span>
-              <span className="uni-total" title={item.fee_basis}>{item.ttl_fees}</span>
-            </div>
-            {item.fee_items?.filter((fee) => fee.amount > 0).map((fee) => (
-              <div className="d-flex justify-content-between" key={`${fee.name}-${fee.amount}`}>
-                <span className="uni-location">{fee.name}</span>
-                <span className="uni-total">RM{fee.amount.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            <div className="course-card-fees">
+              <div className="d-flex justify-content-between">
+                <span className="uni-location">{t("courseFeeLabel")}</span>
+                <span className="uni-total" title={item.fee_basis}>{item.ttl_fees}</span>
               </div>
-            ))}
-            <div className="d-flex justify-content-between">
-              <span className="uni-location">{t("scholarship")}</span>
-              <span className="uni-total" title="Active scholarships at this university. Eligibility varies by course and scholarship.">{item.scholarship}</span>
+              {feeItems.map((fee) => (
+                <div className="d-flex justify-content-between" key={`${fee.name}-${fee.amount}`}>
+                  <span className="uni-location">{fee.name}</span>
+                  <span className="uni-total">RM{fee.amount.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                </div>
+              ))}
+              {item.scholarship.startsWith("-") && (
+                <div className="d-flex justify-content-between course-card-scholarship">
+                  <span className="uni-location">{t("courseScholarshipUpTo")}</span>
+                  <span
+                    className="course-card-scholarship-value"
+                    title="Highest listed scholarship discount for this course. Eligibility varies."
+                  >
+                    {item.scholarship}
+                  </span>
+                </div>
+              )}
             </div>
-            <div className="separator my-5"></div>
-            <span className="uni-total d-block text-end">
-              <span className="ttl-amt">{item.ttl_amt}</span>
-            </span>
+            <div className="course-card-footer">
+              <div className="separator my-5"></div>
+              <span className="uni-total text-end course-card-total">
+                {item.ttl_original && <span className="ttl-amt-original">{item.ttl_original}</span>}
+                <span className={`ttl-amt${item.ttl_original ? " ttl-amt--discounted" : ""}`}>{item.ttl_amt}</span>
+              </span>
+            </div>
           </div>
         </div>
       </a>
@@ -292,23 +391,24 @@ function CourseCard({ item }: { item: CourseItem }) {
 
 function ScholarshipCard({ item }: { item: ScholarshipItem }) {
   const t = useT();
+  const applicable = item.has_all_cat ? t("exploreAllFields") : item.applicable;
   return (
     <div className="col-6 col-md-6 mt-5">
       <a href={`/scholarship/${item.url_code}`} className="text-decoration-none">
         <div className="col-12 explore-course-outter">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {item.uni_logo && <img width={64} height={64} loading="lazy" className="course-uni-img" src={item.uni_logo} alt={item.uni_name} />}
           <div className="scholarship-card-content">
             <div className="scholarship-card-heading">
-              <span className="d-block uni-name pt-5">{item.name}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {item.uni_logo
+                ? <img width={64} height={64} loading="lazy" className="course-uni-img" src={item.uni_logo} alt={item.uni_name} />
+                : <span className="course-uni-img course-uni-img--empty" aria-hidden="true" />}
+              <span className="d-block uni-name mt-5 mb-3" title={item.name}>{item.name}</span>
               <span className="uni-location d-block">{item.uni_name}</span>
             </div>
             <div className="separator my-5"></div>
             <div className="scholarship-card-applicable">
               <span className="uni-location d-block">{t("applicableFor")}</span>
-              <span className="uni-total d-block pt-2" data-applicable="true" title={item.has_all_cat ? t("exploreAllFields") : item.applicable}>
-                {item.has_all_cat ? t("exploreAllFields") : item.applicable}
-              </span>
+              <span className="uni-total d-block pt-2" data-applicable="true" title={applicable}>{applicable}</span>
             </div>
             <div className="separator my-5"></div>
             <div className="scholarship-card-facts">
@@ -320,20 +420,23 @@ function ScholarshipCard({ item }: { item: ScholarshipItem }) {
                 <span className="uni-location">{t("approval")}</span>
                 <span className="uni-total">{t("instantApproval")}</span>
               </div>
-              <div className="d-flex justify-content-between">
-                <div><span className="uni-location">{t("requirements")}</span></div>
-                <div className="text-end"><span className="uni-total">{item.requirement}</span></div>
+              <div className="d-flex justify-content-between scholarship-card-requirement">
+                <span className="uni-location">{t("requirements")}</span>
+                <span className="uni-total" title={item.requirement || "—"}>
+                  {item.requirement || "—"}
+                </span>
               </div>
             </div>
-            <div className="separator my-5"></div>
-            {item.max_discount && (
-              <span className="uni-total d-block text-end">
-                {t("feesWaiver")}<span className="ttl-amt"> {item.max_discount}</span>
+            <div className="scholarship-card-footer">
+              <div className="separator my-5"></div>
+              <div className="d-flex justify-content-between scholarship-card-award">
+                <span className="uni-location">{t("feesWaiver")}</span>
+                <span className="scholarship-card-award-value">{item.max_discount || "—"}</span>
+              </div>
+              <span className="w-100 apply-scholarship-btn">
+                {t("pathway360")} - {t("applicable")}
               </span>
-            )}
-            <span className="w-100 mt-10 apply-scholarship-btn">
-              {t("pathway360")} - {t("applicable")}
-            </span>
+            </div>
           </div>
         </div>
       </a>
@@ -443,6 +546,11 @@ export default function ExploreClient({
   const [uniState, setUniState] = useState<string[]>([]);
   const [uniList, setUniList] = useState<UniItem[] | null>(null);
   const [uniLoading, setUniLoading] = useState(false);
+  const [uniLoadingMore, setUniLoadingMore] = useState(false);
+  const [uniPage, setUniPage] = useState(1);
+  const [uniHasMore, setUniHasMore] = useState(false);
+  const uniLoadMoreRef = useRef<HTMLDivElement | null>(null);
+  const uniRequestId = useRef(0);
 
   // -- Course filter state --
   const [courseSearch, setCourseSearch] = useState("");
@@ -457,6 +565,11 @@ export default function ExploreClient({
   const [courseState, setCourseState] = useState<string[]>([]);
   const [courseList, setCourseList] = useState<CourseItem[] | null>(null);
   const [courseLoading, setCourseLoading] = useState(false);
+  const [courseLoadingMore, setCourseLoadingMore] = useState(false);
+  const [coursePage, setCoursePage] = useState(1);
+  const [courseHasMore, setCourseHasMore] = useState(false);
+  const courseLoadMoreRef = useRef<HTMLDivElement | null>(null);
+  const courseRequestId = useRef(0);
 
   // -- Scholarship filter state --
   const [schSearch, setSchSearch] = useState("");
@@ -467,76 +580,207 @@ export default function ExploreClient({
   const [schLevel, setSchLevel] = useState<string[]>([]);
   const [schList, setSchList] = useState<ScholarshipItem[] | null>(null);
   const [schLoading, setSchLoading] = useState(false);
+  const [schLoadingMore, setSchLoadingMore] = useState(false);
+  const [schPage, setSchPage] = useState(1);
+  const [schHasMore, setSchHasMore] = useState(false);
+  const schLoadMoreRef = useRef<HTMLDivElement | null>(null);
+  const schRequestId = useRef(0);
 
   // -- Fetch functions --
-  const fetchUnis = useCallback(async () => {
-    setUniLoading(true);
+  const uniQuery = useMemo(() => buildQuery({
+    search: uniSearch,
+    sort: uniSort,
+    study_field: uniStudyField,
+    level: uniLevel,
+    scholarship: uniScholarship,
+    country: uniCountry,
+    state: uniState,
+    limit: "6",
+  }), [uniSearch, uniSort, uniStudyField, uniLevel, uniScholarship, uniCountry, uniState]);
+
+  const fetchUnis = useCallback(async (page = 1, append = false) => {
+    const requestId = ++uniRequestId.current;
+    if (append) setUniLoadingMore(true);
+    else {
+      setUniLoading(true);
+      setUniHasMore(false);
+    }
     try {
-      const qs = buildQuery({
-        search: uniSearch,
-        sort: uniSort,
-        "study_field": uniStudyField,
-        "level": uniLevel,
-        "scholarship": uniScholarship,
-        "country": uniCountry,
-        "state": uniState,
-      });
+      const qs = `${uniQuery}${uniQuery ? "&" : ""}page=${page}`;
       const res = await fetch(`/api/explore/universities?${qs}`);
       const data = await res.json();
-      setUniList(data.status ? data.list : []);
-    } catch {
-      setUniList([]);
-    }
-    setUniLoading(false);
-  }, [uniSearch, uniSort, uniStudyField, uniLevel, uniScholarship, uniCountry, uniState]);
-
-  const fetchCourses = useCallback(async () => {
-    setCourseLoading(true);
-    try {
-      const qs = buildQuery({
-        search: courseSearch,
-        sort: courseSort,
-        "study_field": courseStudyField,
-        "level": courseLevel,
-        "scholarship": courseScholarship,
-        "fee": courseFee,
-        "duration": courseDuration,
-        "month": courseMonth,
-        "country": courseCountry,
-        "state": courseState,
+      if (requestId !== uniRequestId.current) return;
+      const nextList: UniItem[] = data.status ? data.list || [] : [];
+      setUniList((current) => {
+        if (!append || !current) return nextList;
+        const seen = new Set(current.map((item) => item.id));
+        return [...current, ...nextList.filter((item) => !seen.has(item.id))];
       });
+      setUniPage(page);
+      setUniHasMore(Boolean(data.status && data.hasMore));
+    } catch {
+      if (requestId !== uniRequestId.current) return;
+      if (!append) setUniList([]);
+      setUniHasMore(false);
+    } finally {
+      if (requestId === uniRequestId.current) {
+        setUniLoading(false);
+        setUniLoadingMore(false);
+      }
+    }
+  }, [uniQuery]);
+
+  const courseQuery = useMemo(() => buildQuery({
+    search: courseSearch,
+    sort: courseSort,
+    study_field: courseStudyField,
+    level: courseLevel,
+    scholarship: courseScholarship,
+    fee: courseFee,
+    duration: courseDuration,
+    month: courseMonth,
+    country: courseCountry,
+    state: courseState,
+    limit: "6",
+  }), [courseSearch, courseSort, courseStudyField, courseLevel, courseScholarship, courseFee, courseDuration, courseMonth, courseCountry, courseState]);
+
+  const fetchCourses = useCallback(async (page = 1, append = false) => {
+    const requestId = ++courseRequestId.current;
+    if (append) setCourseLoadingMore(true);
+    else {
+      setCourseLoading(true);
+      setCourseHasMore(false);
+    }
+    try {
+      const qs = `${courseQuery}${courseQuery ? "&" : ""}page=${page}`;
       const res = await fetch(`/api/explore/courses?${qs}`);
       const data = await res.json();
-      setCourseList(data.status ? data.list : []);
-    } catch {
-      setCourseList([]);
-    }
-    setCourseLoading(false);
-  }, [courseSearch, courseSort, courseStudyField, courseLevel, courseScholarship, courseFee, courseDuration, courseMonth, courseCountry, courseState]);
-
-  const fetchScholarships = useCallback(async () => {
-    setSchLoading(true);
-    try {
-      const qs = buildQuery({
-        search: schSearch,
-        sort: schSort,
-        "country": schCountry,
-        "state": schState,
-        "study_field": schStudyField,
-        "level": schLevel,
+      if (requestId !== courseRequestId.current) return;
+      const nextList: CourseItem[] = data.status ? data.list || [] : [];
+      setCourseList((current) => {
+        if (!append || !current) return nextList;
+        const seen = new Set(current.map((item) => item.id));
+        return [...current, ...nextList.filter((item) => !seen.has(item.id))];
       });
+      setCoursePage(page);
+      setCourseHasMore(Boolean(data.status && data.hasMore));
+    } catch {
+      if (requestId !== courseRequestId.current) return;
+      if (!append) setCourseList([]);
+      setCourseHasMore(false);
+    } finally {
+      if (requestId === courseRequestId.current) {
+        setCourseLoading(false);
+        setCourseLoadingMore(false);
+      }
+    }
+  }, [courseQuery]);
+
+  const schQuery = useMemo(() => buildQuery({
+    search: schSearch,
+    sort: schSort,
+    country: schCountry,
+    state: schState,
+    study_field: schStudyField,
+    level: schLevel,
+    limit: "6",
+  }), [schSearch, schSort, schCountry, schState, schStudyField, schLevel]);
+
+  const fetchScholarships = useCallback(async (page = 1, append = false) => {
+    const requestId = ++schRequestId.current;
+    if (append) setSchLoadingMore(true);
+    else {
+      setSchLoading(true);
+      setSchHasMore(false);
+    }
+    try {
+      const qs = `${schQuery}${schQuery ? "&" : ""}page=${page}`;
       const res = await fetch(`/api/explore/scholarships?${qs}`);
       const data = await res.json();
-      setSchList(data.status ? data.list : []);
+      if (requestId !== schRequestId.current) return;
+      const nextList: ScholarshipItem[] = data.status ? data.list || [] : [];
+      setSchList((current) => {
+        if (!append || !current) return nextList;
+        const seen = new Set(current.map((item) => item.id));
+        return [...current, ...nextList.filter((item) => !seen.has(item.id))];
+      });
+      setSchPage(page);
+      setSchHasMore(Boolean(data.status && data.hasMore));
     } catch {
-      setSchList([]);
+      if (requestId !== schRequestId.current) return;
+      if (!append) setSchList([]);
+      setSchHasMore(false);
+    } finally {
+      if (requestId === schRequestId.current) {
+        setSchLoading(false);
+        setSchLoadingMore(false);
+      }
     }
-    setSchLoading(false);
-  }, [schSearch, schSort, schCountry, schState, schStudyField, schLevel]);
+  }, [schQuery]);
 
-  useEffect(() => { if (type === "university") fetchUnis(); }, [type, fetchUnis]);
-  useEffect(() => { if (type === "course") fetchCourses(); }, [type, fetchCourses]);
-  useEffect(() => { if (type === "scholarship") fetchScholarships(); }, [type, fetchScholarships]);
+  useEffect(() => {
+    if (type !== "university") return;
+    setUniList(null);
+    fetchUnis(1, false);
+  }, [type, fetchUnis]);
+  useEffect(() => {
+    if (type !== "course") return;
+    setCourseList(null);
+    fetchCourses(1, false);
+  }, [type, fetchCourses]);
+  useEffect(() => {
+    if (type !== "scholarship") return;
+    setSchList(null);
+    fetchScholarships(1, false);
+  }, [type, fetchScholarships]);
+
+  useEffect(() => {
+    if (type !== "university" || !uniHasMore || uniLoading || uniLoadingMore) return;
+    const node = uniLoadMoreRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          fetchUnis(uniPage + 1, true);
+        }
+      },
+      { rootMargin: "280px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [type, uniHasMore, uniLoading, uniLoadingMore, uniPage, fetchUnis]);
+
+  useEffect(() => {
+    if (type !== "course" || !courseHasMore || courseLoading || courseLoadingMore) return;
+    const node = courseLoadMoreRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          fetchCourses(coursePage + 1, true);
+        }
+      },
+      { rootMargin: "280px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [type, courseHasMore, courseLoading, courseLoadingMore, coursePage, fetchCourses]);
+
+  useEffect(() => {
+    if (type !== "scholarship" || !schHasMore || schLoading || schLoadingMore) return;
+    const node = schLoadMoreRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          fetchScholarships(schPage + 1, true);
+        }
+      },
+      { rootMargin: "280px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [type, schHasMore, schLoading, schLoadingMore, schPage, fetchScholarships]);
 
   function resetUniFilters() {
     setUniSearch(""); setUniSort("1");
@@ -694,21 +938,29 @@ export default function ExploreClient({
                     />
                   </div>
                 </div>
-                <div id="uni_list" aria-busy={uniLoading}>
+                <div id="uni_list" aria-busy={uniLoading || uniLoadingMore} aria-live="polite">
                   {uniLoading || uniList === null ? (
-                    <div className="col-12 row m-0">
-                      <EmptyState msg={t("loading")} />
+                    <div className="col-12 row m-0" role="status" aria-label={t("loading")}>
+                      {Array.from({ length: 6 }, (_, index) => (
+                        <UniCardSkeleton key={index} />
+                      ))}
                     </div>
                   ) : uniList.length === 0 ? (
                     <div className="col-12 row m-0">
                       <EmptyState msg={t("noUniversitiesFound")} />
                     </div>
                   ) : (
-                    <div className="col-12 row m-0">
-                      {uniList.map((item) => (
-                        <UniCard key={item.id} item={item} />
-                      ))}
-                    </div>
+                    <>
+                      <div className="col-12 row m-0">
+                        {uniList.map((item) => (
+                          <UniCard key={item.id} item={item} />
+                        ))}
+                        {uniLoadingMore && Array.from({ length: 2 }, (_, index) => (
+                          <UniCardSkeleton key={`more-${index}`} />
+                        ))}
+                      </div>
+                      {uniHasMore && <div ref={uniLoadMoreRef} className="explore-load-more" aria-hidden="true" />}
+                    </>
                   )}
                 </div>
               </div>
@@ -874,21 +1126,29 @@ export default function ExploreClient({
                     />
                   </div>
                 </div>
-                <div id="course_list" aria-busy={courseLoading}>
+                <div id="course_list" aria-busy={courseLoading || courseLoadingMore} aria-live="polite">
                   {courseLoading || courseList === null ? (
-                    <div className="col-12 row justify-content-between m-0">
-                      <EmptyState msg={t("loading")} />
+                    <div className="col-12 row justify-content-between m-0" role="status" aria-label={t("loading")}>
+                      {Array.from({ length: 6 }, (_, index) => (
+                        <CourseCardSkeleton key={index} />
+                      ))}
                     </div>
                   ) : courseList.length === 0 ? (
                     <div className="col-12 row justify-content-between m-0">
                       <EmptyState msg={t("noCoursesFound")} />
                     </div>
                   ) : (
-                    <div className="col-12 row justify-content-between m-0">
-                      {courseList.map((item) => (
-                        <CourseCard key={item.id} item={item} />
-                      ))}
-                    </div>
+                    <>
+                      <div className="col-12 row justify-content-between m-0">
+                        {courseList.map((item) => (
+                          <CourseCard key={item.id} item={item} />
+                        ))}
+                        {courseLoadingMore && Array.from({ length: 2 }, (_, index) => (
+                          <CourseCardSkeleton key={`more-${index}`} />
+                        ))}
+                      </div>
+                      {courseHasMore && <div ref={courseLoadMoreRef} className="explore-load-more" aria-hidden="true" />}
+                    </>
                   )}
                 </div>
               </div>
@@ -1011,21 +1271,29 @@ export default function ExploreClient({
                     />
                   </div>
                 </div>
-                <div id="scholarship_list" aria-busy={schLoading}>
+                <div id="scholarship_list" aria-busy={schLoading || schLoadingMore} aria-live="polite">
                   {schLoading || schList === null ? (
-                    <div className="col-12 row justify-content-between m-0">
-                      <EmptyState msg={t("loading")} />
+                    <div className="col-12 row justify-content-between m-0" role="status" aria-label={t("loading")}>
+                      {Array.from({ length: 6 }, (_, index) => (
+                        <ScholarshipCardSkeleton key={index} />
+                      ))}
                     </div>
                   ) : schList.length === 0 ? (
                     <div className="col-12 row justify-content-between m-0">
                       <EmptyState msg={t("noScholarshipsFound")} />
                     </div>
                   ) : (
-                    <div className="col-12 row justify-content-between m-0">
-                      {schList.map((item) => (
-                        <ScholarshipCard key={item.id} item={item} />
-                      ))}
-                    </div>
+                    <>
+                      <div className="col-12 row justify-content-between m-0">
+                        {schList.map((item) => (
+                          <ScholarshipCard key={item.id} item={item} />
+                        ))}
+                        {schLoadingMore && Array.from({ length: 2 }, (_, index) => (
+                          <ScholarshipCardSkeleton key={`more-${index}`} />
+                        ))}
+                      </div>
+                      {schHasMore && <div ref={schLoadMoreRef} className="explore-load-more" aria-hidden="true" />}
+                    </>
                   )}
                 </div>
               </div>

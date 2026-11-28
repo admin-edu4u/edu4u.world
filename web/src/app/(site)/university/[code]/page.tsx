@@ -134,7 +134,7 @@ export default async function UniversityPage({ params }: { params: Promise<Param
         <section className="university-detail-directory" aria-labelledby="university-courses-heading">
           <h2 id="university-courses-heading">{t("courses")}</h2>
           {courses.length > 0 ? (
-            <ul className="university-course-list" role="list">
+            <ul className="university-course-list university-course-list--cards" role="list">
               {courses.map((course) => {
                 const programme = catalogueMetadata(course.i18n);
                 const quote = catalogueFeeSummary(programme, course.c_amount);
@@ -146,14 +146,12 @@ export default async function UniversityPage({ params }: { params: Promise<Param
                 return (
                   <li key={course.c_id}>
                     <Link href={`/course-details/${course.c_url_code || course.c_id}`} className="university-course-link" prefetch={false}>
-                      <div>
-                        <h3>{course.c_name}</h3>
-                        {facts.length > 0 && <p>{facts.join(" · ")}</p>}
-                      </div>
-                      {quote.value !== "—" && <p className="university-course-fee">
-                        <strong>{quote.value}</strong>
-                        {programme && <span>{quote.label}</span>}
-                      </p>}
+                      <h3>{course.c_name}</h3>
+                      <p className="university-course-fee-amount">
+                        {quote.value !== "—" ? <strong>{quote.value}</strong> : <span className="university-course-fee-empty">—</span>}
+                      </p>
+                      <p className="university-course-facts">{facts.length > 0 ? facts.join(" · ") : "\u00A0"}</p>
+                      <p className="university-course-fee-label">{quote.value !== "—" ? t("courseFee") : "\u00A0"}</p>
                     </Link>
                   </li>
                 );

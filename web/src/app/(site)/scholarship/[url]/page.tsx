@@ -1,4 +1,3 @@
-import { Medal, MapPin, GraduationCap, BookOpen } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/server";
@@ -9,17 +8,42 @@ import { CMS_I18N_FIELDS } from "@/lib/admin/cmsFields";
 import { formatMoney } from "@/lib/money";
 import { catalogueMetadata } from "@/lib/programmeCatalogue";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
+import "../../public-detail.css";
+import "./scholarship-detail.css";
 
 type Params = { url: string };
 
 function hasContent(html: unknown): boolean {
-  return typeof html === "string" && Boolean(html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/[\s—–-]/g, ""));
+  return typeof html === "string" && Boolean(
+    html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/[\s—–-]/g, ""),
+  );
+}
+
+function isSourceLimitationText(html: unknown): boolean {
+  if (typeof html !== "string") return false;
+  const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return /\b(?:source|eligibility not established|year \/ intake limitation)\b/i.test(text)
+    && text.length < 160;
 }
 
 function isImportedDocumentText(html: unknown): boolean {
   if (typeof html !== "string") return false;
   const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  return text.length > 180 && (/\bcontents\b/i.test(text) || /\bSCHOLARSHIP\s+\d+/i.test(text) || /\bpage\s*\(?\d+\)?/i.test(text));
+  return text.length > 180 && (
+    /\bcontents\b/i.test(text)
+    || /\bSCHOLARSHIP\s+\d+/i.test(text)
+    || /\bpage\s*\(?\d+\)?/i.test(text)
+  );
+}
+
+function displayScholarshipName(title: string) {
+  return title
+    .replace(/\.(pdf|docx?)$/i, "")
+    .replace(/_+/g, " ")
+    .replace(/\s*page\s*\(\d+\)/gi, "")
+    .replace(/\s*\(\d+\)\s*$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 // Imported criteria use bold qualification names followed by concatenated awards.
@@ -62,25 +86,21 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
 
   if (!scholarship) notFound();
   const importedAward = catalogueMetadata(scholarship.i18n);
-  const sourceYear = importedAward?.amount("year");
-  const sourceLimitation = importedAward?.text("limitation");
 
   scholarship = pickLocalizedFields(scholarship, CMS_I18N_FIELDS.scholarship, locale);
 
-  // Fetch university
   const { data: rawUni } =
     scholarship.s_uni_id && scholarship.s_uni_id !== 0
       ? await supabase
           .from("universities")
-        .select("u_id,u_url_code,u_name,u_logo,u_addr,u_desc,i18n")
-        .eq("u_status", 1)
+          .select("u_id,u_url_code,u_name,u_logo,u_addr,u_desc,i18n")
+          .eq("u_status", 1)
           .eq("u_id", scholarship.s_uni_id)
           .single()
       : { data: null };
 
   const uni = rawUni ? pickLocalizedFields(rawUni, CMS_I18N_FIELDS.university, locale) : null;
 
-  // Fetch discount tiers
   const { data: discounts } = await supabase
     .from("scholarship_discount")
     .select("*")
@@ -88,13 +108,15 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
     .eq("sd_status", 1)
     .order("sd_level_id");
 
-  // Max discount
   let maxDiscount = "";
   if (discounts && discounts.length > 0) {
     const maxPct = Math.max(...discounts.map((d) => d.sd_percentage || 0));
     const maxAmt = Math.max(...discounts.map((d) => d.sd_amt || 0));
-    if (maxPct > 0) maxDiscount = `${maxPct}%`;
-    else if (maxAmt > 0) maxDiscount = formatMoney(maxAmt);
+    const parts = [
+      maxPct > 0 ? `${maxPct}%` : "",
+      maxAmt > 0 ? formatMoney(maxAmt).replace(/\.00$/, "") : "",
+    ].filter(Boolean);
+    maxDiscount = parts.join(" or ");
   }
 
   const logo = scholarship.s_is_corporate
@@ -102,105 +124,287 @@ export default async function ScholarshipPage({ params }: { params: Promise<Para
       ? `${CDN}/images/corporate/${scholarship.s_c_logo}`
       : null
     : uni?.u_logo
-    ? `${CDN}/images/university/logo/${uni.u_logo}`
-    : null;
+      ? `${CDN}/images/university/logo/${uni.u_logo}`
+      : null;
 
   const entityName = scholarship.s_is_corporate
     ? scholarship.s_c_name
     : uni?.u_name || "";
 
-  const levelIds: string[] = scholarship.s_level_id
-    ? String(scholarship.s_level_id)
-        .split(",")
-        .map((s: string) => s.trim())
-        .filter(Boolean)
+  const levelIds = scholarship.s_level_id
+    ? String(scholarship.s_level_id).split(",").map((s: string) => s.trim()).filter(Boolean)
     : [];
 
+  // Match catalogue level ids used by workbook imports.
   const levelMap: Record<string, string> = {
-    "1": "Foundation / Pre-U",
-    "2": "Diploma",
-    "3": "Advanced Diploma",
-    "4": "Degree",
+    "1": "Foundation",
+    "2": "Pre-U",
+    "3": "Diploma",
+    "4": "Bachelor's",
     "5": "Masters",
     "6": "PhD",
     "7": "Professional",
   };
 
-  const selectedFields = new Set(String(scholarship.s_study_field || "").split(",").map((id) => id.trim()).filter(Boolean));
-  const { data: rawFields } = await supabase.from("sub_cats").select("sc_id,sc_name,i18n").eq("sc_status", 1).order("sc_name");
-  const fields = [...new Set((rawFields || []).filter((field) => selectedFields.has(String(field.sc_id))).map((field) => pickLocalizedFields(field, CMS_I18N_FIELDS.subCat, locale).sc_name).filter(Boolean))] as string[];
+  const selectedFields = new Set(
+    String(scholarship.s_study_field || "").split(",").map((id) => id.trim()).filter(Boolean),
+  );
+  const { data: rawFields } = await supabase
+    .from("sub_cats")
+    .select("sc_id,sc_name,i18n")
+    .eq("sc_status", 1)
+    .order("sc_name");
+  const fields = [...new Set(
+    (rawFields || [])
+      .filter((field) => selectedFields.has(String(field.sc_id)))
+      .map((field) => pickLocalizedFields(field, CMS_I18N_FIELDS.subCat, locale).sc_name)
+      .filter(Boolean),
+  )] as string[];
   const levels = levelIds.map((id) => levelMap[id]).filter(Boolean);
+  const markedAllFields = Boolean(
+    scholarship.i18n
+    && typeof scholarship.i18n === "object"
+    && !Array.isArray(scholarship.i18n)
+    && (scholarship.i18n as { catalogue?: { allFields?: boolean } }).catalogue?.allFields,
+  );
+
   const importedHighlights = !importedAward && isImportedDocumentText(scholarship.s_highlights);
   const importedDetails = !importedAward && isImportedDocumentText(scholarship.s_details);
-  const cleanHighlights = importedHighlights
-    ? `<ul><li>${maxDiscount ? `${t("awardsUpTo")}: ${maxDiscount}` : t("scholarshipMatching")}</li>${levels.length ? `<li>${t("courseLevel")}: ${levels.join(", ")}</li>` : ""}${fields.length ? `<li>${t("fieldOfStudy")}: ${fields.join(", ")}</li>` : ""}</ul>`
+  const cleanHighlights = importedHighlights || isSourceLimitationText(scholarship.s_highlights)
+    ? ""
     : scholarship.s_highlights;
   const cleanDetails = importedDetails ? (uni?.u_desc || "") : scholarship.s_details;
+
   const sections = [
-    { key: "criteria", html: scholarship.s_criteria, label: "" },
-    { key: "highlights", html: cleanHighlights, label: "" },
-    { key: "award", html: scholarship.s_award, label: "" },
-    { key: "howToApply", html: scholarship.s_application, label: "" },
-    { key: "details", html: cleanDetails, label: importedAward ? "Detailed eligibility, amount and conditions" : "details" },
+    { key: "criteria", html: scholarship.s_criteria, label: t("criteria") },
+    { key: "highlights", html: cleanHighlights, label: t("highlights") },
+    { key: "award", html: scholarship.s_award, label: t("award") },
+    { key: "howToApply", html: scholarship.s_application, label: t("howToApply") },
+    {
+      key: "details",
+      html: cleanDetails,
+      label: importedAward ? "Detailed eligibility, amount and conditions" : t("details"),
+    },
   ].filter((section) => hasContent(section.html));
+
   const criteriaGroups = qualificationGroups(scholarship.s_criteria || "");
-  const detailedDiscounts = (discounts || []).filter((discount) => hasContent(discount.sd_desc) || (hasContent(String(discount.sd_grade ?? "")) && String(discount.sd_grade).trim() !== "0") || Number(discount.sd_count) > 0);
+  const detailedDiscounts = (discounts || []).filter((discount) =>
+    hasContent(discount.sd_desc)
+    || (hasContent(String(discount.sd_grade ?? "")) && String(discount.sd_grade).trim() !== "0")
+    || Number(discount.sd_count) > 0,
+  );
+
+  const universityUrl = uni ? `/university/${uni.u_url_code || uni.u_id}` : undefined;
+  const title = displayScholarshipName(scholarship.s_title || "");
+  const applicableLabel = fields.length
+    ? fields.join(", ")
+    : markedAllFields
+      ? t("exploreAllFields")
+      : "";
+
+  const facts = [
+    { label: t("courseLevel"), value: levels.join(", ") },
+    { label: t("applicableFor"), value: applicableLabel },
+    { label: t("interviewRequired"), value: scholarship.s_has_interview === 1 ? t("yes") : t("no") },
+  ].filter((fact) => fact.value);
 
   return (
-    <main className="edu-detail edu-scholarship-detail scholarship-page mw-1200 mx-auto">
-      <header className="scholarship-heading">
-        {logo ? <img src={logo} className="scholarship-logo" alt={entityName} width={88} height={88} />
-          : <div className="scholarship-logo scholarship-logo-placeholder" aria-hidden="true"><GraduationCap size={36} /></div>}
-        <div className="scholarship-heading-copy">
-          <span className="scholarship-eyebrow">Scholarship opportunity</span>
-          {entityName && <p className="scholarship-provider">{entityName}</p>}
-          <h1>{scholarship.s_title}</h1>
-          {sourceYear && <p className="scholarship-provider">Award source year {sourceYear}</p>}
-          {sourceLimitation && <p className="scholarship-provider scholarship-source-limitation">{sourceLimitation}</p>}
-        </div>
-      </header>
-      <div className="scholarship-layout">
-        <aside className="scholarship-summary">
-          {maxDiscount && <div className="scholarship-award">
-            <Medal size={28} weight="light" aria-hidden="true" />
-            <div><span>{t("awardsUpTo")}</span><strong>{maxDiscount}</strong></div>
-          </div>}
-          <dl className="scholarship-facts">
-            {uni?.u_addr && <div><dt><MapPin size={20} aria-hidden="true" />{t("locationLabel")}</dt><dd>{uni.u_addr}</dd></div>}
-            {levels.length > 0 && <div><dt><GraduationCap size={20} aria-hidden="true" />{t("courseLevel")}</dt><dd>{levels.join(", ")}</dd></div>}
-            {fields.length > 0 && <div><dt><BookOpen size={20} aria-hidden="true" />{t("fieldOfStudy")}</dt><dd>
-              {fields.length > 8 ? <details className="scholarship-field-list"><summary>{t("fieldOfStudy")} ({fields.length})</summary><ul>{fields.map((name) => <li key={name}>{name}</li>)}</ul></details>
-                : <ul className="scholarship-fields">{fields.map((name) => <li key={name}>{name}</li>)}</ul>}
-            </dd></div>}
-          </dl>
-          {uni && <Link href={`/university/${uni.u_url_code || uni.u_id}`} className="scholarship-university-link">{t("viewUniversity")} <span aria-hidden="true">↗</span></Link>}
-        </aside>
-        <div className="scholarship-content">
-          <p className="scholarship-content-intro">Explore the eligibility, award information, and application details for this opportunity.</p>
-          {sections.map((section) => <section key={section.key} className="scholarship-section" id={`scholarship-${section.key}`}>
-            <h2>{section.label || t(section.key)}</h2>
-            {section.key === "criteria" && criteriaGroups ? <div className="scholarship-qualification-groups">
-              {criteriaGroups.map((group) => <div className="scholarship-qualification" key={group.title}>
-                <h3>{group.title}</h3>
-                <ul>{group.awards.map((award) => {
-                  const [grade, ...amount] = award.split("=");
-                  return <li key={award}><span>{grade.trim()}</span><strong>{amount.join("=").trim()}</strong></li>;
-                })}</ul>
-              </div>)}
-            </div> : <div className="edu-rich-text" dangerouslySetInnerHTML={{ __html: section.html }} />}
-          </section>)}
-          {detailedDiscounts.length > 0 && <section className="scholarship-section">
-            <h2>{t("scholarshipAmount")}</h2>
-            <div className="scholarship-awards-table" tabIndex={0} role="region" aria-label={t("scholarshipAmount")}>
-              <table><thead><tr><th>{t("course")}</th><th>{t("grade")}</th><th>{t("scholarshipAmount")}</th></tr></thead>
-                <tbody>{detailedDiscounts.map((discount) => <tr key={discount.sd_id}>
-                  <td>{discount.sd_desc || "—"}</td>
-                  <td>{discount.sd_is_above ? "≥ " : ""}{discount.sd_grade}{discount.sd_count > 0 ? ` (min ${discount.sd_count})` : ""}</td>
-                  <td>{discount.sd_is_amt ? formatMoney(discount.sd_amt) : `${discount.sd_percentage}%`}</td>
-                </tr>)}</tbody>
-              </table>
+    <main className="public-detail scholarship-detail">
+      <div className="public-detail-frame scholarship-detail-frame">
+        <nav className="public-detail-breadcrumb" aria-label={t("scholarships")}>
+          <Link href="/explore/scholarship">{t("scholarships")}</Link>
+          {uni && universityUrl && (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link href={universityUrl}>{uni.u_name}</Link>
+            </>
+          )}
+        </nav>
+
+        <header className="scholarship-cover" id="scholarship-overview">
+          <div className="scholarship-cover-heading">
+            <div>
+              <h1>{title}</h1>
+              {entityName && <p className="scholarship-provider">{entityName}</p>}
             </div>
-          </section>}
+            {logo && (
+              <div className="public-detail-logo scholarship-university-logo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={logo} alt={entityName || title} width={96} height={96} />
+              </div>
+            )}
+          </div>
+          {facts.length > 0 && (
+            <dl className="scholarship-quick-facts">
+              {facts.map(({ label, value }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </header>
+
+        <div className="scholarship-detail-grid">
+          <section className="scholarship-sheet" id="scholarship-eligibility" aria-labelledby="scholarship-eligibility-heading">
+            <h2 id="scholarship-eligibility-heading">
+              {sections[0]?.label || "Detailed eligibility, amount and conditions"}
+            </h2>
+            {sections.length > 0 ? (
+              sections[0].key === "criteria" && criteriaGroups ? (
+                <div className="scholarship-qualification-groups">
+                  {criteriaGroups.map((group) => (
+                    <div className="scholarship-qualification" key={group.title}>
+                      <h3>{group.title}</h3>
+                      <ul>
+                        {group.awards.map((award) => {
+                          const [grade, ...amount] = award.split("=");
+                          return (
+                            <li key={award}>
+                              <span>{grade.trim()}</span>
+                              <strong>{amount.join("=").trim()}</strong>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className="edu-rich-text"
+                  dangerouslySetInnerHTML={{ __html: sections[0].html as string }}
+                />
+              )
+            ) : (
+              <p>{t("scholarshipMatching")}</p>
+            )}
+          </section>
+
+          <aside className="scholarship-award-column" aria-labelledby="scholarship-award-heading">
+            <section id="scholarship-award" className="scholarship-award-sheet">
+              <h2 id="scholarship-award-heading">{t("feesWaiver")}</h2>
+              {maxDiscount ? (
+                <p className="scholarship-award-value">{maxDiscount}</p>
+              ) : (
+                <p>{t("contactForFees")}</p>
+              )}
+              <dl className="scholarship-award-facts">
+                {uni?.u_addr && (
+                  <div>
+                    <dt>{t("locationLabel")}</dt>
+                    <dd>{uni.u_addr}</dd>
+                  </div>
+                )}
+                {levels.length > 0 && (
+                  <div>
+                    <dt>{t("courseLevel")}</dt>
+                    <dd>{levels.join(", ")}</dd>
+                  </div>
+                )}
+                {fields.length > 0 && (
+                  <div>
+                    <dt>{t("fieldOfStudy")}</dt>
+                    <dd>
+                      <ul className="scholarship-fields">
+                        {fields.map((name) => <li key={name}>{name}</li>)}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+                {markedAllFields && fields.length === 0 && (
+                  <div>
+                    <dt>{t("fieldOfStudy")}</dt>
+                    <dd>{t("exploreAllFields")}</dd>
+                  </div>
+                )}
+              </dl>
+              <div className="scholarship-apply">
+                {universityUrl && (
+                  <Link href={universityUrl} className="public-detail-primary scholarship-detail-button-primary">
+                    {t("viewUniversity")}
+                  </Link>
+                )}
+                <Link href="/explore/scholarship" className="scholarship-help-link">
+                  {t("scholarships")}
+                </Link>
+              </div>
+            </section>
+          </aside>
+
+          <div className="scholarship-more">
+            {sections.slice(1).map((section) => (
+              <section key={section.key} className="scholarship-sheet" id={`scholarship-${section.key}`}>
+                <h2>{section.label}</h2>
+                {section.key === "criteria" && criteriaGroups ? (
+                  <div className="scholarship-qualification-groups">
+                    {criteriaGroups.map((group) => (
+                      <div className="scholarship-qualification" key={group.title}>
+                        <h3>{group.title}</h3>
+                        <ul>
+                          {group.awards.map((award) => {
+                            const [grade, ...amount] = award.split("=");
+                            return (
+                              <li key={award}>
+                                <span>{grade.trim()}</span>
+                                <strong>{amount.join("=").trim()}</strong>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="edu-rich-text" dangerouslySetInnerHTML={{ __html: section.html as string }} />
+                )}
+              </section>
+            ))}
+
+            {detailedDiscounts.length > 0 && (
+              <section className="scholarship-sheet" id="scholarship-amount">
+                <h2>{t("scholarshipAmount")}</h2>
+                <div className="scholarship-awards-table" tabIndex={0} role="region" aria-label={t("scholarshipAmount")}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>{t("course")}</th>
+                        <th>{t("grade")}</th>
+                        <th>{t("scholarshipAmount")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {detailedDiscounts.map((discount) => (
+                        <tr key={discount.sd_id}>
+                          <td>{discount.sd_desc || "—"}</td>
+                          <td>
+                            {discount.sd_is_above ? "≥ " : ""}
+                            {discount.sd_grade}
+                            {discount.sd_count > 0 ? ` (min ${discount.sd_count})` : ""}
+                          </td>
+                          <td>
+                            {discount.sd_is_amt
+                              ? formatMoney(discount.sd_amt)
+                              : `${discount.sd_percentage}%`}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            <div className="scholarship-reference-stack">
+              {uni?.u_desc && (
+                <section className="scholarship-info-section">
+                  <h2>{t("aboutUniversity")} · {uni.u_name}</h2>
+                  <p>{uni.u_desc}</p>
+                </section>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </main>

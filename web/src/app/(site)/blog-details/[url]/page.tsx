@@ -40,11 +40,10 @@ export default async function BlogDetailsPage({ params }: { params: Promise<Para
 
   return (
     <main className="blog-details-page">
-
       <div className="blog-details-header">
         <div className="blog-details-shell">
           <Link href="/blog" className="blog-details-back">
-            <ArrowLeft weight="light" size={22} />
+            <ArrowLeft weight="light" size={20} aria-hidden />
             <span>{t("edu4uBlog")}</span>
           </Link>
           <span className="blog-details-kicker">Edu4u Journal</span>
@@ -60,6 +59,7 @@ export default async function BlogDetailsPage({ params }: { params: Promise<Para
               {formatDate(blog.updated_at ?? blog.created_at)}
             </time>
           </header>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`${CDN}/images/blogs/${blog.b_img}`}
             className="blog-details-img"

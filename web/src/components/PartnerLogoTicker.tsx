@@ -82,7 +82,7 @@ function LogoRow({ copy = false }: { copy?: boolean }) {
   );
 }
 
-export function PartnerLogoTicker({ label, pauseLabel }: { label: string; pauseLabel: string }) {
+export function PartnerLogoTicker({ label }: { label: string }) {
   return (
     <div className="partner-ticker">
       <svg width="0" height="0" className="partner-ticker-filters" aria-hidden="true">
@@ -97,16 +97,12 @@ export function PartnerLogoTicker({ label, pauseLabel }: { label: string; pauseL
           </filter>
         </defs>
       </svg>
-      <input className="partner-ticker-toggle" id="partner-ticker-paused" type="checkbox" aria-label={pauseLabel} />
       <div className="partner-ticker-window" role="region" aria-label={label} tabIndex={0}>
         <div className="partner-ticker-track">
           <LogoRow />
           <LogoRow copy />
         </div>
       </div>
-      <label className="partner-ticker-control" htmlFor="partner-ticker-paused" title={pauseLabel} aria-hidden="true">
-        <span />
-      </label>
     </div>
   );
 }
